@@ -91,7 +91,12 @@ export default class KastenPlugin extends Plugin {
   }
 
   private readSettings() {
-    return readVaultSettings(folderOf(this.app.vault), { locale: moment.locale(), own: this.store.settings });
+    const { vault } = this.app;
+    return readVaultSettings(folderOf(vault), {
+      configDir: vault.configDir,
+      locale: moment.locale(),
+      own: this.store.settings,
+    });
   }
 
   private async openNote(path: string, event: MouseEvent) {

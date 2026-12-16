@@ -43,7 +43,10 @@ beforeEach(() => {
   own = NO_OWN_SETTINGS;
   const vaultDir = tempVault({ '.obsidian/daily-notes.json': JSON.stringify({ folder: 'Journal' }) });
   vault = new FakeVault(NOTES);
-  liveIndex = new LiveIndex({ vault, readSettings: () => readVaultSettings(vaultDir, { locale: 'en', own }) });
+  liveIndex = new LiveIndex({
+    vault,
+    readSettings: () => readVaultSettings(vaultDir, { configDir: '.obsidian', locale: 'en', own }),
+  });
   vault.onEvent((event) => liveIndex.record(event));
   host = document.body.appendChild(document.createElement('div'));
   act(() => {

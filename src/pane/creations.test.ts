@@ -20,7 +20,8 @@ afterEach(() => {
 });
 
 async function indexOf(vaultDir: string, notes: Record<string, string>) {
-  const readSettings = () => readVaultSettings(vaultDir, { locale: 'en', own: NO_OWN_SETTINGS });
+  const readSettings = () =>
+    readVaultSettings(vaultDir, { configDir: '.obsidian', locale: 'en', own: NO_OWN_SETTINGS });
   const liveIndex = new LiveIndex({ vault: new FakeVault(notes), readSettings });
   await liveIndex.rebuild();
   const { index } = liveIndex.getSnapshot();

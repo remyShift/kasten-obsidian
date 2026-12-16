@@ -6,7 +6,8 @@ import { NO_OWN_SETTINGS } from './own-settings';
 import { DEFAULT_CONFIG, indexedNotes, readVaultSettings } from './vault-settings';
 
 const VAULT_DIR = '/vault';
-const NOTHING_CHOSEN = { locale: 'en', own: NO_OWN_SETTINGS };
+const CONFIG_DIR = '.obsidian';
+const NOTHING_CHOSEN = { configDir: CONFIG_DIR, locale: 'en', own: NO_OWN_SETTINGS };
 
 describe('the settings of the vault', () => {
   it("start from the defaults of Kasten's config", () => {
@@ -22,6 +23,17 @@ describe('the settings of the vault', () => {
     expect(exclude).toEqual(['Templates/**', 'Meta/Daily.md']);
   });
 
+  it('come from the configuration folder the vault uses, whatever its name', async () => {
+    const vaultDir = tempVault({
+      '.obsidian/daily-notes.json': JSON.stringify({ folder: 'Old journal' }),
+      '.obsidian-work/daily-notes.json': JSON.stringify({ folder: 'Journal' }),
+      '.obsidian-work/templates.json': JSON.stringify({ folder: 'Templates' }),
+    });
+    const settings = await readVaultSettings(vaultDir, { ...NOTHING_CHOSEN, configDir: '.obsidian-work' });
+    expect(settings.daily).toMatchObject({ folder: 'Journal' });
+    expect(settings.exclude).toEqual(['Templates/**']);
+  });
+
   it('exclude nothing in a vault without settings', async () => {
     expect((await readVaultSettings(tempVault({}), NOTHING_CHOSEN)).exclude).toEqual([]);
   });
@@ -35,7 +47,7 @@ describe('what the user chose in the plugin', () => {
       excludedFolders: [],
       shelves: [{ folder: 'To publish', label: 'Posts', dateFormat: 'DD-MM-YYYY' }],
     };
-    const settings = await readVaultSettings(vaultDir, { locale: 'fr', own });
+    const settings = await readVaultSettings(vaultDir, { configDir: CONFIG_DIR, locale: 'fr', own });
     expect(settings.drawers).toEqual(own.drawers);
     expect(settings.shelves).toEqual(own.shelves);
     expect(settings.daily).toEqual({ folder: '', pathFormat: 'D MMMM', locale: 'fr' });
@@ -49,7 +61,7 @@ describe('what the user chose in the plugin', () => {
     'leaves out the folder "%s" and all it holds, read as a name and not as a pattern',
     async (folder) => {
       const own = { ...NO_OWN_SETTINGS, excludedFolders: [folder] };
-      const { exclude } = await readVaultSettings(tempVault({}), { locale: 'en', own });
+      const { exclude } = await readVaultSettings(tempVault({}), { ...NOTHING_CHOSEN, own });
       const paths = [`${folder}/Note.md`, `${folder}/Deeper/Note.md`, 'Note.md', 'Other/Note.md', `${folder}s/Note.md`];
       expect(paths.filter(indexedNotes(exclude))).toEqual(['Note.md', 'Other/Note.md', `${folder}s/Note.md`]);
     },

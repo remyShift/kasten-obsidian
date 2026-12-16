@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { dateVault, dayName } from './dated-vault';
@@ -225,6 +225,28 @@ test('the daily is created in the folders its format names, as they are set in O
   const [year, month, day] = dayName(TODAY).split('-');
   await expect.poll(openFile).toBe(`Journal/${year}/${month}/Day ${day}.md`);
   await page.evaluate(() => app.commands.executeCommandById('app:go-back'));
+});
+
+test("the daily follows Obsidian's settings when their folder has another name", async () => {
+  const daily = `Renamed/${dayName(TODAY)}.md`;
+  mkdirSync(join(obsidian.vaultDir, '.obsidian-renamed'));
+  writeFileSync(
+    join(obsidian.vaultDir, '.obsidian-renamed/daily-notes.json'),
+    JSON.stringify({ folder: 'Renamed', format: 'YYYY-MM-DD' }),
+  );
+  const usual = await page.evaluate(() => app.vault.configDir);
+  const nameConfigDir = (name: string) => page.evaluate((configDir) => void (app.vault.configDir = configDir), name);
+  await nameConfigDir('.obsidian-renamed');
+  try {
+    await page.evaluate(() => app.commands.executeCommandById('kasten:rebuild-index'));
+    await card('DAILY ·').getByRole('button', { name: 'Start the first one' }).click();
+    await expect.poll(openFile).toBe(daily);
+  } finally {
+    await nameConfigDir(usual);
+  }
+  await page.evaluate(() => app.commands.executeCommandById('app:go-back'));
+  await page.evaluate((path) => app.vault.delete(app.vault.getFileByPath(path)!), daily);
+  await page.evaluate(() => app.commands.executeCommandById('kasten:rebuild-index'));
 });
 
 test('the settings give drawers, shelves and excluded folders, refuse a wrong value and keep the desk', async () => {
