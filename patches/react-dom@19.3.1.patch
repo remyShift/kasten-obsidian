@@ -1,0 +1,55 @@
+diff --git a/cjs/react-dom-client.production.js b/cjs/react-dom-client.production.js
+index 9c66e78ba70a6ce5270bbbfc2e7e25f86dd2d64b..8a3e8a9fbef6c36ef5079e703ffe8e9fe308df0a 100644
+--- a/cjs/react-dom-client.production.js
++++ b/cjs/react-dom-client.production.js
+@@ -15,6 +15,10 @@
+ var Scheduler = require("scheduler"),
+   React = require("react"),
+   ReactDOM = require("react-dom");
++// Patched for Kasten's Obsidian plugin, which draws no script: see docs/adr/0008 in its repository.
++function refuseScript() {
++  throw Error("This build of React creates no script element");
++}
+ function formatProdErrorMessage(code) {
+   var url = "https://react.dev/errors/" + code;
+   if (1 < arguments.length) {
+@@ -8499,11 +8503,7 @@ function completeWork(current, workInProgress, renderLanes) {
+                   );
+                   break;
+                 case "script":
+-                  nextResource = ownerDocument.createElement("div");
+-                  nextResource.innerHTML = "<script>\x3c/script>";
+-                  nextResource = nextResource.removeChild(
+-                    nextResource.firstChild
+-                  );
++                  nextResource = refuseScript();
+                   break;
+                 case "select":
+                   nextResource =
+@@ -17128,7 +17128,7 @@ function preinitScript(src, options) {
+         ((src = assign({ src: src, async: !0 }, options)),
+         (options = preloadPropsMap.get(key)) &&
+           adoptPreloadPropsForScript(src, options),
+-        (resource = ownerDocument.createElement("script")),
++        (resource = refuseScript()),
+         markNodeAsHoistable(resource),
+         setInitialProperties(resource, "link", src),
+         ownerDocument.head.appendChild(resource)),
+@@ -17154,7 +17154,7 @@ function preinitModuleScript(src, options) {
+         ((src = assign({ src: src, async: !0, type: "module" }, options)),
+         (options = preloadPropsMap.get(key)) &&
+           adoptPreloadPropsForScript(src, options),
+-        (resource = ownerDocument.createElement("script")),
++        (resource = refuseScript()),
+         markNodeAsHoistable(resource),
+         setInitialProperties(resource, "link", src),
+         ownerDocument.head.appendChild(resource)),
+@@ -17393,7 +17393,7 @@ function acquireResource(hoistableRoot, resource, props) {
+           (instance = assign({}, props)),
+             adoptPreloadPropsForScript(instance, styleProps);
+         hoistableRoot = hoistableRoot.ownerDocument || hoistableRoot;
+-        styleProps = hoistableRoot.createElement("script");
++        styleProps = refuseScript();
+         markNodeAsHoistable(styleProps);
+         setInitialProperties(styleProps, "link", instance);
+         hoistableRoot.head.appendChild(styleProps);

@@ -21,6 +21,7 @@ A new architectural decision gets its own ADR, next number, same shape as the ex
 - `src/daily/`: finding and creating today's daily.
 - `src/pane/`: what the tab draws around Kasten's `Desk`, its strings in French and English (`messages.ts`), its stylesheet.
 - `scripts/`: the build. `bundle.ts` makes `main.js`, `licences.ts` the notices at its top, `stylesheets.ts` and `fonts.ts` make `styles.css`.
+- `patches/`: what pnpm changes in React DOM at install, so the bundle creates no script element (0008).
 - `e2e/`: the specs that run in Obsidian, and their vault. `dated-vault.ts` adds what depends on the day: daily notes and a git history.
 - `docs/images/`: the README's captures, copied from `.cache-e2e/captures/`.
 

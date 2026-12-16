@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import type { MouseEvent as ReactMouseEvent } from 'react';
 
 const MIDDLE_BUTTON = 1;
 
@@ -6,8 +6,8 @@ const MIDDLE_BUTTON = 1;
 export const noteHref = (path: string) => `#${encodeURIComponent(path)}`;
 
 /** For the clicks of any button on what holds the links: opens the note of the one clicked. */
-export function followNoteLinks(openNote: (path: string, event: globalThis.MouseEvent) => void) {
-  return (event: MouseEvent<HTMLElement>) => {
+export function followNoteLinks(openNote: (path: string, event: MouseEvent) => void) {
+  return (event: ReactMouseEvent<HTMLElement>) => {
     if (event.type === 'auxclick' && event.button !== MIDDLE_BUTTON) return;
     const href = (event.target as Element).closest('a')?.getAttribute('href');
     if (!href) return;
