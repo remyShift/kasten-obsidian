@@ -41,10 +41,10 @@ export function useDesk(
 function useToday(): Date {
   const [today, setToday] = useState(() => new Date());
   useEffect(() => {
-    const check = setInterval(() => {
+    const check = window.setInterval(() => {
       setToday((shown) => (shown.toDateString() === new Date().toDateString() ? shown : new Date()));
     }, DAY_CHECK_MS);
-    return () => clearInterval(check);
+    return () => window.clearInterval(check);
   }, []);
   return today;
 }

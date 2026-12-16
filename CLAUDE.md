@@ -20,8 +20,9 @@ A new architectural decision gets its own ADR, next number, same shape as the ex
 - `src/settings/`: the settings of the vault and of the plugin, the rules they are checked by (by hand: no zod, 0003 and 0006), the settings tab as data, and which notes the index holds.
 - `src/daily/`: finding and creating today's daily.
 - `src/pane/`: what the tab draws around Kasten's `Desk`, its strings in French and English (`messages.ts`), its stylesheet.
-- `scripts/`: the build. `bundle.ts` makes `main.js`, `stylesheets.ts` and `fonts.ts` make `styles.css`.
+- `scripts/`: the build. `bundle.ts` makes `main.js`, `licences.ts` the notices at its top, `stylesheets.ts` and `fonts.ts` make `styles.css`.
 - `e2e/`: the specs that run in Obsidian, and their vault. `dated-vault.ts` adds what depends on the day: daily notes and a git history.
+- `docs/images/`: the README's captures, copied from `.cache-e2e/captures/`.
 
 ## Clean code
 
@@ -41,4 +42,5 @@ A new architectural decision gets its own ADR, next number, same shape as the ex
 - Code, tests, ADRs and docs are in English.
 - A pull request's body follows `.github/PULL_REQUEST_TEMPLATE.md`. Its Visuals come from `.cache-e2e/captures/`, made on the test vault, never from a real vault: this repository is public.
 - Captures reach the pull request through `gh`'s `--attach`: reference each one in the body as `![what it shows](./wide.png)`, alone in its paragraph, and pass `--attach <path>` once per file.
+- Never push a tag unless the owner asks for it: it drafts a release (0007).
 - `main` takes pull requests only, squashed, with `checks` and `claude-review` green. The review runs when the pull request opens; after a push, the `claude-review` label asks for a new pass.

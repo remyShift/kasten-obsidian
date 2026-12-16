@@ -1,6 +1,7 @@
 import { realpathSync } from 'node:fs';
 import { builtinModules } from 'node:module';
 import { build, type Metafile, type Plugin } from 'esbuild';
+import { licenceNotices } from './licences.ts';
 import { ROOT } from './paths.ts';
 
 const BROWSER_TARGET = 'es2022';
@@ -12,7 +13,7 @@ export interface Bundle {
   metafile: Metafile;
 }
 
-/** `main.js`: the plugin and the modules it takes from Kasten, React once, nothing of Obsidian or Node. */
+/** `main.js`: the plugin and the modules it takes from Kasten, React once, nothing of Obsidian or Node, their licences. */
 export async function bundlePlugin(paneCss: string): Promise<Bundle> {
   const { outputFiles, metafile } = await build({
     absWorkingDir: ROOT,
@@ -31,7 +32,8 @@ export async function bundlePlugin(paneCss: string): Promise<Bundle> {
     external: ['obsidian', ...builtinModules],
     plugins: [kastenSources(), oneReact(), paneStylesheet(paneCss)],
   });
-  return { code: outputFiles[0]?.text ?? '', metafile };
+  const [output] = Object.values(metafile.outputs);
+  return { code: `${licenceNotices(output?.inputs ?? {})}\n${outputFiles[0]?.text ?? ''}`, metafile };
 }
 
 /**

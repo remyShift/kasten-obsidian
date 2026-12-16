@@ -5,6 +5,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # `release.yml` runs the same checks on a tag, then releases the files they built.
+  workflow_call:
 
 permissions:
   contents: read
@@ -25,3 +27,9 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin
+          path: dist/
+          if-no-files-found: error

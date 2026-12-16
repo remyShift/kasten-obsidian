@@ -52,7 +52,7 @@ export class LiveIndex {
   #snapshot: IndexSnapshot = { index: null, problem: null, unread: [] };
   #unread: FailedReading[] = [];
   #events: VaultEvent[] = [];
-  #timer: ReturnType<typeof setTimeout> | null = null;
+  #timer: number | null = null;
   #work: Promise<void> = Promise.resolve();
   #closed = false;
 
@@ -74,7 +74,7 @@ export class LiveIndex {
   record(event: VaultEvent): void {
     if (this.#closed) return;
     this.#events.push(event);
-    this.#timer ??= setTimeout(() => {
+    this.#timer ??= window.setTimeout(() => {
       this.#timer = null;
       void this.#queue(() => this.#catchUp());
     }, BATCH_DELAY_MS);
@@ -87,7 +87,7 @@ export class LiveIndex {
 
   close(): void {
     this.#closed = true;
-    if (this.#timer) clearTimeout(this.#timer);
+    if (this.#timer) window.clearTimeout(this.#timer);
     this.#listeners.clear();
     this.#db.close();
   }
