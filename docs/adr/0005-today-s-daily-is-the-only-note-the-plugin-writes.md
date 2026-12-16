@@ -19,5 +19,5 @@ Every other click only opens. A link of the desk leads to a path, looked up with
 
 - A vault with no daily notes set up gets no button: the card says to turn them on in Obsidian.
 - Once today's daily is there, the button leaves the card, whose own link opens it.
-- The settings are read in `.obsidian`. A vault whose configuration folder has another name looks as if it had no daily notes: Kasten's `readObsidianSettings` has that name written in.
+- The settings are read in the configuration folder Obsidian names (`Vault.configDir`), which a vault may call something else than `.obsidian`.
 - Templater's own commands in a daily template run only if Templater is set to run on new files, as for any note another plugin creates.

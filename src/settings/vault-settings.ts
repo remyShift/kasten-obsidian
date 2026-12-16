@@ -22,12 +22,17 @@ export const DEFAULT_CONFIG: Omit<UserConfig, 'vaultDir'> = {
 };
 
 export interface ChosenSettings {
+  /** The folder of Obsidian's own settings, from the root of the vault: `.obsidian`, unless the user renamed it. */
+  configDir: string;
   /** The language of Obsidian, which names the months and the days of the daily notes. */
   locale: string;
   own: OwnSettings;
 }
 
-export async function readVaultSettings(vaultDir: string, { locale, own }: ChosenSettings): Promise<VaultSettings> {
+export async function readVaultSettings(
+  vaultDir: string,
+  { configDir, locale, own }: ChosenSettings,
+): Promise<VaultSettings> {
   const config = {
     ...DEFAULT_CONFIG,
     vaultDir,
@@ -36,7 +41,7 @@ export async function readVaultSettings(vaultDir: string, { locale, own }: Chose
     exclude: own.excludedFolders.map(everythingIn),
     shelves: own.shelves,
   };
-  return resolveSettings(config, vaultDir, await readObsidianSettings(vaultDir));
+  return resolveSettings(config, vaultDir, await readObsidianSettings(vaultDir, configDir));
 }
 
 /** Kasten's config excludes patterns: a folder's name may hold what means something in one. */
