@@ -22,11 +22,9 @@ Open it from the ribbon, or with the command **Kasten: Open the desk**. The comm
 
 Kasten runs on desktop only, with Obsidian 1.15.1 or later. So far it has been tried on macOS.
 
-Until it is listed in Obsidian's community plugins, install it by hand:
+In Obsidian, open **Settings → Community plugins → Browse**, look for **Kasten**, then install it and turn it on. Its page in the directory is [community.obsidian.md/plugins/kasten](https://community.obsidian.md/plugins/kasten).
 
-1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/remyShift/kasten-obsidian/releases/latest).
-2. Put them in `.obsidian/plugins/kasten/`, in your vault.
-3. Turn **Kasten** on in **Settings → Community plugins**.
+To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/remyShift/kasten-obsidian/releases/latest) in `.obsidian/plugins/kasten/`, in your vault, then turn **Kasten** on in **Settings → Community plugins**.
 
 **If the plugin does not load**, download [Obsidian's installer](https://obsidian.md/download) and run it again, over the one you have. Kasten needs the SQLite of a recent Electron, the engine Obsidian runs on, and Obsidian updates itself without updating Electron. Your vaults and settings stay as they are.
 
