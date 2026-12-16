@@ -78,23 +78,24 @@ interface ListTexts {
 
 function namedList(options: SettingsPageOptions, { list, texts, detail }: NamedListShape) {
   const { store, messages, redraw } = options;
-  const entries = entriesOf(store, list);
+  // Asked for again by each action: a name typed since the page was drawn does not draw it again.
+  const entries = () => entriesOf(store, list);
   const label: EntryField = { field: 'label', name: messages.label, example: () => messages.label };
   const add = (folder: string) => {
     const name = folder.split('/').at(-1) ?? folder;
-    const isTaken = entries.some((entry) => entry.label === name);
-    return { [list]: [...entries, { folder, label: isTaken ? folder : name }] };
+    const isTaken = entries().some((entry) => entry.label === name);
+    return { [list]: [...entries(), { folder, label: isTaken ? folder : name }] };
   };
   return {
-    ...listOfFolders(options, { list, texts, folders: entries.map(({ folder }) => folder), add }),
-    items: entries.map(({ folder }, position) => ({
+    ...listOfFolders(options, { list, texts, folders: () => entries().map(({ folder }) => folder), add }),
+    items: entries().map(({ folder }, position) => ({
       id: folder,
       name: folder,
       render: (row: SettingRow) => fillRow(options, row, { list, position, fields: [label, detail] }),
     })),
     onReorder: (from: number, to: number) => {
-      const others = entries.toSpliced(from, 1);
-      void store.change({ [list]: others.toSpliced(to, 0, ...entries.slice(from, from + 1)) });
+      const others = entries().toSpliced(from, 1);
+      void store.change({ [list]: others.toSpliced(to, 0, ...entries().slice(from, from + 1)) });
       redraw();
     },
   };
@@ -102,22 +103,22 @@ function namedList(options: SettingsPageOptions, { list, texts, detail }: NamedL
 
 function excludedList(options: SettingsPageOptions) {
   const { store, messages } = options;
-  const folders = store.settings.excludedFolders;
+  const folders = () => store.settings.excludedFolders;
   return {
     ...listOfFolders(options, {
       list: 'excludedFolders',
       texts: { heading: messages.excluded, emptyState: messages.excludedEmpty, add: messages.addExcluded },
       folders,
-      add: (folder) => ({ excludedFolders: [...folders, folder] }),
+      add: (folder) => ({ excludedFolders: [...folders(), folder] }),
     }),
-    items: folders.map((folder) => ({ name: folder })),
+    items: folders().map((folder) => ({ name: folder })),
   };
 }
 
 interface FolderList<List extends keyof OwnSettings> {
   list: List;
   texts: ListTexts;
-  folders: string[];
+  folders: () => string[];
   /** The settings with one more folder in the list. */
   add: (folder: string) => Partial<OwnSettings>;
 }
@@ -140,7 +141,7 @@ function listOfFolders<List extends keyof OwnSettings>(
     addItem: {
       name: texts.add,
       action: () => {
-        const offered = options.folders().filter((folder) => !folders.includes(folder));
+        const offered = options.folders().filter((folder) => !folders().includes(folder));
         pickFolder(offered, (folder) => change(add(folder)));
       },
     },

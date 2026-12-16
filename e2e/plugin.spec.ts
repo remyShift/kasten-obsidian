@@ -264,8 +264,11 @@ test('the settings give drawers, shelves and excluded folders, refuse a wrong va
   ]);
   await expect(card('MOST CITED').getByRole('listitem').first()).toContainText('WCard catalogue');
 
+  await list('Drawers').getByLabel('Name').first().fill('All I know');
+  await add('Add a drawer', 'To publish');
+  expect(savedSettings().drawers).toMatchObject([{ label: 'All I know' }, { label: 'Ideas' }, { label: 'To publish' }]);
   await list('Drawers').getByLabel('Delete').last().click();
-  await expect.poll(() => (savedSettings().drawers as unknown[]).length).toBe(1);
+  await expect.poll(() => (savedSettings().drawers as unknown[]).length).toBe(2);
   await settings.close();
 });
 

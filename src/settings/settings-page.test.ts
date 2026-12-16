@@ -122,6 +122,27 @@ describe('the settings page', () => {
     expect(save).not.toHaveBeenCalled();
   });
 
+  it('keeps a name typed since the page was drawn when a folder is added, moved or removed', () => {
+    store.load({ drawers: ['Work', 'Archive'].map((folder) => ({ folder, label: folder })) });
+    const drawn = listNamed(en.drawers);
+    if (drawn.id !== 'drawers') throw new Error('Not the drawers');
+    rowOf(en.drawers, 0).fields.get(en.label)?.type('Office');
+    pick = () => 'Home';
+    drawn.addItem.action();
+    expect(store.settings.drawers.map(({ label }) => label)).toEqual(['Office', 'Archive', 'Home']);
+
+    const redrawn = listNamed(en.drawers);
+    if (redrawn.id !== 'drawers') throw new Error('Not the drawers');
+    rowOf(en.drawers, 2).fields.get(en.label)?.type('House');
+    redrawn.onReorder(2, 0);
+    expect(store.settings.drawers.map(({ label }) => label)).toEqual(['House', 'Office', 'Archive']);
+
+    const last = listNamed(en.drawers);
+    rowOf(en.drawers, 1).fields.get(en.label)?.type('At work');
+    last.onDelete(2);
+    expect(store.settings.drawers.map(({ label }) => label)).toEqual(['House', 'At work']);
+  });
+
   it('keeps saying what is wrong in a field while another one is right', () => {
     store.load({ drawers: [{ folder: 'Work', label: 'Work' }] });
     const row = rowOf(en.drawers, 0);
