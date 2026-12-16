@@ -1,29 +1,68 @@
-import { FileSystemAdapter, getLanguage, ItemView, Plugin, TFile, type Vault, type WorkspaceLeaf } from 'obsidian';
-import { isLanguage } from '@/shared/i18n/language';
+import {
+  debounce,
+  FileSystemAdapter,
+  FuzzySuggestModal,
+  getLanguage,
+  ItemView,
+  Keymap,
+  moment,
+  Notice,
+  Plugin,
+  PluginSettingTab,
+  TFile,
+  type App,
+  type Vault,
+  type WorkspaceLeaf,
+} from 'obsidian';
+import { isLanguage, type Language } from '@/shared/i18n/language';
 import { creationTimeMs } from '@/vault-index/vault-files';
+import { todaysDaily, UnusableDailyError, type DailyVault } from './daily/todays-daily';
 import { LiveIndex } from './live-index/live-index';
 import type { VaultEvent, VaultFile } from './live-index/vault-notes';
-import { paneMessagesFor, type PaneMessages } from './pane/messages';
+import { creationsReader } from './pane/creations';
+import { paneMessagesFor } from './pane/messages';
 import { mountPane, type MountedPane } from './pane/mount-pane';
 import paneCss from './pane/pane.css';
+import type { PaneProps } from './pane/Pane';
+import { teachDatesOf } from './settings/date-locale';
+import { settingsMessagesFor } from './settings/messages';
+import { settingsPage } from './settings/settings-page';
+import { SettingsStore } from './settings/settings-store';
 import { readVaultSettings } from './settings/vault-settings';
 
 const VIEW_TYPE = 'kasten-desk';
 const ICON = 'archive';
+/** A name being typed changes the settings at each key: the vault is read again once it stops. */
+const TYPING_PAUSE_MS = 500;
 
 /** The only module that touches the Obsidian API (docs/adr/0001): it stays thin, since only `pnpm e2e` runs it. */
 export default class KastenPlugin extends Plugin {
-  override onload() {
-    const { vault, workspace } = this.app;
-    const language = getLanguage();
-    const messages = paneMessagesFor(isLanguage(language) ? language : 'en');
-    const liveIndex = new LiveIndex({
-      vault: { list: () => vault.getMarkdownFiles().map((file) => vaultFile(vault, file)) },
-      readSettings: () => readVaultSettings(folderOf(vault)),
-    });
-    this.register(() => liveIndex.close());
+  private readonly language: Language = languageOfObsidian();
+  private readonly messages = paneMessagesFor(this.language);
+  private readonly liveIndex = new LiveIndex({
+    vault: { list: () => this.app.vault.getMarkdownFiles().map((file) => vaultFile(this.app.vault, file)) },
+    readSettings: () => this.readSettings(),
+  });
+  private readonly store = new SettingsStore({
+    messages: settingsMessagesFor(this.language),
+    save: (saved) => this.saveData(saved).catch(() => void new Notice(this.messages.settingsNotSaved)),
+    apply: debounce(() => void this.liveIndex.rebuild(), TYPING_PAUSE_MS, true),
+  });
 
-    this.registerView(VIEW_TYPE, (leaf) => new KastenView(leaf, { liveIndex, messages }));
+  override async onload() {
+    const { liveIndex, messages, language, store } = this;
+    teachDatesOf(moment.locale(), moment.localeData());
+    this.register(() => liveIndex.close());
+    store.load(await this.loadData());
+
+    const pane: PaneProps = {
+      liveIndex,
+      language,
+      openNote: (path, event) => void this.openNote(path, event),
+      openTodaysDaily: (event) => this.openTodaysDaily(event),
+      readCreations: creationsReader(),
+    };
+    this.registerView(VIEW_TYPE, (leaf) => new KastenView(leaf, { pane, name: messages.name }));
     this.addRibbonIcon(ICON, messages.openPane, () => void this.openPane());
     this.addCommand({ id: 'open-desk', name: messages.openPane, callback: () => void this.openPane() });
     this.addCommand({
@@ -31,11 +70,37 @@ export default class KastenPlugin extends Plugin {
       name: messages.rebuildIndex,
       callback: () => void liveIndex.rebuild(),
     });
+    this.addSettingTab(new KastenSettingTab(this, store, language));
     // Before the layout is ready, Obsidian sends a `create` for every file it loads.
-    workspace.onLayoutReady(() => {
+    this.app.workspace.onLayoutReady(() => {
       this.follow((event) => liveIndex.record(event));
       void liveIndex.rebuild();
     });
+  }
+
+  /** The settings file was written from outside, by a sync for example. */
+  override async onExternalSettingsChange() {
+    this.store.load(await this.loadData());
+    await this.liveIndex.rebuild();
+  }
+
+  private readSettings() {
+    return readVaultSettings(folderOf(this.app.vault), { locale: moment.locale(), own: this.store.settings });
+  }
+
+  private async openNote(path: string, event: MouseEvent) {
+    const { vault, workspace } = this.app;
+    // Never by its name alone (`openLinkText`), which creates the note when it is gone.
+    const file =
+      vault.getFileByPath(path) ?? vault.getMarkdownFiles().find((note) => note.path.normalize('NFC') === path);
+    if (file) await workspace.getLeaf(Keymap.isModEvent(event)).openFile(file);
+    else new Notice(this.messages.missingNote);
+  }
+
+  /** Obsidian's own settings are read at the click: they decide what is written, and may have changed since. */
+  private async openTodaysDaily(event: MouseEvent) {
+    const path = await todaysDaily(dailyVault(this.app.vault), await this.readSettings(), new Date());
+    await this.openNote(path.normalize('NFC'), event);
   }
 
   private follow(record: (event: VaultEvent) => void) {
@@ -68,11 +133,13 @@ export default class KastenPlugin extends Plugin {
 }
 
 class KastenView extends ItemView {
+  /** A click opens its note in the desk's own tab, and Obsidian's Back returns to the desk. */
+  override navigation = true;
   private pane: MountedPane | null = null;
 
   constructor(
     leaf: WorkspaceLeaf,
-    private readonly content: { liveIndex: LiveIndex; messages: PaneMessages },
+    private readonly content: { pane: PaneProps; name: string },
   ) {
     super(leaf);
   }
@@ -82,7 +149,7 @@ class KastenView extends ItemView {
   }
 
   override getDisplayText() {
-    return this.content.messages.name;
+    return this.content.name;
   }
 
   override getIcon() {
@@ -92,7 +159,7 @@ class KastenView extends ItemView {
   override onOpen() {
     this.contentEl.addClass('kasten-view');
     const host = this.contentEl.createDiv({ cls: 'kasten-host' });
-    const pane = mountPane(host, { css: paneCss, ...this.content });
+    const pane = mountPane(host, { css: paneCss, ...this.content.pane });
     const followTheme = () => pane.setTheme(host.ownerDocument.body.hasClass('theme-dark') ? 'dark' : 'light');
     followTheme();
     this.registerEvent(this.app.workspace.on('css-change', followTheme));
@@ -104,6 +171,74 @@ class KastenView extends ItemView {
     this.pane?.unmount();
     return Promise.resolve();
   }
+}
+
+class KastenSettingTab extends PluginSettingTab {
+  constructor(
+    plugin: KastenPlugin,
+    private readonly store: SettingsStore,
+    private readonly language: Language,
+  ) {
+    super(plugin.app, plugin);
+    this.icon = ICON;
+  }
+
+  override getSettingDefinitions() {
+    const messages = settingsMessagesFor(this.language);
+    return settingsPage({
+      store: this.store,
+      messages,
+      folders: () => this.app.vault.getAllFolders().map(({ path }) => path.normalize('NFC')),
+      pickFolder: (folders, picked) =>
+        new FolderPicker(this.app, { folders, picked, prompt: messages.pickFolder }).open(),
+      redraw: () => this.update(),
+    });
+  }
+}
+
+class FolderPicker extends FuzzySuggestModal<string> {
+  constructor(
+    app: App,
+    private readonly choice: { folders: string[]; picked: (folder: string) => void; prompt: string },
+  ) {
+    super(app);
+    this.setPlaceholder(choice.prompt);
+  }
+
+  override getItems() {
+    return this.choice.folders;
+  }
+
+  override getItemText(folder: string) {
+    return folder;
+  }
+
+  override onChooseItem(folder: string) {
+    this.choice.picked(folder);
+  }
+}
+
+function languageOfObsidian(): Language {
+  const language = getLanguage();
+  return isLanguage(language) ? language : 'en';
+}
+
+/** The only writing the plugin does, through Obsidian's own API (docs/adr/0005). */
+function dailyVault(vault: Vault): DailyVault {
+  return {
+    notes: () => vault.getMarkdownFiles().map(({ path }) => path),
+    folders: () => vault.getAllFolders().map(({ path }) => path),
+    read: async (path) => {
+      const file = vault.getFileByPath(path);
+      if (!file) throw new UnusableDailyError('noTemplate');
+      return await vault.cachedRead(file);
+    },
+    create: async (path, content) => {
+      const folder = path.split('/').slice(0, -1).join('/');
+      if (folder && !vault.getFolderByPath(folder)) await vault.createFolder(folder);
+      await vault.create(path, content);
+    },
+  };
 }
 
 function vaultFile(vault: Vault, file: TFile): VaultFile {

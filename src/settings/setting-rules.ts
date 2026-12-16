@@ -1,0 +1,95 @@
+import { formatDate } from '@/shared/dates';
+import { vaultSegments } from '@/shared/vault-path';
+import type { DrawerInput } from '@/vault-index/drawers';
+import type { SettingsMessages } from './messages';
+
+export interface ShelfInput {
+  label: string;
+  folder: string;
+  /** Notes whose name starts with a date in this format are flagged once it has passed. */
+  dateFormat?: string;
+}
+
+/** Thrown by the rules below, which otherwise give a value back as it is kept. */
+export class RefusedSetting extends Error {
+  constructor(readonly reasonIn: (messages: SettingsMessages) => string) {
+    super('Refused setting');
+  }
+}
+
+export function valueOrRefusal<Value>(rule: () => Value): Value | RefusedSetting {
+  try {
+    return rule();
+  } catch (error) {
+    if (error instanceof RefusedSetting) return error;
+    throw error;
+  }
+}
+
+export function drawerFrom(entry: unknown, kept: DrawerInput[]): DrawerInput {
+  const fields = fieldsOf(entry);
+  const named = namedFolderFrom(fields, kept);
+  const key = letterFrom(fields.key);
+  return key ? { ...named, key } : named;
+}
+
+export function shelfFrom(entry: unknown, kept: ShelfInput[]): ShelfInput {
+  const fields = fieldsOf(entry);
+  const named = namedFolderFrom(fields, kept);
+  const dateFormat = dateFormatFrom(fields.dateFormat);
+  return dateFormat ? { ...named, dateFormat } : named;
+}
+
+function fieldsOf(entry: unknown): Record<string, unknown> {
+  if (!isRecord(entry)) throw new RefusedSetting((messages) => messages.notAnEntry);
+  return entry;
+}
+
+function namedFolderFrom(fields: Record<string, unknown>, kept: { folder: string; label: string }[]) {
+  const folders = kept.map(({ folder }) => folder);
+  const labels = kept.map(({ label }) => label);
+  return { folder: folderFrom(fields.folder, folders), label: labelFrom(fields.label, labels) };
+}
+
+/** Composed (NFC), as the index writes paths: a folder typed or saved decomposed still matches. */
+export function folderFrom(value: unknown, taken: string[]): string {
+  const path = textOf(value)
+    .replace(/^[/\s]+|[/\s]+$/g, '')
+    .normalize('NFC');
+  if (!path) throw new RefusedSetting((messages) => messages.noFolder);
+  if (!vaultSegments(path)) throw new RefusedSetting((messages) => messages.notInVault(path));
+  if (taken.includes(path)) throw new RefusedSetting((messages) => messages.alreadyListed(path));
+  return path;
+}
+
+export function labelFrom(value: unknown, taken: string[]): string {
+  const label = textOf(value);
+  if (!label) throw new RefusedSetting((messages) => messages.noLabel);
+  if (taken.includes(label)) throw new RefusedSetting((messages) => messages.labelTaken(label));
+  return label;
+}
+
+/** Empty when there is none: a drawer then takes the first letter of its label. */
+export function letterFrom(value: unknown): string {
+  const letter = textOf(value);
+  if (letter.length > 1) throw new RefusedSetting((messages) => messages.oneLetter);
+  return letter;
+}
+
+const ONE_DAY = new Date('2026-01-02T00:00');
+/** Another year, month, day and weekday: a format that writes both the same holds no date. */
+const ANOTHER_DAY = new Date('2027-02-03T00:00');
+
+/** Empty when there is none. */
+export function dateFormatFrom(value: unknown): string {
+  const format = textOf(value);
+  if (format && formatDate(ONE_DAY, format) === formatDate(ANOTHER_DAY, format))
+    throw new RefusedSetting((messages) => messages.notADateFormat(format));
+  return format;
+}
+
+const textOf = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}

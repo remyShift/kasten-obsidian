@@ -7,7 +7,8 @@ A desktop Obsidian plugin that shows Kasten's desk in a tab. It builds from the 
 Each one has its ADR in `docs/adr/`; read it before touching the area.
 
 - **One module touches the Obsidian API**: `src/main.ts`. The rest takes what it needs as arguments and is tested without Obsidian (0001).
-- **The plugin writes nothing into the vault.** The index is in memory and follows the vault's events; an update that fails keeps the last index on screen, says so, and a rebuild catches up (0002).
+- **The plugin writes one thing into the vault**: today's daily, on a click, through Obsidian's API, and never over a file (0005).
+- **The index is in memory and follows the vault's events.** A note that cannot be read is left out and named on the pane; an update that fails keeps the last index on screen, says so, and a rebuild catches up (0002).
 - **Kasten's modules are used as they are**: no copy, no module replaced at build time. When one does not fit, the change is made in Kasten and released: stop and explain it to the owner (0003).
 - **Nothing leaks, either way**: the pane draws in a shadow root, and `styles.css` styles nothing of Obsidian's (0004).
 
@@ -16,10 +17,11 @@ A new architectural decision gets its own ADR, next number, same shape as the ex
 ## Where things live
 
 - `src/live-index/`: the index, the vault as it sees it (`vault-notes.ts`), and how a batch of events becomes changes (`change-plan.ts`).
-- `src/settings/`: the vault's settings, and which notes the index holds.
-- `src/pane/`: what the tab draws, its strings in French and English (`messages.ts`), its stylesheet.
+- `src/settings/`: the settings of the vault and of the plugin, the rules they are checked by (by hand: no zod, 0003 and 0006), the settings tab as data, and which notes the index holds.
+- `src/daily/`: finding and creating today's daily.
+- `src/pane/`: what the tab draws around Kasten's `Desk`, its strings in French and English (`messages.ts`), its stylesheet.
 - `scripts/`: the build. `bundle.ts` makes `main.js`, `stylesheets.ts` and `fonts.ts` make `styles.css`.
-- `e2e/`: the specs that run in Obsidian, and their vault.
+- `e2e/`: the specs that run in Obsidian, and their vault. `dated-vault.ts` adds what depends on the day: daily notes and a git history.
 
 ## Clean code
 

@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
-import { chmodSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { dateVault, dayName } from './dated-vault';
 import { CAPTURES, copyVault, installPlugin, openObsidian, TEST_VAULT, type OpenedObsidian } from './obsidian';
 
 test.describe.configure({ mode: 'serial' });
@@ -10,12 +11,18 @@ let obsidian: OpenedObsidian;
 let page: Page;
 let obsidianStylesBefore: Record<string, string>;
 let vaultBefore: Record<string, string>;
+let dated: ReturnType<typeof dateVault>;
+const TODAY = new Date();
+const TODAYS_DAILY = `Journal/${dayName(TODAY)}.md`;
 
 test.beforeAll(async () => {
   const vaultDir = copyVault(TEST_VAULT, 'vault');
+  dated = dateVault(vaultDir, TODAY);
   vaultBefore = notesOf(vaultDir);
   obsidian = await openObsidian(vaultDir);
   ({ page } = obsidian);
+  // Obsidian draws its file list after its layout is ready.
+  await page.locator('.nav-file-title').first().waitFor();
   obsidianStylesBefore = await page.evaluate(obsidianStyles);
   await installPlugin(obsidian);
   await page.evaluate(() => app.commands.executeCommandById('kasten:open-desk'));
@@ -27,13 +34,21 @@ test.afterAll(async () => {
 
 // Playwright's locators look inside open shadow roots.
 const pane = () => page.locator('.kasten-host');
-const recent = () => pane().getByRole('region', { name: 'Last changed notes' }).getByRole('listitem');
-const drawers = () => pane().getByRole('region', { name: 'Drawers' }).getByRole('listitem');
+/** The card under this heading: Kasten's cards are sections, without a name of their own. */
+const card = (heading: string | RegExp) => pane().locator('section').filter({ hasText: heading });
+const pile = () => card('ON THE PILE').getByRole('link');
+const openFile = () => page.evaluate(() => app.workspace.getActiveFile()?.path ?? null);
+const viewType = () => page.evaluate(() => app.workspace.getMostRecentLeaf()?.view.getViewType());
 
-test('the pane shows the vault, without the templates', async () => {
-  await expect(pane().getByText('8 notes')).toBeVisible();
-  await expect(drawers()).toHaveText(['Knowledge3', 'Journal2', 'Projects2']);
-  await expect(recent()).toHaveCount(5);
+test("the desk shows the site's cards, without the question", async () => {
+  await expect(card('DAILY ·')).toContainText('Not started yet');
+  await expect(card('TO FILE')).toContainText('3 ORPHANS');
+  await expect(card('LOAN CARD').getByTitle(/^[1-9]\d* notes? created in/)).toHaveCount(11);
+  await expect(pile()).toHaveCount(4);
+  await expect(card('MOST CITED').getByRole('listitem').first()).toHaveText('KCard catalogue7 backlinks');
+  await expect(card('ON THIS DAY')).toContainText(dated.sixMonthsAgo);
+  await expect(pane().getByText('QUESTION CARD')).toHaveCount(0);
+  await expect(pane().getByRole('alert')).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: join(CAPTURES, 'light.png') });
 });
@@ -71,12 +86,11 @@ test("the pane follows Obsidian's theme", async () => {
 });
 
 test('the pane follows its own width, not the window', async () => {
-  const cards = pane().locator('section');
   const onOneRow = async () => {
-    const [first, second] = await cards.evaluateAll((elements) =>
-      elements.map((element) => element.getBoundingClientRect().top),
+    const tops = await Promise.all(
+      [card('DAILY ·'), card('TO FILE')].map((shown) => shown.evaluate((node) => node.getBoundingClientRect().top)),
     );
-    return first === second;
+    return tops[0] === tops[1];
   };
   await page.setViewportSize({ width: 1600, height: 1000 });
   await expect.poll(onOneRow).toBe(true);
@@ -86,53 +100,189 @@ test('the pane follows its own width, not the window', async () => {
   });
   await expect.poll(onOneRow).toBe(false);
   await page.screenshot({ path: join(CAPTURES, 'narrow.png') });
+  await page.evaluate(() => app.workspace.detachLeavesOfType('markdown'));
+  await expect.poll(onOneRow).toBe(true);
+});
+
+test("a click opens the note in the desk's tab, and Back returns to the desk", async () => {
+  await card('MOST CITED').getByRole('link', { name: 'Zettelkasten' }).click();
+  await expect.poll(openFile).toBe('Knowledge/Zettelkasten.md');
+  await expect(pane()).toHaveCount(0);
+  await page.evaluate(() => app.commands.executeCommandById('app:go-back'));
+  await expect(card('MOST CITED')).toBeVisible();
+});
+
+test('a click with Cmd held down opens the note in a new tab, beside the desk', async () => {
+  await card('MOST CITED')
+    .getByRole('link', { name: 'Mundaneum' })
+    .click({ modifiers: ['ControlOrMeta'] });
+  await expect.poll(openFile).toBe('Knowledge/Mundaneum.md');
+  expect(await page.evaluate(() => app.workspace.getLeavesOfType('kasten-desk').length)).toBe(1);
+  await page.evaluate(() => app.workspace.detachLeavesOfType('markdown'));
+  await expect.poll(viewType).toBe('kasten-desk');
+});
+
+test('a link to a note deleted just before says so, and does not create it again', async () => {
+  await page.evaluate(async () => void (await app.vault.create('Ideas/Short lived.md', '')));
+  await expect(pile().first()).toContainText('Short lived');
+  await pile()
+    .first()
+    .evaluate(async (link: HTMLElement) => {
+      await app.vault.delete(app.vault.getFileByPath('Ideas/Short lived.md')!);
+      link.click();
+    });
+  await expect(page.locator('.notice')).toContainText('no longer in the vault');
+  await expect(pile().first()).not.toContainText('Short lived');
+  expect(existsSync(join(obsidian.vaultDir, 'Ideas/Short lived.md'))).toBe(false);
+  expect(await viewType()).toBe('kasten-desk');
 });
 
 test('a note created, modified, renamed then deleted in Obsidian reaches the pane', async () => {
   await page.evaluate(async () => void (await app.vault.create('Inbox.md', 'A thought.')));
-  await expect(pane().getByText('9 notes')).toBeVisible();
-  await expect(recent().first()).toHaveText('Inbox');
+  await expect(card('TO FILE')).toContainText('4 ORPHANS');
+  await expect(pile().first()).toContainText('Inbox');
 
-  await page.evaluate(() => app.vault.modify(app.vault.getFileByPath('Knowledge/Zettelkasten.md')!, 'Changed.'));
-  await expect(recent().first()).toHaveText('Zettelkasten');
+  await page.evaluate(() => app.vault.modify(app.vault.getFileByPath('Knowledge/Marginalia.md')!, 'Changed.'));
+  await expect(pile().first()).toContainText('Marginalia');
 
-  await page.evaluate(() => app.fileManager.renameFile(app.vault.getFileByPath('Inbox.md')!, 'Journal/Thought.md'));
-  await expect(recent().nth(1)).toHaveText('Thought');
-  await expect(drawers()).toHaveText(['Journal3', 'Knowledge3', 'Projects2']);
+  await page.evaluate(() => app.fileManager.renameFile(app.vault.getFileByPath('Inbox.md')!, 'Ideas/Thought.md'));
+  await expect(pile().nth(1)).toContainText('IdeasThought');
 
-  await page.evaluate(() => app.vault.delete(app.vault.getFileByPath('Journal/Thought.md')!));
-  await expect(pane().getByText('8 notes')).toBeVisible();
+  await page.evaluate(() => app.vault.delete(app.vault.getFileByPath('Ideas/Thought.md')!));
+  await expect(card('TO FILE')).toContainText('4 ORPHANS');
+  await expect(pile().nth(1)).not.toContainText('Thought');
 });
 
 test('a note written by another program reaches the pane', async () => {
   writeFileSync(join(obsidian.vaultDir, 'From outside.md'), 'Written by a script.');
-  await expect(recent().first()).toHaveText('From outside');
+  await expect(pile().first()).toContainText('From outside');
   await page.evaluate(() => app.vault.delete(app.vault.getFileByPath('From outside.md')!));
-  await expect(pane().getByText('8 notes')).toBeVisible();
+  await expect(pile().first()).not.toContainText('From outside');
 });
 
 test('a folder renamed then deleted is one update each', async () => {
   const updates = await countUpdates(page);
-  await page.evaluate(() => app.fileManager.renameFile(app.vault.getFolderByPath('Journal')!, 'Diary'));
-  await expect(drawers()).toHaveText(['Knowledge3', 'Diary2', 'Projects2']);
+  const cited = card('MOST CITED').getByRole('listitem');
+  await page.evaluate(() => app.fileManager.renameFile(app.vault.getFolderByPath('Projects')!, 'Works'));
+  await expect(cited.filter({ hasText: 'Exhibition' })).toHaveText('WExhibition2 backlinks');
   expect(await updates()).toBe(1);
-  await page.evaluate(() => app.vault.delete(app.vault.getFolderByPath('Diary')!, true));
-  await expect(drawers()).toHaveText(['Knowledge3', 'Projects2']);
-  await expect(pane().getByText('6 notes')).toBeVisible();
+  await page.evaluate(() => app.vault.delete(app.vault.getFolderByPath('Works')!, true));
+  await expect(cited.filter({ hasText: 'Exhibition' })).toHaveCount(0);
   expect(await updates()).toBe(2);
 });
 
-test('an update that fails leaves the last index shown and says so, and a rebuild catches up', async () => {
+test('a note that cannot be read is named and left out, and the desk goes on', async () => {
   const unreadable = join(obsidian.vaultDir, 'Locked.md');
   writeFileSync(unreadable, 'Nobody reads this.', { mode: 0o000 });
   const alert = pane().getByRole('alert');
-  await expect(alert).toContainText('no longer follows the vault');
-  await expect(pane().getByText('6 notes')).toBeVisible();
-  await page.screenshot({ path: join(CAPTURES, 'outdated.png') });
+  await expect(alert).toContainText('One note that cannot be read is missing from the desk.');
+  await expect(alert.getByRole('listitem')).toHaveText('Locked.md');
+  await page.evaluate(async () => void (await app.vault.create('Ideas/After.md', '')));
+  await expect(pile().first()).toContainText('After');
+  await page.screenshot({ path: join(CAPTURES, 'left-out.png') });
+
+  await page.evaluate(() => app.commands.executeCommandById('kasten:rebuild-index'));
+  await page.waitForTimeout(1_000);
+  await expect(alert).toContainText('Locked.md');
   chmodSync(unreadable, 0o644);
   await alert.getByRole('button', { name: 'Read the whole vault again' }).click();
   await expect(alert).toHaveCount(0);
-  await expect(pane().getByText('7 notes')).toBeVisible();
+  await expect(pile().filter({ hasText: 'Locked' })).toHaveCount(1);
+});
+
+test("the daily button creates today's from Obsidian's template, opens it, and writes nothing else", async () => {
+  const before = notesOf(obsidian.vaultDir);
+  await pane().getByRole('button', { name: "Today's daily" }).click();
+  await expect.poll(openFile).toBe(TODAYS_DAILY);
+  const day = new Intl.DateTimeFormat('en', { weekday: 'long' }).format(TODAY);
+  const month = new Intl.DateTimeFormat('en', { month: 'long' }).format(TODAY);
+  const written = readFileSync(join(obsidian.vaultDir, TODAYS_DAILY), 'utf8');
+  expect(written).toBe(`# ${day} ${TODAY.getDate()} ${month}\n\nThree lines:\n`);
+  const { [TODAYS_DAILY]: daily, ...others } = notesOf(obsidian.vaultDir);
+  expect(daily).toBeDefined();
+  expect(others).toEqual(before);
+
+  await page.evaluate(() => app.commands.executeCommandById('app:go-back'));
+  await expect(card('DAILY ·')).toContainText('Already started');
+  await expect(card('DAILY ·').getByRole('button')).toHaveCount(0);
+  await card('DAILY ·').getByRole('link', { name: "Today's daily" }).click();
+  await expect.poll(openFile).toBe(TODAYS_DAILY);
+  await page.evaluate(() => app.commands.executeCommandById('app:go-back'));
+  await expect(card('DAILY ·')).toBeVisible();
+});
+
+test('the daily is created in the folders its format names, as they are set in Obsidian now', async () => {
+  await page.evaluate((path) => app.vault.delete(app.vault.getFileByPath(path)!), TODAYS_DAILY);
+  const saved = JSON.stringify({ folder: 'Journal', format: 'YYYY/MM/[Day] DD', template: 'Templates/Gone' });
+  const settingsFile = join(obsidian.vaultDir, '.obsidian/daily-notes.json');
+  writeFileSync(settingsFile, saved);
+  const button = pane().getByRole('button', { name: "Today's daily" });
+  await button.click();
+  await expect(card('DAILY ·').getByRole('alert')).toContainText('Its template');
+
+  writeFileSync(settingsFile, saved.replace('Gone', 'Daily'));
+  await button.click();
+  const [year, month, day] = dayName(TODAY).split('-');
+  await expect.poll(openFile).toBe(`Journal/${year}/${month}/Day ${day}.md`);
+  await page.evaluate(() => app.commands.executeCommandById('app:go-back'));
+});
+
+test('the settings give drawers, shelves and excluded folders, refuse a wrong value and keep the desk', async () => {
+  const settings = await openSettings();
+  const list = (heading: string) => settings.locator('.setting-group').filter({ hasText: heading });
+  const add = async (button: string, folder: string) => {
+    await settings.getByLabel(button).click();
+    await settings.locator('.prompt-input').fill(folder);
+    await settings.locator('.prompt-input').press('Enter');
+    await expect(settings.locator('.prompt')).toHaveCount(0);
+  };
+  await add('Add a drawer', 'Knowledge');
+  await add('Add a drawer', 'Ideas');
+  await add('Add a shelf', 'To publish');
+  await add('Exclude a folder', 'Recipes');
+  await list('Drawers').getByLabel('Name').first().fill('What I know');
+  await list('Drawers').getByLabel('Letter on its cards').first().fill('W');
+  await list('Shelves').getByLabel('Format of the date').fill('YYYY-MM-DD');
+  await settings.screenshot({ path: join(CAPTURES, 'settings.png') });
+
+  await expect(card('MOST CITED').getByRole('listitem').first()).toContainText('WCard catalogue');
+  await expect(card('TO PUBLISH').getByRole('listitem')).toHaveText([
+    '2026-11-03 Why cards',
+    '2030-01-15 The last drawer',
+  ]);
+  await expect(card('TO PUBLISH')).toContainText('past their date');
+  await page.evaluate(() => app.vault.modify(app.vault.getFileByPath('Recipes/Onion soup.md')!, 'Two hours.'));
+  await page.waitForTimeout(1_000);
+  await expect(pile().filter({ hasText: 'Onion soup' })).toHaveCount(0);
+
+  await list('Drawers').getByLabel('Letter on its cards').first().fill('Wh');
+  await expect(list('Drawers')).toContainText('One letter only.');
+  await settings.screenshot({ path: join(CAPTURES, 'settings-refused.png') });
+  expect(savedSettings().drawers).toEqual([
+    { folder: 'Knowledge', label: 'What I know', key: 'W' },
+    { folder: 'Ideas', label: 'Ideas' },
+  ]);
+  await expect(card('MOST CITED').getByRole('listitem').first()).toContainText('WCard catalogue');
+
+  await list('Drawers').getByLabel('Delete').last().click();
+  await expect.poll(() => (savedSettings().drawers as unknown[]).length).toBe(1);
+  await settings.close();
+});
+
+test('a settings file with a mistake in it leaves the rest in force, and the settings say which', async () => {
+  const file = join(obsidian.vaultDir, '.obsidian/plugins/kasten/data.json');
+  writeFileSync(file, JSON.stringify({ ...savedSettings(), excludedFolders: ['../Elsewhere'], shelves: 'none' }));
+  await page.evaluate(async () => {
+    await app.plugins.disablePluginAndSave('kasten');
+    await app.plugins.enablePluginAndSave('kasten');
+    app.commands.executeCommandById('kasten:open-desk');
+  });
+  await expect(card('MOST CITED').getByRole('listitem').first()).toContainText('WCard catalogue');
+  await expect(card('TO PUBLISH')).toHaveCount(0);
+  const settings = await openSettings();
+  await expect(settings.getByText('excludedFolders, 1: “../Elsewhere” names no visible folder')).toBeVisible();
+  await expect(settings.getByText('shelves: This is not a list.')).toBeVisible();
+  await settings.close();
 });
 
 test('the pane keeps its style in a window of its own', async () => {
@@ -144,7 +294,7 @@ test('the pane keeps its style in a window of its own', async () => {
   const popout = await opened;
   const desk = popout.locator('.kasten-host .kasten-page');
   await expect(desk).toHaveCSS('background-color', 'rgb(230, 223, 209)');
-  await expect(popout.locator('.kasten-host').getByText('7 notes')).toBeVisible();
+  await expect(popout.locator('.kasten-host').getByText('MOST CITED')).toBeVisible();
   const closed = popout.waitForEvent('close');
   await page.evaluate(() => app.workspace.detachLeavesOfType('kasten-desk'));
   await closed;
@@ -152,24 +302,59 @@ test('the pane keeps its style in a window of its own', async () => {
 
 test('the plugin can be turned off with its pane open, and on again', async () => {
   await page.evaluate(() => app.commands.executeCommandById('kasten:open-desk'));
-  await expect(pane().getByText('7 notes')).toBeVisible();
+  await expect(card('MOST CITED')).toBeVisible();
   await page.evaluate(() => app.plugins.disablePluginAndSave('kasten'));
   await expect(pane()).toHaveCount(0);
   await page.evaluate(async () => void (await app.vault.create('While off.md', '')));
   await page.evaluate(() => app.plugins.enablePluginAndSave('kasten'));
   await page.evaluate(() => app.commands.executeCommandById('kasten:open-desk'));
-  await expect(pane().getByText('8 notes')).toBeVisible();
+  await expect(pile().first()).toContainText('While off');
+});
+
+test('the desk, its settings and its dates speak French when Obsidian does', async () => {
+  await page.evaluate(() => localStorage.setItem('language', 'fr'));
+  await page.reload();
+  await page.waitForFunction(() => globalThis.app?.workspace?.layoutReady === true);
+  await page.evaluate(() => app.commands.executeCommandById('kasten:open-desk'));
+  await expect(card('LES PLUS CITÉES')).toBeVisible();
+  const month = new Intl.DateTimeFormat('fr', { month: 'long', year: 'numeric' }).format(TODAY);
+  await expect(card('FICHE DE PRÊT').getByTitle(`en ${month}`)).toBeVisible();
+  await page.screenshot({ path: join(CAPTURES, 'french.png') });
+  const settings = await openSettings();
+  await expect(settings.getByText('Dossiers exclus')).toBeVisible();
+  await settings.close();
 });
 
 test('nothing was logged as an error, but the note that could not be read', () => {
   expect(obsidian.errors.filter((error) => !error.includes('Locked.md'))).toEqual([]);
 });
 
-/** Every file of the vault but Obsidian's own, which it writes as its windows move. */
+/** Obsidian opens its settings in a window of their own. */
+async function openSettings(): Promise<Page> {
+  const opened = page.context().waitForEvent('page');
+  await page.evaluate(() => {
+    app.setting.open();
+    app.setting.openTabById('kasten');
+  });
+  const settings = await opened;
+  await settings.waitForLoadState();
+  return settings;
+}
+
+function savedSettings(): Record<string, unknown> {
+  const file = join(obsidian.vaultDir, '.obsidian/plugins/kasten/data.json');
+  return JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+}
+
+/** Every file of the vault but git's, and Obsidian's own, which it writes as its windows move. */
 function notesOf(vaultDir: string): Record<string, string> {
   const files = readdirSync(vaultDir, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
-  const paths = files.map((entry) => join(entry.parentPath, entry.name)).filter((path) => !path.includes('.obsidian'));
-  return Object.fromEntries(paths.map((path) => [path, createHash('sha1').update(readFileSync(path)).digest('hex')]));
+  const paths = files
+    .map((entry) => join(entry.parentPath, entry.name))
+    .filter((path) => !/\/\.(obsidian|git)\//.test(path));
+  return Object.fromEntries(
+    paths.map((path) => [relative(vaultDir, path), createHash('sha1').update(readFileSync(path)).digest('hex')]),
+  );
 }
 
 async function countUpdates(window: Page): Promise<() => Promise<number>> {

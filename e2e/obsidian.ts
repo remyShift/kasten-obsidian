@@ -15,6 +15,7 @@ type DrivenApp = App & {
     disablePluginAndSave: (id: string) => Promise<void>;
   };
   commands: { executeCommandById: (id: string) => boolean };
+  setting: { open: () => void; openTabById: (id: string) => void };
   changeTheme: (theme: 'obsidian' | 'moonstone') => void;
 };
 

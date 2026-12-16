@@ -4,6 +4,8 @@ import type { VaultEvent, VaultFile, VaultNotes } from '../live-index/vault-note
 export class FakeVault implements VaultNotes {
   /** Set to make every reading fail, as a disk error would. */
   readingError: Error | null = null;
+  /** The paths whose reading fails while the others can be read, as a file without permissions. */
+  readonly unreadable = new Set<string>();
   /** How many times a file was read. */
   readings = 0;
   readonly #files = new Map<string, { raw: string; mtimeMs: number }>();
@@ -51,6 +53,7 @@ export class FakeVault implements VaultNotes {
       read: () => {
         this.readings += 1;
         if (this.readingError) return Promise.reject(this.readingError);
+        if (this.unreadable.has(path)) return Promise.reject(new Error(`no access to ${path}`));
         const file = this.#files.get(path);
         return Promise.resolve(file ? { relativePath: path, ...file, birthtimeMs: 1 } : null);
       },

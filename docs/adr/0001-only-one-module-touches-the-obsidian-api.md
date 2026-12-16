@@ -1,6 +1,6 @@
 # Only one module touches the Obsidian API
 
-The `obsidian` package holds types and no code: what it declares exists only inside Obsidian, so a module that imports it cannot run in a test. `src/main.ts` is the only one that does. It registers the view, the commands and the vault's events, turns Obsidian's files into the plugin's own (`VaultFile`, `VaultEvent` in `src/live-index/vault-notes.ts`), and hands everything else over. The index, the settings and the pane take what they need as arguments and are tested without Obsidian. A lint rule refuses the import anywhere else in `src`.
+The `obsidian` package holds types and no code: what it declares exists only inside Obsidian, so a module that imports it cannot run in a test. `src/main.ts` is the only one that does. It registers the view, the commands and the vault's events, turns Obsidian's files into the plugin's own (`VaultFile`, `VaultEvent` in `src/live-index/vault-notes.ts`), and hands everything else over. The index, the settings, the daily and the pane take what they need as arguments and are tested without Obsidian. A lint rule refuses the import anywhere else in `src`.
 
 What only Obsidian can answer is checked in Obsidian: `pnpm e2e` opens the built plugin in a second one, with a profile made for the run and a copy of `e2e/vault`. It turns community plugins on in that profile only, and reads neither the user's Obsidian nor their vault.
 

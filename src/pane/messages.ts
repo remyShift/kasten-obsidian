@@ -1,15 +1,29 @@
+import type { DeskData } from '@/features/desk/desk-data';
+import type { Messages } from '@/shared/i18n/fr';
 import type { Language } from '@/shared/i18n/language';
+import { messagesFor } from '@/shared/i18n/messages';
+import type { DailyTrouble } from '../daily/todays-daily';
 
 const fr = {
   name: 'Kasten',
   openPane: 'Ouvrir le bureau',
   rebuildIndex: 'Relire tout le vault',
   reading: 'Lecture du vault…',
-  notes: (count: number) => `${count.toLocaleString('fr')} ${count > 1 ? 'notes' : 'note'}`,
-  lastChanged: 'Dernières notes modifiées',
-  drawers: 'Tiroirs',
   unreadable: "Le vault n'a pas pu être lu.",
   outdated: "L'index ne suit plus le vault : ce qui s'affiche date d'avant.",
+  leftOut: (count: number) =>
+    count > 1
+      ? `${count.toLocaleString('fr')} notes illisibles manquent sur le bureau.`
+      : 'Une note illisible manque sur le bureau.',
+  andMore: (count: number) => `et ${count.toLocaleString('fr')} de plus`,
+  missingNote: "Cette note n'est plus dans le vault.",
+  settingsNotSaved: "Les réglages de Kasten n'ont pas pu être enregistrés.",
+  openLastDaily: 'Ouvrir la dernière',
+  dailyTrouble: {
+    off: 'Les notes quotidiennes ne sont pas activées dans Obsidian.',
+    noTemplate: "Son modèle, choisi dans les réglages d'Obsidian, n'est pas dans le vault.",
+    badPath: "Son format, choisi dans les réglages d'Obsidian, ne donne pas un chemin visible du vault.",
+  } satisfies Record<DailyTrouble, string>,
 };
 
 export type PaneMessages = typeof fr;
@@ -19,15 +33,35 @@ const en: PaneMessages = {
   openPane: 'Open the desk',
   rebuildIndex: 'Read the whole vault again',
   reading: 'Reading the vault…',
-  notes: (count) => `${count.toLocaleString('en')} ${count === 1 ? 'note' : 'notes'}`,
-  lastChanged: 'Last changed notes',
-  drawers: 'Drawers',
   unreadable: 'The vault could not be read.',
   outdated: 'The index no longer follows the vault: what you see dates from before.',
+  leftOut: (count) =>
+    count === 1
+      ? 'One note that cannot be read is missing from the desk.'
+      : `${count.toLocaleString('en')} notes that cannot be read are missing from the desk.`,
+  andMore: (count) => `and ${count.toLocaleString('en')} more`,
+  missingNote: 'This note is no longer in the vault.',
+  settingsNotSaved: "Kasten's settings could not be saved.",
+  openLastDaily: 'Open the last one',
+  dailyTrouble: {
+    off: 'Daily notes are not turned on in Obsidian.',
+    noTemplate: "Its template, chosen in Obsidian's settings, is not in the vault.",
+    badPath: "Its format, chosen in Obsidian's settings, does not give a visible path of the vault.",
+  },
 };
 
 const MESSAGES: Record<Language, PaneMessages> = { fr, en };
 
 export function paneMessagesFor(language: Language): PaneMessages {
   return MESSAGES[language];
+}
+
+/**
+ * Kasten's strings for the desk, but one: the daily card's link is named for the site, which opens Obsidian. Here it
+ * leads to today's daily once there is one, and to the last one before that.
+ */
+export function deskMessagesFor(language: Language, daily: DeskData['daily']): Messages {
+  const messages = messagesFor(language);
+  const dailyOpen = daily?.exists ? messages.desk.dailyToday : MESSAGES[language].openLastDaily;
+  return { ...messages, desk: { ...messages.desk, dailyOpen } };
 }

@@ -1,0 +1,196 @@
+import type { DrawerInput } from '@/vault-index/drawers';
+import type { SettingsMessages } from './messages';
+import type { OwnSettings } from './own-settings';
+import { drawerFrom, RefusedSetting, shelfFrom, valueOrRefusal, type ShelfInput } from './setting-rules';
+import type { SettingsStore } from './settings-store';
+
+export interface SettingsPageOptions {
+  store: SettingsStore;
+  messages: SettingsMessages;
+  /** Every folder of the vault, as it is now. */
+  folders: () => string[];
+  /** Asks the user for one of these folders. */
+  pickFolder: (folders: string[], picked: (folder: string) => void) => void;
+  /** Draws the page again, once its lists have changed. */
+  redraw: () => void;
+}
+
+/** What the page uses of a row and of a text field of Obsidian's (its `Setting` and `TextComponent`). */
+export interface SettingRow {
+  addText: (fill: (text: TextField) => unknown) => unknown;
+  setErrorMessage: (reason: string | null) => unknown;
+}
+export interface TextField {
+  inputEl: HTMLInputElement;
+  setValue: (value: string) => unknown;
+  setPlaceholder: (placeholder: string) => unknown;
+  onChange: (changed: (value: string) => void) => unknown;
+}
+
+/**
+ * What the settings tab shows, in the shape Obsidian draws by itself (its `getSettingDefinitions`): `src/main.ts` only
+ * hands it over.
+ */
+export function settingsPage(options: SettingsPageOptions) {
+  const { store, messages } = options;
+  const refused = store.refused.length > 0 ? [{ name: messages.refused, desc: store.refused.join('\n') }] : [];
+  return [
+    ...refused,
+    namedList(options, {
+      list: 'drawers',
+      texts: { heading: messages.drawers, emptyState: messages.drawersEmpty, add: messages.addDrawer },
+      detail: { field: 'key', name: messages.letter, example: ({ label }) => label.slice(0, 1).toUpperCase() },
+    }),
+    namedList(options, {
+      list: 'shelves',
+      texts: { heading: messages.shelves, emptyState: messages.shelvesEmpty, add: messages.addShelf },
+      detail: { field: 'dateFormat', name: messages.dateFormat, example: () => messages.dateFormatExample },
+    }),
+    excludedList(options),
+    { name: messages.fromObsidian, desc: messages.fromObsidianHint },
+  ];
+}
+
+/** The lists whose entries are a folder with a name. */
+type NamedList = 'drawers' | 'shelves';
+type NamedEntry = DrawerInput & ShelfInput;
+
+interface EntryField {
+  field: 'label' | 'key' | 'dateFormat';
+  /** What the user reads when they point at the field. */
+  name: string;
+  /** Shown while the field is empty. */
+  example: (entry: NamedEntry) => string;
+}
+
+interface NamedListShape {
+  list: NamedList;
+  texts: ListTexts;
+  /** What an entry may have beside its name. */
+  detail: EntryField;
+}
+
+interface ListTexts {
+  heading: string;
+  emptyState: string;
+  add: string;
+}
+
+function namedList(options: SettingsPageOptions, { list, texts, detail }: NamedListShape) {
+  const { store, messages, redraw } = options;
+  const entries = entriesOf(store, list);
+  const label: EntryField = { field: 'label', name: messages.label, example: () => messages.label };
+  const add = (folder: string) => {
+    const name = folder.split('/').at(-1) ?? folder;
+    const isTaken = entries.some((entry) => entry.label === name);
+    return { [list]: [...entries, { folder, label: isTaken ? folder : name }] };
+  };
+  return {
+    ...listOfFolders(options, { list, texts, folders: entries.map(({ folder }) => folder), add }),
+    items: entries.map(({ folder }, position) => ({
+      id: folder,
+      name: folder,
+      render: (row: SettingRow) => fillRow(options, row, { list, position, fields: [label, detail] }),
+    })),
+    onReorder: (from: number, to: number) => {
+      const others = entries.toSpliced(from, 1);
+      void store.change({ [list]: others.toSpliced(to, 0, ...entries.slice(from, from + 1)) });
+      redraw();
+    },
+  };
+}
+
+function excludedList(options: SettingsPageOptions) {
+  const { store, messages } = options;
+  const folders = store.settings.excludedFolders;
+  return {
+    ...listOfFolders(options, {
+      list: 'excludedFolders',
+      texts: { heading: messages.excluded, emptyState: messages.excludedEmpty, add: messages.addExcluded },
+      folders,
+      add: (folder) => ({ excludedFolders: [...folders, folder] }),
+    }),
+    items: folders.map((folder) => ({ name: folder })),
+  };
+}
+
+interface FolderList<List extends keyof OwnSettings> {
+  list: List;
+  texts: ListTexts;
+  folders: string[];
+  /** The settings with one more folder in the list. */
+  add: (folder: string) => Partial<OwnSettings>;
+}
+
+/** What the three lists share: a folder is added by picking it, never typed, and removed from its row. */
+function listOfFolders<List extends keyof OwnSettings>(
+  options: SettingsPageOptions,
+  { list, texts, folders, add }: FolderList<List>,
+) {
+  const { store, pickFolder, redraw } = options;
+  const change = (changes: Partial<OwnSettings>) => {
+    void store.change(changes);
+    redraw();
+  };
+  return {
+    type: 'list' as const,
+    id: list,
+    heading: texts.heading,
+    emptyState: texts.emptyState,
+    addItem: {
+      name: texts.add,
+      action: () => {
+        const offered = options.folders().filter((folder) => !folders.includes(folder));
+        pickFolder(offered, (folder) => change(add(folder)));
+      },
+    },
+    onDelete: (position: number) => change({ [list]: store.settings[list].toSpliced(position, 1) }),
+  };
+}
+
+interface RowContent {
+  list: NamedList;
+  position: number;
+  fields: EntryField[];
+}
+
+/** One text field per value. A value that breaks a rule stays in its field, with the reason, and is not kept. */
+function fillRow({ store, messages }: SettingsPageOptions, row: SettingRow, { list, position, fields }: RowContent) {
+  const reasons = new Map<EntryField['field'], string>();
+  for (const { field, name, example } of fields) {
+    const entry = entriesOf(store, list)[position];
+    if (!entry) return;
+    row.addText((text) => {
+      text.setPlaceholder(example(entry));
+      text.setValue(entry[field] ?? '');
+      text.inputEl.setAttribute('aria-label', name);
+      text.onChange((value) => {
+        const changes = valueOrRefusal(() => withValue(entriesOf(store, list), { list, position, field, value }));
+        if (changes instanceof RefusedSetting) reasons.set(field, changes.reasonIn(messages));
+        else {
+          reasons.delete(field);
+          void store.change(changes);
+        }
+        row.setErrorMessage([...reasons.values()][0] ?? null);
+      });
+    });
+  }
+}
+
+const entriesOf = (store: SettingsStore, list: NamedList): NamedEntry[] => store.settings[list];
+
+const ENTRY_RULES = { drawers: drawerFrom, shelves: shelfFrom };
+
+interface TypedValue {
+  list: NamedList;
+  position: number;
+  field: EntryField['field'];
+  value: string;
+}
+
+/** The list with this value in one of its entries; throws the `RefusedSetting` of the rule it breaks. */
+function withValue(entries: NamedEntry[], { list, position, field, value }: TypedValue): Partial<OwnSettings> {
+  const others = entries.filter((_, other) => other !== position);
+  const entry = ENTRY_RULES[list]({ ...entries[position], [field]: value }, others);
+  return { [list]: entries.with(position, entry) };
+}

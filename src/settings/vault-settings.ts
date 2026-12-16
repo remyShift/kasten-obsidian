@@ -2,6 +2,7 @@ import picomatch from 'picomatch';
 import { readObsidianSettings } from '@/settings/obsidian-settings';
 import { resolveSettings, type VaultSettings } from '@/settings/settings';
 import type { UserConfig } from '@/settings/user-config';
+import type { OwnSettings } from './own-settings';
 
 /**
  * What Kasten's config schema gives a config that names only a vault. Written out because the schema needs zod,
@@ -20,9 +21,26 @@ export const DEFAULT_CONFIG: Omit<UserConfig, 'vaultDir'> = {
   tabs: { order: [], hidden: [] },
 };
 
-export async function readVaultSettings(vaultDir: string): Promise<VaultSettings> {
-  return resolveSettings({ ...DEFAULT_CONFIG, vaultDir }, vaultDir, await readObsidianSettings(vaultDir));
+export interface ChosenSettings {
+  /** The language of Obsidian, which names the months and the days of the daily notes. */
+  locale: string;
+  own: OwnSettings;
 }
+
+export async function readVaultSettings(vaultDir: string, { locale, own }: ChosenSettings): Promise<VaultSettings> {
+  const config = {
+    ...DEFAULT_CONFIG,
+    vaultDir,
+    locale,
+    drawers: own.drawers.length > 0 ? own.drawers : DEFAULT_CONFIG.drawers,
+    exclude: own.excludedFolders.map(everythingIn),
+    shelves: own.shelves,
+  };
+  return resolveSettings(config, vaultDir, await readObsidianSettings(vaultDir));
+}
+
+/** Kasten's config excludes patterns: a folder's name may hold what means something in one. */
+const everythingIn = (folder: string) => `${folder.replaceAll(/[\\!*?+@|()[\]{}]/g, String.raw`\$&`)}/**`;
 
 /**
  * Whether a file belongs in the index, by the rules of Kasten's scan (`vault-files.ts`): a visible note, with neither

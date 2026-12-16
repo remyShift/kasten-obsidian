@@ -1,9 +1,10 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test, type Page } from '@playwright/test';
+import { dateVault } from './dated-vault';
 import { copyVault, installPlugin, openObsidian } from './obsidian';
 
-/** How long the index holds Obsidian's only thread, on a generated vault. Prints figures, checks none. */
+/** How long the index and the desk hold Obsidian's only thread, on a generated vault. Prints figures, checks none. */
 
 const NOTES = 1_400;
 const LINKS_PER_NOTE = 7;
@@ -16,6 +17,7 @@ test('the index on a large vault', async () => {
   test.setTimeout(300_000);
   const source = join(import.meta.dirname, '../.cache-e2e/generated');
   generateVault(source);
+  dateVault(source, new Date());
   const obsidian = await openObsidian(copyVault(source, 'measured'));
   const { page } = obsidian;
   try {
@@ -23,8 +25,8 @@ test('the index on a large vault', async () => {
     const enabledAt = await page.evaluate(() => performance.now());
     await installPlugin(obsidian);
     await page.evaluate(() => app.commands.executeCommandById('kasten:open-desk'));
-    await page.locator('.kasten-host').getByText('1,400 notes').waitFor();
-    const [first] = await measured(page, 'kasten:rebuild');
+    await page.locator('.kasten-host').getByText('MOST CITED').waitFor();
+    const first = (await measured(page)).find(({ name }) => name === 'kasten:rebuild');
     console.log(
       `first index: ${ms(first!.start + first!.duration - enabledAt)} after the plugin is turned on, of which ${ms(first!.held)} hold the thread (${ms(first!.duration)} for the index)`,
     );
@@ -103,28 +105,32 @@ async function observe(page: Page): Promise<void> {
   });
 }
 
-/** The measures of this name since the last call. */
-function measured(page: Page, name: string): Promise<Measure[]> {
-  return page.evaluate((wanted) => {
-    const { kastenMeasures } = globalThis as unknown as { kastenMeasures: Measure[] };
-    return kastenMeasures.splice(0).filter((measure) => measure.name === wanted);
-  }, name);
+/** The measures since the last call. */
+function measured(page: Page): Promise<Measure[]> {
+  return page.evaluate(() => (globalThis as unknown as { kastenMeasures: Measure[] }).kastenMeasures.splice(0));
 }
 
 async function report(page: Page, label: string, name = 'kasten:update'): Promise<void> {
-  const measures = await measured(page, name);
-  const spread = (key: 'duration' | 'held') => {
-    const sorted = measures.map((measure) => measure[key]).toSorted((first, second) => first - second);
+  const measures = await measured(page);
+  const spread = (of: string, key: 'duration' | 'held') => {
+    const unsorted = measures.filter((measure) => measure.name === of).map((measure) => measure[key]);
+    const sorted = unsorted.toSorted((first, second) => first - second);
     return `median ${ms(sorted[Math.floor(sorted.length / 2)] ?? NaN)}, longest ${ms(sorted.at(-1) ?? NaN)}`;
   };
-  console.log(`${label} (${measures.length}): index ${spread('duration')}; thread held ${spread('held')}`);
+  const times = measures.filter((measure) => measure.name === name).length;
+  console.log(
+    `${label} (${times}): index ${spread(name, 'duration')}; desk ${spread('kasten:desk', 'duration')}; ` +
+      `thread held ${spread(name, 'held')}`,
+  );
 }
 
 const ms = (duration: number) => `${duration.toFixed(1)} ms`;
 
-/** The same notes on every run: a few paragraphs, a property, and links to other notes. */
+/** The same notes on every run: a few paragraphs, a property, and links to other notes. Daily notes are on. */
 function generateVault(folder: string): void {
   rmSync(folder, { recursive: true, force: true });
+  mkdirSync(join(folder, '.obsidian'), { recursive: true });
+  writeFileSync(join(folder, '.obsidian/daily-notes.json'), JSON.stringify({ folder: 'Journal' }));
   const words = 'index card drawer catalogue label paper shelf archive reader librarian'.split(' ');
   for (let note = 0; note < NOTES; note += 1) {
     const links = Array.from({ length: LINKS_PER_NOTE }, (_, link) => `[[Note ${(note * 31 + link * 197) % NOTES}]]`);

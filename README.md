@@ -2,11 +2,12 @@
 
 [Kasten](https://github.com/remyShift/kasten) shows an Obsidian vault as an old library card catalogue. This plugin brings its desk into an Obsidian tab, with no server to run.
 
-It is being built: for now the tab shows how many notes the vault holds, the last changed ones and the drawers, kept up to date as you write. There is no release to install yet.
+The desk shows today's daily, the notes created each month, the orphans to file, the last changed notes, the most cited ones, your shelves, and what you wrote six months ago. It follows the vault as you write. There is no release to install yet.
 
 - Desktop only.
-- It reads the vault and writes nothing into it. It sends nothing anywhere.
-- Notes in your templates folder are left out.
+- It writes one thing into the vault: today's daily, when you press its button and it does not exist yet, from the template set in Obsidian. It sends nothing anywhere.
+- When the vault is a git repository, it runs `git log` to count the notes created each month. It never changes the repository.
+- Its settings choose the drawers, the shelves and the folders to leave out. The daily notes, the templates folder, which is left out too, the language and the theme follow Obsidian's settings.
 - It needs the SQLite that comes with recent versions of Electron. If the plugin does not load, download Obsidian's installer again: Obsidian updates itself without updating Electron.
 
 ## Working on it

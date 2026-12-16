@@ -26,6 +26,13 @@ export interface IndexSnapshot {
   index: FilledIndex | null;
   /** Why `index` does not follow the vault any more, until a rebuild catches up. */
   problem: string | null;
+  /** The notes `index` leaves out because they could not be read. They are tried again with each change. */
+  unread: UnreadNote[];
+}
+
+export interface UnreadNote {
+  path: string;
+  reason: string;
 }
 
 export interface LiveIndexOptions {
@@ -35,13 +42,15 @@ export interface LiveIndexOptions {
 
 /**
  * The vault's index, in memory, kept up to date from the vault's events (docs/adr/0002). Updates and rebuilds run one
- * after another. An update that fails changes nothing in the index, then a full rebuild catches up.
+ * after another. A note that cannot be read is left out, and named. An update that fails changes nothing in the index,
+ * then a full rebuild catches up.
  */
 export class LiveIndex {
   readonly #options: LiveIndexOptions;
   readonly #db = openDatabase(':memory:');
   readonly #listeners = new Set<() => void>();
-  #snapshot: IndexSnapshot = { index: null, problem: null };
+  #snapshot: IndexSnapshot = { index: null, problem: null, unread: [] };
+  #unread: FailedReading[] = [];
   #events: VaultEvent[] = [];
   #timer: ReturnType<typeof setTimeout> | null = null;
   #work: Promise<void> = Promise.resolve();
@@ -94,23 +103,31 @@ export class LiveIndex {
     try {
       await this.#update(index);
     } catch (error) {
-      this.#publish({ index, problem: reasonOf(error) });
+      this.#publish({ ...this.#snapshot, problem: reasonOf(error) });
       await this.#rebuild();
     }
   }
 
   async #update(index: FilledIndex): Promise<void> {
-    const events = this.#events;
+    // Told again as just written, the notes left out follow what happened to them since: read, renamed or deleted.
+    const triedAgain = this.#unread.map(({ file }) => ({ kind: 'written' as const, file }));
+    const events = [...triedAgain, ...this.#events];
     this.#events = [];
     const { moves, toRead } = planChanges(events, {
       indexed: this.#indexedPaths(),
       isIndexed: indexedNotes(index.settings.exclude),
     });
-    const written = (await readAll(toRead)).map((file) => ({ kind: 'written' as const, file }));
-    const changes = [...moves, ...written];
-    if (this.#closed || changes.length === 0) return;
+    const { files, failed } = await readAll(toRead);
+    if (this.#closed) return;
+    if (moves.length + files.length === 0 && samePaths(failed, this.#unread)) return;
+    const changes = [
+      ...moves,
+      ...failed.map(({ file }) => ({ kind: 'deleted' as const, path: file.path })),
+      ...files.map((file) => ({ kind: 'written' as const, file })),
+    ];
     const drawers = timed('kasten:update', () => applyNoteChanges(this.#db, changes, index.settings.drawers));
-    this.#publish({ index: { ...index, drawers }, problem: null });
+    this.#unread = failed;
+    this.#publish({ index: { ...index, drawers }, problem: null, unread: failed.map(unreadNote) });
   }
 
   async #rebuild(): Promise<void> {
@@ -119,12 +136,19 @@ export class LiveIndex {
       const isIndexed = indexedNotes(settings.exclude);
       // The listing already holds what these events told; the ones to come are applied after the rebuild.
       this.#events = [];
-      const files = await readAll(this.#options.vault.list().filter(({ path }) => isIndexed(path)));
+      const { files, failed } = await readAll(this.#options.vault.list().filter(({ path }) => isIndexed(path)));
       if (this.#closed) return;
+      // Nothing at all could be read: the trouble is the vault's, and an empty index would hide it.
+      if (files.length === 0 && failed[0]) throw new Error(failed[0].reason);
       const drawers = timed('kasten:rebuild', () => this.#fill(files, settings));
-      this.#publish({ index: { db: this.#db, settings, drawers }, problem: null });
+      this.#unread = failed;
+      this.#publish({
+        index: { db: this.#db, settings, drawers },
+        problem: null,
+        unread: failed.map(unreadNote),
+      });
     } catch (error) {
-      this.#publish({ index: this.#snapshot.index, problem: reasonOf(error) });
+      this.#publish({ ...this.#snapshot, problem: reasonOf(error) });
     }
   }
 
@@ -149,13 +173,34 @@ export class LiveIndex {
   }
 }
 
-async function readAll(files: VaultFile[]): Promise<SourceFile[]> {
-  const contents: SourceFile[] = [];
-  for (let start = 0; start < files.length; start += READS_AT_ONCE) {
-    const read = await Promise.all(files.slice(start, start + READS_AT_ONCE).map((file) => file.read()));
-    contents.push(...read.filter((file) => file !== null));
+interface FailedReading {
+  file: VaultFile;
+  reason: string;
+}
+
+async function readAll(toRead: VaultFile[]): Promise<{ files: SourceFile[]; failed: FailedReading[] }> {
+  const files: SourceFile[] = [];
+  const failed: FailedReading[] = [];
+  const read = async (file: VaultFile) => {
+    try {
+      return await file.read();
+    } catch (error) {
+      failed.push({ file, reason: reasonOf(error) });
+      return null;
+    }
+  };
+  for (let start = 0; start < toRead.length; start += READS_AT_ONCE) {
+    const contents = await Promise.all(toRead.slice(start, start + READS_AT_ONCE).map(read));
+    files.push(...contents.filter((file) => file !== null));
   }
-  return contents;
+  return { files, failed };
+}
+
+const unreadNote = ({ file: { path }, reason }: FailedReading): UnreadNote => ({ path, reason });
+
+function samePaths(first: FailedReading[], second: FailedReading[]): boolean {
+  const paths = new Set(second.map(({ file }) => file.path));
+  return first.length === second.length && first.every(({ file }) => paths.has(file.path));
 }
 
 function reasonOf(error: unknown): string {
