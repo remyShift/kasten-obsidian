@@ -1,0 +1,20 @@
+# The plugin builds from Kasten's npm package, unchanged
+
+The plugin shows the same desk as Kasten's site and reads the vault by the same rules, so it bundles Kasten's own modules. They come from `@remyshift/kasten` on npm, at an exact version, since nothing in its sources is a stable API (Kasten's ADR 0038). The build resolves `@/` to the package's `src` and replaces no module. Whatever the plugin cannot use as it is gets changed in Kasten, then released.
+
+Most of Kasten's config is checked by zod schemas, and the module that holds them is imported by the one that resolves the settings. Bundled naively, zod brings 444 KB and more than doubles `main.js`. The build declares Kasten's modules free of side effects: importing one only defines things. esbuild then leaves out a module none of whose names are used, along with what it imports. The plugin calls `resolveSettings` and never parses a config file, so the schemas go, and zod with them: `main.js` weighs 336 KB, of which React is 217.
+
+## Considered Options
+
+- **Copying `resolveSettings` into the plugin:** rejected. The two would drift apart, over the one function that says which notes are left out.
+- **Replacing zod with a stand-in at build time:** rejected. It breaks silently the day a schema is used for real.
+- **Asking Kasten to declare `"sideEffects": false` in its `package.json`:** possible later. It says the same thing in the right place, but the site does not need it.
+- **`pnpm link` to work on both repositories:** rejected. It writes the local path in files git follows.
+
+## Consequences
+
+- The defaults of the config are written in `src/settings/vault-settings.ts`, since the schema that gives them is out. A test compares them to the schema, which tests can import.
+- A test fails if zod, Next or a second React enters the bundle, or if it grows past 450 KB.
+- Settings typed by the user will need checks of their own, without zod.
+- A module of Kasten that does something when it is imported, and is imported only for that, would be dropped. None the plugin reaches does.
+- `pnpm kasten local` points the plugin at a checkout of Kasten on this machine, `pnpm kasten npm` back at the package. Only a link in `node_modules` moves, so nothing can be committed, and the build prints which Kasten it used. The build always takes React from this repository, so the checkout's own copy never enters the bundle.

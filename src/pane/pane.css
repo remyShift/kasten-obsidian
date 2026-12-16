@@ -1,0 +1,53 @@
+/*
+ * The stylesheet of the plugin's pane, compiled by scripts/stylesheets.ts into the pane's shadow root
+ * (docs/adr/0004). Kasten's own stylesheet comes first, unchanged: its tokens and primitives are in its
+ * docs/design-system.md.
+ */
+
+/* Before every other layer, so whatever they set wins over the reset below. */
+@layer isolation;
+
+@import '@remyshift/kasten/src/app/globals.css' source(none);
+@source '.';
+
+/*
+ * A pane of Obsidian is narrower than its window: Kasten's breakpoints follow the pane. Widest first, as
+ * Tailwind orders them, so that the narrowest wins.
+ */
+@custom-variant max-2xl (@container (width < 1201px));
+@custom-variant max-xl (@container (width < 1001px));
+@custom-variant max-lg (@container (width < 901px));
+@custom-variant max-md (@container (width < 761px));
+@custom-variant max-sm (@container (width < 641px));
+
+/* Obsidian's text settings are inherited across the shadow root. */
+@layer isolation {
+  :host {
+    all: initial;
+  }
+}
+
+/* The typefaces next/font names on the site, here under the names scripts/fonts.ts gives them. */
+:host {
+  display: block;
+  height: 100%;
+  --font-courier-prime: 'Kasten Courier Prime';
+  --font-space-grotesk: 'Kasten Space Grotesk';
+  --font-source-serif: 'Kasten Source Serif 4';
+  --font-caveat: 'Kasten Caveat';
+}
+
+:host([data-theme='dark']) {
+  color-scheme: dark;
+}
+
+.kasten-scroll {
+  container-type: inline-size;
+  height: 100%;
+  overflow: auto;
+}
+
+/* The pane's height, where the site's page takes its window's. */
+.kasten-page {
+  min-height: 100%;
+}
