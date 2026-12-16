@@ -114,7 +114,8 @@ export class LiveIndex {
 
   async #followSettings(): Promise<void> {
     const { index } = this.#snapshot;
-    if (index && (await this.#readsAs(index.settings))) return;
+    // A desk open since the last session can ask before Obsidian has listed the vault.
+    if (!index || (await this.#readsAs(index.settings))) return;
     await this.#rebuild();
   }
 

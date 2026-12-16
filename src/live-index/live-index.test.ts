@@ -127,6 +127,14 @@ describe('the settings looked at again', () => {
     expect(vault.readings).toBe(0);
   });
 
+  it('do not start the first reading, which waits for Obsidian to list the whole vault', async () => {
+    const vault = new FakeVault({ 'A.md': '' });
+    const index = new LiveIndex({ vault, readSettings: () => settingsWith() });
+    await index.followSettings();
+    expect(index.getSnapshot()).toEqual({ index: null, problem: null, unread: [] });
+    expect(vault.readings).toBe(0);
+  });
+
   it('say why they could not be read, and the index goes on once they can', async () => {
     const vault = new FakeVault({ 'A.md': '' });
     const readSettings = vi.fn(() => settingsWith());

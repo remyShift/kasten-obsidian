@@ -8,7 +8,7 @@ A note that cannot be read (no permission, a file a sync has not brought down ye
 
 Updates and rebuilds run one after another. An update that fails changes nothing in the index: the last one stays on screen, the pane says it is out of date and why, and a full rebuild follows at once. If the rebuild fails too, the message stays, with a button to try again, and the next event starts another rebuild.
 
-Obsidian's settings decide what the index leaves out and what the daily card says, and no public event tells that they changed. They are looked at again when the user comes back to the desk: when Obsidian's window takes the focus, as it does when its settings close, and when the desk's tab becomes the active one. The vault is read again only if they changed. Before that, the card asked to turn daily notes on, and went on asking once they were.
+Obsidian's settings decide what the index leaves out and what the daily card says, and no public event tells that they changed. They are looked at again when the user comes back to the desk: when the window the desk is in takes the focus, as it does when Obsidian's settings close, and when the desk's tab becomes the active one. The vault is read again only if they changed. Before that, the card asked to turn daily notes on, and went on asking once they were.
 
 Measured in Obsidian 1.15.1 on an Apple laptop, on 1,400 generated notes holding 9,800 links, with `pnpm measure`. The time is how long the index holds the thread. Two runs, and their difference is the processor's: in the slower one it was left idle between edits, as when someone writes; in the faster one a heartbeat kept it awake. While a desk is open, working out what it shows takes about 8 ms more after each update, in a task of its own.
 

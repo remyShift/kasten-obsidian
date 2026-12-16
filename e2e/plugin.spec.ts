@@ -228,18 +228,12 @@ test('the daily is created in the folders its format names, as they are set in O
 });
 
 test("the daily card follows Obsidian's settings once the user is back on the desk", async () => {
-  const dailySettings = join(obsidian.vaultDir, '.obsidian/daily-notes.json');
-  const corePlugins = join(obsidian.vaultDir, '.obsidian/core-plugins.json');
-  const before = { daily: readFileSync(dailySettings), core: readFileSync(corePlugins) };
-  rmSync(dailySettings);
-  writeFileSync(corePlugins, JSON.stringify({ 'daily-notes': false }));
-  // Playwright makes Obsidian believe its window always has the focus: coming back to it has to be told.
-  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  const turnOnAgain = turnDailyNotesOff();
+  await comeBackTo(page);
   await expect(card('DAILY ·')).toContainText('Turn on Daily notes in Obsidian');
 
   await page.evaluate(() => void app.workspace.getLeaf('tab'));
-  writeFileSync(corePlugins, before.core);
-  writeFileSync(dailySettings, before.daily);
+  turnOnAgain();
   await page.evaluate(() => app.commands.executeCommandById('kasten:open-desk'));
   await expect(card('DAILY ·')).toContainText('Already started');
 });
@@ -353,7 +347,7 @@ test('a settings file with a mistake in it leaves the rest in force, and the set
   await settings.close();
 });
 
-test('the pane keeps its style in a window of its own', async () => {
+test("the pane keeps its style in a window of its own, and follows Obsidian's settings there", async () => {
   const opened = page.context().waitForEvent('page');
   await page.evaluate(() => {
     const [leaf] = app.workspace.getLeavesOfType('kasten-desk');
@@ -363,6 +357,14 @@ test('the pane keeps its style in a window of its own', async () => {
   const desk = popout.locator('.kasten-host .kasten-page');
   await expect(desk).toHaveCSS('background-color', 'rgb(230, 223, 209)');
   await expect(popout.locator('.kasten-host').getByText('MOST CITED')).toBeVisible();
+
+  const turnOnAgain = turnDailyNotesOff();
+  await comeBackTo(popout);
+  await expect(desk).toContainText('Turn on Daily notes in Obsidian');
+  turnOnAgain();
+  await comeBackTo(popout);
+  await expect(desk).not.toContainText('Turn on Daily notes in Obsidian');
+
   const closed = popout.waitForEvent('close');
   await page.evaluate(() => app.workspace.detachLeavesOfType('kasten-desk'));
   await closed;
@@ -396,6 +398,24 @@ test('the desk, its settings and its dates speak French when Obsidian does', asy
 test('nothing was logged as an error, but the note that could not be read', () => {
   expect(obsidian.errors.filter((error) => !error.includes('Locked.md'))).toEqual([]);
 });
+
+/** As Obsidian's settings would write it. Returns what puts the files back. */
+function turnDailyNotesOff(): () => void {
+  const dailySettings = join(obsidian.vaultDir, '.obsidian/daily-notes.json');
+  const corePlugins = join(obsidian.vaultDir, '.obsidian/core-plugins.json');
+  const before = { daily: readFileSync(dailySettings), core: readFileSync(corePlugins) };
+  rmSync(dailySettings);
+  writeFileSync(corePlugins, JSON.stringify({ 'daily-notes': false }));
+  return () => {
+    writeFileSync(corePlugins, before.core);
+    writeFileSync(dailySettings, before.daily);
+  };
+}
+
+/** Playwright makes a window believe it always has the focus: coming back to it has to be told. */
+function comeBackTo(target: Page): Promise<boolean> {
+  return target.evaluate(() => window.dispatchEvent(new Event('focus')));
+}
 
 /** Obsidian opens its settings in a window of their own. */
 async function openSettings(): Promise<Page> {
