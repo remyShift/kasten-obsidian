@@ -8,6 +8,8 @@ A note that cannot be read (no permission, a file a sync has not brought down ye
 
 Updates and rebuilds run one after another. An update that fails changes nothing in the index: the last one stays on screen, the pane says it is out of date and why, and a full rebuild follows at once. If the rebuild fails too, the message stays, with a button to try again, and the next event starts another rebuild.
 
+Obsidian's settings decide what the index leaves out and what the daily card says, and no public event tells that they changed. They are looked at again when the user comes back to the desk: when the window the desk is in takes the focus, as it does when Obsidian's settings close, and when the desk's tab becomes the active one. The vault is read again only if they changed. Before that, the card asked to turn daily notes on, and went on asking once they were.
+
 Measured in Obsidian 1.15.1 on an Apple laptop, on 1,400 generated notes holding 9,800 links, with `pnpm measure`. The time is how long the index holds the thread. Two runs, and their difference is the processor's: in the slower one it was left idle between edits, as when someone writes; in the faster one a heartbeat kept it awake. While a desk is open, working out what it shows takes about 8 ms more after each update, in a task of its own.
 
 | What happens | Thread held, median |
@@ -26,12 +28,13 @@ The first index is ready about 120 ms after the plugin is turned on.
 - **Stopping the index at a note that cannot be read:** tried first, and rejected. It kept the desk from showing a vault with a note missing and saying nothing; naming the note does that without holding back the others.
 - **Keeping the last content of a note that can no longer be read:** rejected. The index would hold something no rebuild gives, and the desk would show a text that is not the note's any more.
 - **Working the desk out only while its tab is in sight:** possible later. At 8 ms per update on 1,400 notes nobody feels it; the time grows with the vault.
+- **Following the files of Obsidian's settings with Node's `fs.watch`, or with the vault's `raw` event:** rejected. The first is one more thing to keep alive and close, on a folder Obsidian writes to at every move between tabs. The second is not in the public API.
 - **Skipping symbolic links, as Kasten's scan does:** rejected. Notes the reader sees in Obsidian would be missing from the desk. Kasten skips links because they could point outside the vault, and its guard on writes relies on that (its ADR 0012); the plugin only shows what Obsidian already opens, writes into no note that exists (0005), and Obsidian's documentation says it ignores a link to a folder of the same vault.
 
 ## Consequences
 
 - Permissions given back to a note send no event: it returns with the next change in the vault, or with the button.
 - In a vault with a linked folder, the pane counts notes that Kasten's site does not show. A plugin that comes to write into notes has to look at links again.
-- Obsidian's settings are read at each rebuild, and when the daily button is pressed. A templates folder chosen in Obsidian counts after "Read the whole vault again" or a restart.
+- Obsidian's settings are read at each rebuild, and when the daily button is pressed. A change made while the desk stays in sight, by a sync for example, waits for the user to leave it and come back.
 - Each update and rebuild leaves a measure in DevTools' performance timeline, `kasten:update` and `kasten:rebuild`, and the desk leaves `kasten:desk`.
 - `node:sqlite` has to exist in Obsidian's Electron. Obsidian updates itself without replacing Electron, so someone who installed it long ago may have to run its installer again.

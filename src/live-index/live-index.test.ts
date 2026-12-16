@@ -105,6 +105,53 @@ describe('a rebuild asked for', () => {
   });
 });
 
+describe('the settings looked at again', () => {
+  it('rebuild the index when they changed, whatever was in it', async () => {
+    const vault = new FakeVault({ 'A.md': '', 'Templates/Daily.md': '' });
+    let exclude: string[] = [];
+    const index = await started(vault, () => settingsWith(exclude));
+    exclude = ['Templates/**'];
+    await index.followSettings();
+    expect(pathsIn(index)).toEqual(['A.md']);
+    expect(filled(index).settings.exclude).toEqual(['Templates/**']);
+  });
+
+  it('leave the index and its readers alone when they are the same', async () => {
+    const vault = new FakeVault({ 'A.md': '' });
+    const index = await started(vault);
+    const told = vi.fn();
+    index.subscribe(told);
+    vault.readings = 0;
+    await index.followSettings();
+    expect(told).not.toHaveBeenCalled();
+    expect(vault.readings).toBe(0);
+  });
+
+  it('do not start the first reading, which waits for Obsidian to list the whole vault', async () => {
+    const vault = new FakeVault({ 'A.md': '' });
+    const index = new LiveIndex({ vault, readSettings: () => settingsWith() });
+    await index.followSettings();
+    expect(index.getSnapshot()).toEqual({ index: null, problem: null, unread: [] });
+    expect(vault.readings).toBe(0);
+  });
+
+  it('say why they could not be read, and the index goes on once they can', async () => {
+    const vault = new FakeVault({ 'A.md': '' });
+    const readSettings = vi.fn(() => settingsWith());
+    const index = await started(vault, readSettings);
+    readSettings.mockImplementation(() => {
+      throw new Error('disk unplugged');
+    });
+    await index.followSettings();
+    expect(index.getSnapshot().problem).toBe('disk unplugged');
+    readSettings.mockImplementation(() => settingsWith());
+    vault.write('B.md', '');
+    await settled(index);
+    expect(index.getSnapshot().problem).toBeNull();
+    expect(pathsIn(index)).toEqual(['A.md', 'B.md']);
+  });
+});
+
 describe('the index after a change in the vault', () => {
   it('finds a note by its new text and tells its readers', async () => {
     const vault = new FakeVault({ 'A.md': 'old words' });

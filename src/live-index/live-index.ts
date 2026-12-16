@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import type { VaultSettings } from '@/settings/settings';
 import { drawersFor, type Drawer } from '@/vault-index/drawers';
 import { buildGraph, type SourceFile } from '@/vault-index/graph-builder';
@@ -70,6 +71,9 @@ export class LiveIndex {
   /** Reads the whole vault again, after the work under way. */
   readonly rebuild = (): Promise<void> => this.#queue(() => this.#rebuild());
 
+  /** Looks at the settings again, and reads the whole vault again only when they changed. */
+  readonly followSettings = (): Promise<void> => this.#queue(() => this.#followSettings());
+
   /** The batch leaves a fixed delay after its first event, so a vault that never goes quiet still reaches the index. */
   record(event: VaultEvent): void {
     if (this.#closed) return;
@@ -105,6 +109,22 @@ export class LiveIndex {
     } catch (error) {
       this.#publish({ ...this.#snapshot, problem: reasonOf(error) });
       await this.#rebuild();
+    }
+  }
+
+  async #followSettings(): Promise<void> {
+    const { index } = this.#snapshot;
+    // A desk open since the last session can ask before Obsidian has listed the vault.
+    if (!index || (await this.#readsAs(index.settings))) return;
+    await this.#rebuild();
+  }
+
+  async #readsAs(known: VaultSettings): Promise<boolean> {
+    try {
+      return isDeepStrictEqual(await this.#options.readSettings(), known);
+    } catch {
+      // The rebuild fails on the same trouble, and says it on the pane.
+      return false;
     }
   }
 

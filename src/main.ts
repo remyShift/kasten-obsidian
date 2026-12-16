@@ -64,7 +64,8 @@ export default class KastenPlugin extends Plugin {
       openTodaysDaily: (event) => this.openTodaysDaily(event),
       readCreations: creationsReader(),
     };
-    this.registerView(VIEW_TYPE, (leaf) => new KastenView(leaf, { pane, name: messages.name }));
+    const comeBack = () => void liveIndex.followSettings();
+    this.registerView(VIEW_TYPE, (leaf) => new KastenView(leaf, { pane, name: messages.name, comeBack }));
     this.addRibbonIcon(ICON, messages.openPane, () => void this.openPane());
     this.addCommand({ id: 'open-desk', name: messages.openPane, callback: () => void this.openPane() });
     this.addCommand({
@@ -150,7 +151,7 @@ class KastenView extends ItemView {
 
   constructor(
     leaf: WorkspaceLeaf,
-    private readonly content: { pane: PaneProps; name: string },
+    private readonly content: { pane: PaneProps; name: string; comeBack: () => void },
   ) {
     super(leaf);
   }
@@ -175,12 +176,29 @@ class KastenView extends ItemView {
     followTheme();
     this.registerEvent(this.app.workspace.on('css-change', followTheme));
     this.pane = pane;
+    this.tellComingBack();
     return Promise.resolve();
   }
 
   override onClose() {
     this.pane?.unmount();
     return Promise.resolve();
+  }
+
+  /**
+   * No public event tells that Obsidian's settings changed. They open in a window of their own, so they are looked at
+   * again when the user comes back from it to the window the desk is in, or to the desk's tab (docs/adr/0002).
+   */
+  private tellComingBack() {
+    const { comeBack } = this.content;
+    const listenTo = (win: Window) => this.registerDomEvent(win, 'focus', comeBack);
+    listenTo(this.contentEl.win);
+    this.register(this.contentEl.onWindowMigrated(listenTo));
+    this.registerEvent(
+      this.app.workspace.on('active-leaf-change', (leaf) => {
+        if (leaf === this.leaf) comeBack();
+      }),
+    );
   }
 }
 
