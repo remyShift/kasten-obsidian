@@ -26,7 +26,8 @@ export async function readVaultSettings(vaultDir: string): Promise<VaultSettings
 
 /**
  * Whether a file belongs in the index, by the rules of Kasten's scan (`vault-files.ts`): a visible note, with neither
- * its path nor one of its folders excluded. The scan walks folders, where events and Obsidian give whole paths.
+ * its path nor one of its folders excluded. The scan walks folders, where events and Obsidian give whole paths. It also
+ * skips symbolic links, which the plugin keeps on purpose (docs/adr/0002).
  */
 export function indexedNotes(exclude: string[]): (path: string) => boolean {
   const isExcluded = picomatch(exclude.length > 0 ? exclude : ['!**'], { dot: true });
