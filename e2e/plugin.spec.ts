@@ -236,6 +236,15 @@ test("the daily card follows Obsidian's settings once the user is back on the de
   turnOnAgain();
   await page.evaluate(() => app.commands.executeCommandById('kasten:open-desk'));
   await expect(card('DAILY ·')).toContainText('Already started');
+
+  await pile().first().click();
+  await expect.poll(openFile).not.toBeNull();
+  const turnOnOnceMore = turnDailyNotesOff();
+  await page.evaluate(() => app.commands.executeCommandById('app:go-back'));
+  await expect(card('DAILY ·')).toContainText('Turn on Daily notes in Obsidian');
+  turnOnOnceMore();
+  await comeBackTo(page);
+  await expect(card('DAILY ·')).toContainText('Already started');
 });
 
 test("the daily follows Obsidian's settings when their folder has another name", async () => {
