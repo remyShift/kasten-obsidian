@@ -6,7 +6,7 @@ import type { LiveIndex, UnreadNote } from '../live-index/live-index';
 import { deskMessagesFor, paneMessagesFor, type PaneMessages } from './messages';
 import { followNoteLinks, noteHref } from './note-links';
 import { DailyContext, TodaysDailyButton } from './TodaysDailyButton';
-import { useDesk, type ReadCreations } from './use-desk';
+import { useDesk } from './use-desk';
 
 /** More would push the desk out of sight. */
 const NOTES_NAMED = 5;
@@ -17,12 +17,11 @@ export interface PaneProps {
   /** The event tells where to open the note: here, or in a new tab with Cmd held down. */
   openNote: (path: string, event: MouseEvent) => void;
   openTodaysDaily: (event: MouseEvent) => Promise<void>;
-  readCreations: ReadCreations;
 }
 
-export function Pane({ liveIndex, language, readCreations, ...actions }: PaneProps) {
+export function Pane({ liveIndex, language, ...actions }: PaneProps) {
   const { index, problem, unread } = useSyncExternalStore(liveIndex.subscribe, liveIndex.getSnapshot);
-  const shown = useDesk(index, readCreations);
+  const shown = useDesk(index);
   const messages = paneMessagesFor(language);
   const warn = (children: ReactNode) => (
     <Warning messages={messages} rebuild={() => void liveIndex.rebuild()}>

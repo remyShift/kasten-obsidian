@@ -1,8 +1,7 @@
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** How many notes were first committed in each of the last twelve months, the oldest first. */
+/** How many notes were created in each of the eleven months before this one, the oldest first. The others are new. */
 const NOTES_PER_MONTH = [1, 3, 1, 2, 4, 1, 0, 2, 3, 1, 2];
 
 /** Local, as the daily notes are named. */
@@ -11,40 +10,30 @@ export function dayName(date: Date): string {
   return `${date.getFullYear()}-${padded(date.getMonth() + 1)}-${padded(date.getDate())}`;
 }
 
-/** Gives the vault what depends on the day the specs run: daily notes, and a git history over the past year. */
+/** Gives the vault what depends on the day the specs run: daily notes, and notes created over the past year. */
 export function dateVault(vaultDir: string, today: Date): { lastDaily: string; sixMonthsAgo: string } {
   const lastDaily = dayName(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 2));
   const sixMonthsAgo = dayName(new Date(today.getFullYear(), today.getMonth() - 6, today.getDate()));
   mkdirSync(join(vaultDir, 'Journal'));
   writeFileSync(join(vaultDir, `Journal/${lastDaily}.md`), 'Read two chapters of [[Paper machines]].');
   writeFileSync(join(vaultDir, `Journal/${sixMonthsAgo}.md`), 'Écrit en français : déjà vu, œuvre. [[Mundaneum]]');
-  commitOverTheYear(vaultDir, today);
+  createOverTheYear(vaultDir, today);
   return { lastDaily, sixMonthsAgo };
 }
 
-function commitOverTheYear(vaultDir: string, today: Date): void {
+function createOverTheYear(vaultDir: string, today: Date): void {
   const notes = readdirSync(vaultDir, { recursive: true, encoding: 'utf8' })
     .filter((path) => path.endsWith('.md') && !path.startsWith('.'))
     .toSorted();
-  git(vaultDir, ['init', '-q']);
   for (const [month, count] of NOTES_PER_MONTH.entries()) {
-    const added = notes.splice(0, count);
-    if (added.length === 0) continue;
-    git(vaultDir, ['add', '--', ...added]);
-    commit(vaultDir, new Date(today.getFullYear(), today.getMonth() - NOTES_PER_MONTH.length + month, 10));
+    const created = new Date(today.getFullYear(), today.getMonth() - NOTES_PER_MONTH.length + month, 10);
+    for (const note of notes.splice(0, count)) createdOn(join(vaultDir, note), created);
   }
-  git(vaultDir, ['add', '--', ...notes]);
-  commit(vaultDir, today);
 }
 
-function commit(vaultDir: string, date: Date): void {
-  const env = { GIT_AUTHOR_DATE: date.toISOString(), GIT_COMMITTER_DATE: date.toISOString() };
-  git(vaultDir, ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '-q', '-m', 'Notes'], env);
-}
-
-/** Without the machine's own git config, which could sign the commits, nor a clean-up still running once it is done. */
-function git(vaultDir: string, args: string[], env: Record<string, string> = {}): void {
-  execFileSync('git', ['-C', vaultDir, '-c', 'gc.auto=0', '-c', 'maintenance.auto=false', ...args], {
-    env: { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null', ...env },
-  });
+/** macOS moves a file's creation back to its last change when that is earlier, and leaves it there afterwards. */
+function createdOn(path: string, date: Date): void {
+  const { mtime } = statSync(path);
+  utimesSync(path, date, date);
+  utimesSync(path, mtime, mtime);
 }

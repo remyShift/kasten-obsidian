@@ -1,5 +1,5 @@
 import picomatch from 'picomatch';
-import { readObsidianSettings } from '@/settings/obsidian-settings';
+import { obsidianSettingsFrom, type ConfigFileReader } from '@/settings/obsidian-settings';
 import { resolveSettings, type VaultSettings } from '@/settings/settings';
 import type { UserConfig } from '@/settings/user-config';
 import type { OwnSettings } from './own-settings';
@@ -21,27 +21,29 @@ export const DEFAULT_CONFIG: Omit<UserConfig, 'vaultDir'> = {
   tabs: { order: [], hidden: [] },
 };
 
+/** Kasten's settings name the vault's folder on the disk, which nothing here opens (docs/adr/0009). */
+const NO_FOLDER = '';
+
 export interface ChosenSettings {
-  /** The folder of Obsidian's own settings, from the root of the vault: `.obsidian`, unless the user renamed it. */
-  configDir: string;
   /** The language of Obsidian, which names the months and the days of the daily notes. */
   locale: string;
   own: OwnSettings;
 }
 
+/** `readConfigFile` reads a file of Obsidian's own settings, by its path from their folder. */
 export async function readVaultSettings(
-  vaultDir: string,
-  { configDir, locale, own }: ChosenSettings,
+  readConfigFile: ConfigFileReader,
+  { locale, own }: ChosenSettings,
 ): Promise<VaultSettings> {
   const config = {
     ...DEFAULT_CONFIG,
-    vaultDir,
+    vaultDir: NO_FOLDER,
     locale,
     drawers: own.drawers.length > 0 ? own.drawers : DEFAULT_CONFIG.drawers,
     exclude: own.excludedFolders.map(everythingIn),
     shelves: own.shelves,
   };
-  return resolveSettings(config, vaultDir, await readObsidianSettings(vaultDir, configDir));
+  return resolveSettings(config, NO_FOLDER, await obsidianSettingsFrom(readConfigFile));
 }
 
 /** Kasten's config excludes patterns: a folder's name may hold what means something in one. */

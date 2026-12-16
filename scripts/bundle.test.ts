@@ -41,13 +41,13 @@ describe('the bundle', () => {
     expect(bundled().filter((path) => /node_modules\/next\/|\/authoring\/writer\.ts$/.test(path))).toEqual([]);
   });
 
-  it('asks Obsidian for its API and Node for its modules, and for nothing else', () => {
-    const asked = new Set([...bundle.code.matchAll(/\brequire\("([^"]+)"\)/g)].map(([, name]) => name ?? ''));
-    expect(
-      [...asked].filter(
-        (name) => name !== 'obsidian' && !/^(node:)?(child_process|fs|fs\/promises|os|path|sqlite|util)$/.test(name),
-      ),
-    ).toEqual([]);
+  it('asks for nothing that reads a file or starts a program (docs/adr/0009)', () => {
+    const asked = new Set([...bundle.code.matchAll(/\brequire\("([^"]+)"\)/g)].map(([, name]) => name));
+    expect([...asked].toSorted()).toEqual(['node:path', 'node:sqlite', 'node:util', 'obsidian']);
+  });
+
+  it('runs no code made from text (docs/adr/0009)', () => {
+    expect(bundle.code).not.toMatch(/\beval\s*\(|\bnew Function\b/);
   });
 
   it('creates no script element, which Obsidian refuses in a plugin (docs/adr/0008)', () => {

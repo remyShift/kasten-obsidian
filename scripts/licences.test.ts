@@ -28,7 +28,6 @@ describe('the licence notices at the top of main.js', () => {
     ['js-yaml', 'Vitaly Puzrin'],
     ['picomatch', 'Jon Schlinkert.'],
     ['dayjs', 'iamkun'],
-    ['gray-matter', 'Jon Schlinkert.'],
   ])('name %s and its copyright', (name, holder) => {
     const notice = head.split('\n').find((line) => line.startsWith(`${name} `));
     expect(notice).toContain('Copyright');

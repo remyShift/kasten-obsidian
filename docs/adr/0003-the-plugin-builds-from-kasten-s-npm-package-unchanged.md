@@ -2,7 +2,7 @@
 
 The plugin shows the same desk as Kasten's site and reads the vault by the same rules, so it bundles Kasten's own modules. They come from `@remyshift/kasten` on npm, at an exact version, since nothing in its sources is a stable API (Kasten's ADR 0038). The build resolves `@/` to the package's `src` and replaces no module. Whatever the plugin cannot use as it is gets changed in Kasten, then released.
 
-Most of Kasten's config is checked by zod schemas, and the module that holds them is imported by the one that resolves the settings. Bundled naively, zod brings 444 KB and more than doubles `main.js`. The build declares Kasten's modules free of side effects: importing one only defines things. esbuild then leaves out a module none of whose names are used, along with what it imports. The plugin calls `resolveSettings` and never parses a config file, so the schemas go, and zod with them: `main.js` weighs 442 KB, of which React is 217, Kasten's strings, in both languages and for all its pages, 63, and the licence notices (0007) 2.
+Most of Kasten's config is checked by zod schemas, and the module that holds them is imported by the one that resolves the settings. Bundled naively, zod brings 444 KB and more than doubles `main.js`. The build declares Kasten's modules free of side effects: importing one only defines things. esbuild then leaves out a module none of whose names are used, along with what it imports. The plugin calls `resolveSettings` and never parses a config file, so the schemas go, and zod with them: `main.js` weighs 435 KB, of which React is 217, Kasten's strings, in both languages and for all its pages, 63, and the licence notices (0007) 2.
 
 ## Considered Options
 

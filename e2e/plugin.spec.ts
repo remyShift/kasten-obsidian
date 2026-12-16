@@ -451,12 +451,10 @@ function savedSettings(): Record<string, unknown> {
   return JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
 }
 
-/** Every file of the vault but git's, and Obsidian's own, which it writes as its windows move. */
+/** Every file of the vault but Obsidian's own, which it writes as its windows move. */
 function notesOf(vaultDir: string): Record<string, string> {
   const files = readdirSync(vaultDir, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
-  const paths = files
-    .map((entry) => join(entry.parentPath, entry.name))
-    .filter((path) => !/\/\.(obsidian|git)\//.test(path));
+  const paths = files.map((entry) => join(entry.parentPath, entry.name)).filter((path) => !/\/\.obsidian\//.test(path));
   return Object.fromEntries(
     paths.map((path) => [relative(vaultDir, path), createHash('sha1').update(readFileSync(path)).digest('hex')]),
   );

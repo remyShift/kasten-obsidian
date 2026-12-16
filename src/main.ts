@@ -1,6 +1,5 @@
 import {
   debounce,
-  FileSystemAdapter,
   FuzzySuggestModal,
   getLanguage,
   ItemView,
@@ -19,7 +18,6 @@ import { creationTimeMs } from '@/vault-index/vault-files';
 import { todaysDaily, UnusableDailyError, type DailyVault } from './daily/todays-daily';
 import { LiveIndex } from './live-index/live-index';
 import type { VaultEvent, VaultFile } from './live-index/vault-notes';
-import { creationsReader } from './pane/creations';
 import { paneMessagesFor } from './pane/messages';
 import { mountPane, type MountedPane } from './pane/mount-pane';
 import paneCss from './pane/pane.css';
@@ -62,7 +60,6 @@ export default class KastenPlugin extends Plugin {
       language,
       openNote: (path, event) => void this.openNote(path, event),
       openTodaysDaily: (event) => this.openTodaysDaily(event),
-      readCreations: creationsReader(),
     };
     const comeBack = () => void liveIndex.followSettings();
     this.registerView(VIEW_TYPE, (leaf) => new KastenView(leaf, { pane, name: messages.name, comeBack }));
@@ -93,8 +90,8 @@ export default class KastenPlugin extends Plugin {
 
   private readSettings() {
     const { vault } = this.app;
-    return readVaultSettings(folderOf(vault), {
-      configDir: vault.configDir,
+    // Obsidian's own files are hidden from the vault's index: only its adapter reads them.
+    return readVaultSettings((path) => vault.adapter.read(`${vault.configDir}/${path}`), {
       locale: moment.locale(),
       own: this.store.settings,
     });
@@ -284,9 +281,4 @@ function vaultFile(vault: Vault, file: TFile): VaultFile {
       };
     },
   };
-}
-
-function folderOf({ adapter }: Vault): string {
-  if (!(adapter instanceof FileSystemAdapter)) throw new Error('Kasten needs a vault on disk');
-  return adapter.getBasePath();
 }
