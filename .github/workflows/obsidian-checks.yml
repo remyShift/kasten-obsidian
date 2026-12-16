@@ -1,0 +1,30 @@
+name: Obsidian checks
+
+# What Obsidian publishes of its directory's review, on the pull requests that name a new version (docs/adr/0007). Its
+# findings are warnings and its job is not required: the whole review runs on Obsidian's site only.
+on:
+  pull_request:
+    paths:
+      - manifest.json
+      - .github/workflows/obsidian-checks.yml
+
+permissions:
+  contents: read
+
+jobs:
+  obsidian-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - uses: obsidianmd/obsidian-workflows@8167caed39664214d82c86fdfa32e06d8d55f61d # v1.2.3
+        with:
+          type: plugin
+          scanner-lint: true
+          node-version: 26
