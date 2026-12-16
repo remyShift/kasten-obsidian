@@ -2,8 +2,15 @@ import { createHash } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { dateVault, dayName } from './dated-vault';
-import { CAPTURES, copyVault, installPlugin, openObsidian, TEST_VAULT, type OpenedObsidian } from './obsidian';
+import { dateVault, dayName } from './testUtils/dated-vault';
+import {
+  CAPTURES,
+  copyVault,
+  installPlugin,
+  openObsidian,
+  TEST_VAULT,
+  type OpenedObsidian,
+} from './testUtils/obsidian';
 
 test.describe.configure({ mode: 'serial' });
 

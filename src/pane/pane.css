@@ -1,33 +1,7 @@
 /*
- * The stylesheet of the plugin's pane, compiled by scripts/stylesheets.ts into the pane's shadow root
- * (docs/adr/0004). Kasten's own stylesheet comes first, unchanged: its tokens and primitives are in its
- * docs/design-system.md.
+ * The rules a pane needs around Kasten's stylesheet. scripts/pane-tailwind.css imports them, and the build compiles both
+ * into the pane's shadow root (docs/adr/0004).
  */
-
-/* Before every other layer, so whatever they set wins over the reset below. */
-@layer isolation;
-
-@import '@remyshift/kasten/src/app/globals.css' source(none);
-@source '.';
-/* The cards of Kasten the pane draws: a class of theirs is compiled only from the folders named here. */
-@source '../../node_modules/@remyshift/kasten/src/features/desk';
-
-/*
- * A pane of Obsidian is narrower than its window: Kasten's breakpoints follow the pane. Widest first, as
- * Tailwind orders them, so that the narrowest wins.
- */
-@custom-variant max-2xl (@container (width < 1201px));
-@custom-variant max-xl (@container (width < 1001px));
-@custom-variant max-lg (@container (width < 901px));
-@custom-variant max-md (@container (width < 761px));
-@custom-variant max-sm (@container (width < 641px));
-
-/* Obsidian's text settings are inherited across the shadow root. */
-@layer isolation {
-  :host {
-    all: initial;
-  }
-}
 
 /* The typefaces next/font names on the site, here under the names scripts/fonts.ts gives them. */
 :host {

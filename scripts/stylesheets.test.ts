@@ -1,5 +1,8 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import postcss from 'postcss';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { ROOT } from './paths.ts';
 import { compileStylesheets, splitStylesheet, type Stylesheets } from './stylesheets.ts';
 
 describe("Kasten's stylesheet in a shadow root", () => {
@@ -33,6 +36,20 @@ describe("Kasten's stylesheet in a shadow root", () => {
   it('leaves the conditions that are not about width', () => {
     const css = '@media (prefers-reduced-motion: reduce) { .card { color: red } }';
     expect(splitStylesheet(css).pane).toBe(css);
+  });
+});
+
+describe('the stylesheets in src', () => {
+  const folder = join(ROOT, 'src/pane');
+  const names = readdirSync(folder).filter((name) => name.endsWith('.css'));
+
+  it.each(names)("hold nothing Obsidian's review warns about in %s (docs/adr/0007)", (name) => {
+    const warned: string[] = [];
+    postcss.parse(readFileSync(join(folder, name), 'utf8')).walk((node) => {
+      if (node.type === 'atrule') warned.push(`@${node.name}`);
+      if (node.type === 'decl' && (node.prop === 'all' || node.important)) warned.push(node.toString());
+    });
+    expect(warned).toEqual([]);
   });
 });
 

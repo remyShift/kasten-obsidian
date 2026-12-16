@@ -12,19 +12,17 @@ export interface MountedPane {
  * of its own, which has its own document.
  */
 export function mountPane(host: HTMLElement, { css, ...props }: PaneProps & { css: string }): MountedPane {
-  const shadow = host.attachShadow({ mode: 'open' });
-  const { ownerDocument } = host;
-  const style = ownerDocument.createElement('style');
-  style.textContent = css;
-  const scroll = ownerDocument.createElement('div');
-  scroll.className = 'kasten-scroll';
-  const page = ownerDocument.createElement('div');
-  page.className = 'kasten-page';
-  scroll.append(page);
-  shadow.append(style, scroll);
-
-  const root = createRoot(page);
-  root.render(<Pane {...props} />);
+  const root = createRoot(host.attachShadow({ mode: 'open' }));
+  root.render(
+    <>
+      <style>{css}</style>
+      <div className="kasten-scroll">
+        <div className="kasten-page">
+          <Pane {...props} />
+        </div>
+      </div>
+    </>,
+  );
   return {
     setTheme: (theme) => host.setAttribute('data-theme', theme),
     unmount: () => root.unmount(),

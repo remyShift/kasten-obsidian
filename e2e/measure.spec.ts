@@ -1,8 +1,8 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test, type Page } from '@playwright/test';
-import { dateVault } from './dated-vault';
-import { copyVault, installPlugin, openObsidian } from './obsidian';
+import { dateVault } from './testUtils/dated-vault';
+import { copyVault, installPlugin, openObsidian } from './testUtils/obsidian';
 
 /** How long the index and the desk hold Obsidian's only thread, on a generated vault. Prints figures, checks none. */
 

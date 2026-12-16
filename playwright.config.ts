@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-/** Both projects open a second Obsidian on this machine (e2e/obsidian.ts), one at a time. They never run in CI. */
+/** Both projects open a second Obsidian on this machine (e2e/testUtils/obsidian.ts), one at a time. They never run in CI. */
 export default defineConfig({
   testDir: 'e2e',
   workers: 1,

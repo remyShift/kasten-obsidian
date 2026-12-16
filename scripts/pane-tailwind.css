@@ -1,0 +1,31 @@
+/*
+ * What Tailwind compiles into the pane's shadow root, through scripts/stylesheets.ts (docs/adr/0004). Kasten's own
+ * stylesheet comes first, unchanged: its tokens and primitives are in its docs/design-system.md.
+ */
+
+/* Before every other layer, so whatever they set wins over the reset below. */
+@layer isolation;
+
+@import '@remyshift/kasten/src/app/globals.css' source(none);
+@import '../src/pane/pane.css';
+
+@source '../src/pane';
+/* The cards of Kasten the pane draws: a class of theirs is compiled only from the folders named here. */
+@source '../node_modules/@remyshift/kasten/src/features/desk';
+
+/*
+ * A pane of Obsidian is narrower than its window: Kasten's breakpoints follow the pane. Widest first, as
+ * Tailwind orders them, so that the narrowest wins.
+ */
+@custom-variant max-2xl (@container (width < 1201px));
+@custom-variant max-xl (@container (width < 1001px));
+@custom-variant max-lg (@container (width < 901px));
+@custom-variant max-md (@container (width < 761px));
+@custom-variant max-sm (@container (width < 641px));
+
+/* Obsidian's text settings are inherited across the shadow root. */
+@layer isolation {
+  :host {
+    all: initial;
+  }
+}

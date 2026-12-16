@@ -5,3 +5,7 @@ ignoredBuiltDependencies:
 
 patchedDependencies:
   react-dom@19.3.1: patches/react-dom@19.3.1.patch
+
+# The version eslint-plugin-obsidianmd brings has known vulnerabilities, which Obsidian's review reports.
+overrides:
+  eslint-plugin-n>minimatch: ^11.0.8
