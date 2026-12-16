@@ -1,0 +1,10 @@
+node_modules/
+/dist/
+/.cache-e2e/
+/test-results/
+/playwright-report/
+*.tsbuildinfo
+*.local.md
+*.local.json
+.DS_Store
+/.pnpm-store/
