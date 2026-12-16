@@ -76,6 +76,7 @@ export default class KastenPlugin extends Plugin {
     // Before the layout is ready, Obsidian sends a `create` for every file it loads.
     this.app.workspace.onLayoutReady(() => {
       this.follow((event) => liveIndex.record(event));
+      this.followSettings();
       void liveIndex.rebuild();
     });
   }
@@ -131,6 +132,23 @@ export default class KastenPlugin extends Plugin {
     this.registerEvent(
       vault.on('delete', (file) => {
         if (file instanceof TFile) record({ kind: 'deleted', path: file.path.normalize('NFC') });
+      }),
+    );
+  }
+
+  /**
+   * No public event tells that Obsidian's settings changed. They open in a window of their own, so they are looked at
+   * again when the user comes back from it, or to the desk's tab (docs/adr/0002).
+   */
+  private followSettings() {
+    const { workspace } = this.app;
+    const isDeskOpen = () => workspace.getLeavesOfType(VIEW_TYPE).length > 0;
+    this.registerDomEvent(window, 'focus', () => {
+      if (isDeskOpen()) void this.liveIndex.followSettings();
+    });
+    this.registerEvent(
+      workspace.on('active-leaf-change', (leaf) => {
+        if (leaf?.view instanceof KastenView) void this.liveIndex.followSettings();
       }),
     );
   }

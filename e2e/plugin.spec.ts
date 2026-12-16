@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { dateVault, dayName } from './dated-vault';
@@ -225,6 +225,23 @@ test('the daily is created in the folders its format names, as they are set in O
   const [year, month, day] = dayName(TODAY).split('-');
   await expect.poll(openFile).toBe(`Journal/${year}/${month}/Day ${day}.md`);
   await page.evaluate(() => app.commands.executeCommandById('app:go-back'));
+});
+
+test("the daily card follows Obsidian's settings once the user is back on the desk", async () => {
+  const dailySettings = join(obsidian.vaultDir, '.obsidian/daily-notes.json');
+  const corePlugins = join(obsidian.vaultDir, '.obsidian/core-plugins.json');
+  const before = { daily: readFileSync(dailySettings), core: readFileSync(corePlugins) };
+  rmSync(dailySettings);
+  writeFileSync(corePlugins, JSON.stringify({ 'daily-notes': false }));
+  // Playwright makes Obsidian believe its window always has the focus: coming back to it has to be told.
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(card('DAILY ·')).toContainText('Turn on Daily notes in Obsidian');
+
+  await page.evaluate(() => void app.workspace.getLeaf('tab'));
+  writeFileSync(corePlugins, before.core);
+  writeFileSync(dailySettings, before.daily);
+  await page.evaluate(() => app.commands.executeCommandById('kasten:open-desk'));
+  await expect(card('DAILY ·')).toContainText('Already started');
 });
 
 test("the daily follows Obsidian's settings when their folder has another name", async () => {
