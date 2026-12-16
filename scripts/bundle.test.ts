@@ -1,0 +1,53 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { bundlePlugin, type Bundle } from './bundle.ts';
+
+const MAX_SIZE_KB = 450;
+
+let bundle: Bundle;
+let inputs: string[];
+beforeAll(async () => {
+  bundle = await bundlePlugin('.pane { color: red }');
+  inputs = Object.keys(bundle.metafile.inputs);
+});
+
+/** The modules whose code ends up in the bundle, unlike those esbuild only read. */
+function bundled(): string[] {
+  const [output] = Object.values(bundle.metafile.outputs);
+  return Object.entries(output?.inputs ?? {}).flatMap(([path, { bytesInOutput }]) => (bytesInOutput > 0 ? [path] : []));
+}
+
+describe('the bundle', () => {
+  it("takes Kasten's own modules", () => {
+    const sources = bundled();
+    expect(sources.some((path) => path.endsWith('/src/vault-index/graph-changes.ts'))).toBe(true);
+    expect(sources.some((path) => path.endsWith('/src/settings/settings.ts'))).toBe(true);
+  });
+
+  it('holds one copy of React', () => {
+    const copies = new Set(inputs.flatMap((path) => /^.*node_modules\/react(?=\/)/.exec(path)?.[0] ?? []));
+    expect([...copies]).toHaveLength(1);
+  });
+
+  it('leaves out the config schemas and zod, which the plugin does not use (docs/adr/0003)', () => {
+    expect(bundled().filter((path) => /node_modules\/zod\/|\/settings\/user-config\.ts$/.test(path))).toEqual([]);
+  });
+
+  it("leaves Next and Kasten's write side out", () => {
+    expect(bundled().filter((path) => /node_modules\/next\/|\/authoring\/writer\.ts$/.test(path))).toEqual([]);
+  });
+
+  it('asks Obsidian for its API and Node for its modules, and for nothing else', () => {
+    const asked = new Set([...bundle.code.matchAll(/\brequire\("([^"]+)"\)/g)].map(([, name]) => name ?? ''));
+    expect(
+      [...asked].filter((name) => name !== 'obsidian' && !/^(node:)?(fs|fs\/promises|os|path|sqlite)$/.test(name)),
+    ).toEqual([]);
+  });
+
+  it('carries the pane stylesheet as text', () => {
+    expect(bundle.code).toContain('.pane { color: red }');
+  });
+
+  it('stays small', () => {
+    expect(bundle.code.length / 1024).toBeLessThan(MAX_SIZE_KB);
+  });
+});

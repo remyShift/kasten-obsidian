@@ -1,0 +1,42 @@
+# Kasten for Obsidian
+
+A desktop Obsidian plugin that shows Kasten's desk in a tab. It builds from the sources of `@remyshift/kasten`, whose repository holds the domain words (`GLOSSARY.md`: name things with its terms), the design system (`docs/design-system.md`: read it before styling anything) and the ADRs that a comment here calls "Kasten's". `README.md` covers the commands.
+
+## Invariants
+
+Each one has its ADR in `docs/adr/`; read it before touching the area.
+
+- **One module touches the Obsidian API**: `src/main.ts`. The rest takes what it needs as arguments and is tested without Obsidian (0001).
+- **The plugin writes nothing into the vault.** The index is in memory and follows the vault's events; an update that fails keeps the last index on screen, says so, and a rebuild catches up (0002).
+- **Kasten's modules are used as they are**: no copy, no module replaced at build time. When one does not fit, the change is made in Kasten and released: stop and explain it to the owner (0003).
+- **Nothing leaks, either way**: the pane draws in a shadow root, and `styles.css` styles nothing of Obsidian's (0004).
+
+A new architectural decision gets its own ADR, next number, same shape as the existing ones (decision as title, a paragraph, `## Considered Options`, `## Consequences` when there are some).
+
+## Where things live
+
+- `src/live-index/`: the index, the vault as it sees it (`vault-notes.ts`), and how a batch of events becomes changes (`change-plan.ts`).
+- `src/settings/`: the vault's settings, and which notes the index holds.
+- `src/pane/`: what the tab draws, its strings in French and English (`messages.ts`), its stylesheet.
+- `scripts/`: the build. `bundle.ts` makes `main.js`, `stylesheets.ts` and `fonts.ts` make `styles.css`.
+- `e2e/`: the specs that run in Obsidian, and their vault.
+
+## Clean code
+
+`eslint.config.mjs` holds Kasten's clean code rules (its ADR 0011), without a baseline.
+
+- New code passes every rule. When a rule blocks a change, say so in your answer and leave the call to the owner; an `eslint-disable` carries `-- reason`.
+- Split a long function into functions you can each name in one sentence. Name a constant after its meaning, never after its value. Order a file top-down, callers above the functions they call.
+- Comment only what the code cannot say: why, a rule from Obsidian the reader would not guess, a pointer to an ADR.
+- A mock or stub only stands at a boundary the test cannot cross. `src/testing/fake-vault.ts` stands for Obsidian's vault; a test asserts what the user or caller gets.
+
+## Working
+
+- TDD: the test comes first, next to the file (`*.test.ts(x)`, Vitest).
+- Done means `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` and `pnpm build` all pass, as in CI, and `pnpm e2e` on the owner's machine, which CI cannot run. It opens a window: tell the owner before.
+- Never open the owner's vault or their Obsidian profile from a script.
+- A class of Kasten's used in the pane is only compiled if its folder is a `@source` of `src/pane/pane.css`.
+- Code, tests, ADRs and docs are in English.
+- A pull request's body follows `.github/PULL_REQUEST_TEMPLATE.md`. Its Visuals come from `.cache-e2e/captures/`, made on the test vault, never from a real vault: this repository is public.
+- Captures reach the pull request through `gh`'s `--attach`: reference each one in the body as `![what it shows](./wide.png)`, alone in its paragraph, and pass `--attach <path>` once per file.
+- `main` takes pull requests only, squashed, with `checks` and `claude-review` green. The review runs when the pull request opens; after a push, the `claude-review` label asks for a new pass.

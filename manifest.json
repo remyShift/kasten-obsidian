@@ -1,0 +1,10 @@
+{
+  "id": "kasten",
+  "name": "Kasten",
+  "version": "0.1.0",
+  "minAppVersion": "1.15.1",
+  "description": "See your vault as an old library card catalogue: its desk, in a tab.",
+  "author": "remyShift",
+  "authorUrl": "https://github.com/remyShift",
+  "isDesktopOnly": true
+}
