@@ -48,6 +48,8 @@ export default class KastenPlugin extends Plugin {
     save: (saved) => this.saveData(saved).catch(() => void new Notice(this.messages.settingsNotSaved)),
     apply: debounce(() => void this.liveIndex.rebuild(), TYPING_PAUSE_MS, true),
   });
+  /** Not `settingTab`: Obsidian keeps its own under that name, and empties it when the plugin is turned off. */
+  private readonly settingsOnScreen = new KastenSettingTab(this, this.store, this.language);
 
   override async onload() {
     const { liveIndex, messages, language, store } = this;
@@ -70,7 +72,7 @@ export default class KastenPlugin extends Plugin {
       name: messages.rebuildIndex,
       callback: () => void liveIndex.rebuild(),
     });
-    this.addSettingTab(new KastenSettingTab(this, store, language));
+    this.addSettingTab(this.settingsOnScreen);
     // Before the layout is ready, Obsidian sends a `create` for every file it loads.
     this.app.workspace.onLayoutReady(() => {
       this.follow((event) => liveIndex.record(event));
@@ -78,10 +80,14 @@ export default class KastenPlugin extends Plugin {
     });
   }
 
-  /** The settings file was written from outside, by a sync for example. */
+  /**
+   * The settings file was written from outside, by a sync for example. The rows on screen stand for the settings before:
+   * they are drawn again at once, without waiting for the vault to be read.
+   */
   override async onExternalSettingsChange() {
     this.store.load(await this.loadData());
-    await this.liveIndex.rebuild();
+    this.settingsOnScreen.update();
+    void this.liveIndex.rebuild();
   }
 
   private readSettings() {

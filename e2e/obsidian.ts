@@ -70,7 +70,7 @@ export async function openObsidian(vaultDir: string): Promise<OpenedObsidian> {
     browser = await chromium.connectOverCDP(`http://127.0.0.1:${await debuggingPort(profile)}`);
     const page = await vaultWindow(browser);
     const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(String(error)));
+    page.on('pageerror', (error) => errors.push(error.stack ?? String(error)));
     page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
     return { page, vaultDir, errors, close };
   } catch (error) {

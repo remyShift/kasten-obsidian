@@ -258,17 +258,43 @@ test('the settings give drawers, shelves and excluded folders, refuse a wrong va
   await list('Drawers').getByLabel('Letter on its cards').first().fill('Wh');
   await expect(list('Drawers')).toContainText('One letter only.');
   await settings.screenshot({ path: join(CAPTURES, 'settings-refused.png') });
-  expect(savedSettings().drawers).toEqual([
-    { folder: 'Knowledge', label: 'What I know', key: 'W' },
-    { folder: 'Ideas', label: 'Ideas' },
-  ]);
+  await expect(() =>
+    expect(savedSettings().drawers).toEqual([
+      { folder: 'Knowledge', label: 'What I know', key: 'W' },
+      { folder: 'Ideas', label: 'Ideas' },
+    ]),
+  ).toPass();
   await expect(card('MOST CITED').getByRole('listitem').first()).toContainText('WCard catalogue');
 
   await list('Drawers').getByLabel('Name').first().fill('All I know');
   await add('Add a drawer', 'To publish');
-  expect(savedSettings().drawers).toMatchObject([{ label: 'All I know' }, { label: 'Ideas' }, { label: 'To publish' }]);
+  await expect(() =>
+    expect(savedSettings().drawers).toMatchObject([
+      { label: 'All I know' },
+      { label: 'Ideas' },
+      { label: 'To publish' },
+    ]),
+  ).toPass();
   await list('Drawers').getByLabel('Delete').last().click();
-  await expect.poll(() => (savedSettings().drawers as unknown[]).length).toBe(2);
+  await expect(() => expect(savedSettings().drawers).toHaveLength(2)).toPass();
+  await settings.close();
+});
+
+test('a settings file synced while the settings are open is drawn at once, so a name goes to its own row', async () => {
+  const settings = await openSettings();
+  const names = settings.locator('.setting-group').filter({ hasText: 'Drawers' }).getByLabel('Name');
+  await expect(names.first()).toHaveValue('All I know');
+  const { drawers, ...others } = savedSettings();
+  const file = join(obsidian.vaultDir, '.obsidian/plugins/kasten/data.json');
+  writeFileSync(file, JSON.stringify({ ...others, drawers: (drawers as unknown[]).toReversed() }));
+  await expect(names.first()).toHaveValue('Ideas');
+  await names.first().fill('My ideas');
+  await expect(() =>
+    expect(savedSettings().drawers).toMatchObject([
+      { folder: 'Ideas', label: 'My ideas' },
+      { folder: 'Knowledge', label: 'All I know' },
+    ]),
+  ).toPass();
   await settings.close();
 });
 
@@ -344,6 +370,7 @@ async function openSettings(): Promise<Page> {
   return settings;
 }
 
+/** Fails while Obsidian is still writing the file: to be read inside `toPass`, unless nothing has just changed. */
 function savedSettings(): Record<string, unknown> {
   const file = join(obsidian.vaultDir, '.obsidian/plugins/kasten/data.json');
   return JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
