@@ -1,0 +1,22 @@
+# The plugin asks only what Obsidian does not know
+
+The settings tab asks for three things: the drawers, the excluded folders and the shelves. They are kept in the plugin's `data.json`, through Obsidian's `saveData`. The daily notes, the templates folder, the language and the theme come from Obsidian's own settings. The rest of Kasten's config either belongs to pages the plugin does not have, or keeps its default.
+
+The tab is described as data (`src/settings/settings-page.ts`) in the shape of Obsidian's declarative settings, which it draws, searches and reorders by itself; `src/main.ts` only hands it over. A folder is picked in a list of the vault's, never typed, so it exists and is spelled as the vault spells it.
+
+Every value goes through the same rules (`src/settings/setting-rules.ts`), typed in the tab or read from the file. In the tab, one that breaks a rule stays in its field with the reason, and the one before it stays in force. In the file, written by hand, by a sync or by another version, an entry that breaks a rule is left out, the others count, and the tab lists what was refused. The keys the plugin does not know are kept when it saves.
+
+## Considered Options
+
+- **Kasten's `userConfigSchema`:** rejected. It would bring zod into the bundle (0003), and its messages are not written for the person filling a form.
+- **Excluded folders as patterns, as in Kasten's config:** rejected. A folder named `Notes [2024]` is also a pattern, which does not match it. The plugin takes names and escapes them.
+- **A page per drawer, opened from its row:** tried, and rejected. Obsidian gives such rows neither a handle nor a cross: only the Backspace key removed one.
+- **Refusing the whole file for one mistake, as the site does with its config:** rejected. A mistake in a shelf would put back the excluded folders.
+- **Reading the site's config:** left out of this version. Its settings are typed once more.
+
+## Consequences
+
+- The vault is read again once a change to the settings has settled, half a second after the last key.
+- With no drawer chosen, there is one per folder at the root of the vault. Choosing one replaces them all.
+- A chosen folder renamed afterwards is not followed: its drawer or shelf is empty until it is picked again.
+- The next change made in the tab saves the settings in force: the entries refused in the file are then gone from it.

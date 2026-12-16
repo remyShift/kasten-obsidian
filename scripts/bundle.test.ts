@@ -28,6 +28,11 @@ describe('the bundle', () => {
     expect([...copies]).toHaveLength(1);
   });
 
+  it('holds one copy of dayjs, so the dates Kasten writes know the language the plugin teaches them', () => {
+    const copies = new Set(inputs.flatMap((path) => /^.*node_modules\/dayjs(?=\/)/.exec(path)?.[0] ?? []));
+    expect([...copies]).toHaveLength(1);
+  });
+
   it('leaves out the config schemas and zod, which the plugin does not use (docs/adr/0003)', () => {
     expect(bundled().filter((path) => /node_modules\/zod\/|\/settings\/user-config\.ts$/.test(path))).toEqual([]);
   });
@@ -39,7 +44,9 @@ describe('the bundle', () => {
   it('asks Obsidian for its API and Node for its modules, and for nothing else', () => {
     const asked = new Set([...bundle.code.matchAll(/\brequire\("([^"]+)"\)/g)].map(([, name]) => name ?? ''));
     expect(
-      [...asked].filter((name) => name !== 'obsidian' && !/^(node:)?(fs|fs\/promises|os|path|sqlite)$/.test(name)),
+      [...asked].filter(
+        (name) => name !== 'obsidian' && !/^(node:)?(child_process|fs|fs\/promises|os|path|sqlite|util)$/.test(name),
+      ),
     ).toEqual([]);
   });
 

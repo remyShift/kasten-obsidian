@@ -1,79 +1,114 @@
-import { useId, useMemo, useSyncExternalStore, type ReactNode } from 'react';
-import { drawerColor } from '@/shared/ui/drawer-colors';
-import type { FilledIndex, LiveIndex } from '../live-index/live-index';
-import type { PaneMessages } from './messages';
-import { summaryOf } from './vault-summary';
+import { useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import { Desk } from '@/features/desk/Desk';
+import type { DeskData } from '@/features/desk/desk-data';
+import type { Language } from '@/shared/i18n/language';
+import type { LiveIndex, UnreadNote } from '../live-index/live-index';
+import { deskMessagesFor, paneMessagesFor, type PaneMessages } from './messages';
+import { followNoteLinks, noteHref } from './note-links';
+import { DailyContext, TodaysDailyButton } from './TodaysDailyButton';
+import { useDesk, type ReadCreations } from './use-desk';
+
+/** More would push the desk out of sight. */
+const NOTES_NAMED = 5;
 
 export interface PaneProps {
   liveIndex: Pick<LiveIndex, 'subscribe' | 'getSnapshot' | 'rebuild'>;
-  messages: PaneMessages;
+  language: Language;
+  /** The event tells where to open the note: here, or in a new tab with Cmd held down. */
+  openNote: (path: string, event: MouseEvent) => void;
+  openTodaysDaily: (event: MouseEvent) => Promise<void>;
+  readCreations: ReadCreations;
 }
 
-export function Pane({ liveIndex, messages }: PaneProps) {
-  const { index, problem } = useSyncExternalStore(liveIndex.subscribe, liveIndex.getSnapshot);
-  return (
-    <main className="mx-auto flex max-w-page flex-col gap-7.5 px-gutter pt-7 pb-16">
-      {problem !== null && (
-        <div role="alert" className="kraft flex flex-wrap items-center gap-4 border-t-6 border-t-stamp px-5 py-4">
-          <p className="flex-[1_1_300px]">
-            {index ? messages.outdated : messages.unreadable}
-            <span className="block text-13 text-muted">{problem}</span>
-          </p>
-          <button type="button" className="btn" onClick={() => void liveIndex.rebuild()}>
-            {messages.rebuildIndex}
-          </button>
-        </div>
-      )}
-      {index && <Summary index={index} messages={messages} />}
-      {!index && problem === null && <p className="eyebrow">{messages.reading}</p>}
-    </main>
+export function Pane({ liveIndex, language, readCreations, ...actions }: PaneProps) {
+  const { index, problem, unread } = useSyncExternalStore(liveIndex.subscribe, liveIndex.getSnapshot);
+  const shown = useDesk(index, readCreations);
+  const messages = paneMessagesFor(language);
+  const warn = (children: ReactNode) => (
+    <Warning messages={messages} rebuild={() => void liveIndex.rebuild()}>
+      {children}
+    </Warning>
   );
-}
-
-function Summary({ index, messages }: { index: FilledIndex; messages: PaneMessages }) {
-  const { notes, drawers, recent } = useMemo(() => summaryOf(index), [index]);
-  const drawerIds = drawers.map(({ id }) => id);
   return (
     <>
-      <p className="stamp self-start px-3 pt-1.5 text-28">{messages.notes(notes)}</p>
-      <div className="grid grid-cols-2 gap-7.5 max-md:grid-cols-1">
-        <Card heading={messages.lastChanged}>
-          {recent.map(({ path, title, drawer }) => (
-            <Row key={path} color={drawerColor(drawerIds, drawer)}>
-              {title}
-            </Row>
-          ))}
-        </Card>
-        <Card heading={messages.drawers}>
-          {drawers.map(({ id, label, notes: held }) => (
-            <Row key={id} color={drawerColor(drawerIds, id)}>
-              {label}
-              <span className="ml-auto pl-3 text-muted">{held}</span>
-            </Row>
-          ))}
-        </Card>
-      </div>
+      {problem !== null &&
+        warn(
+          <>
+            {index ? messages.outdated : messages.unreadable}
+            <span className="block text-13 text-muted">{problem}</span>
+          </>,
+        )}
+      {problem === null && unread.length > 0 && warn(<LeftOut notes={unread} messages={messages} />)}
+      {shown && <DeskOfVault {...shown} {...actions} language={language} />}
+      {!shown && problem === null && <p className="eyebrow px-gutter pt-7">{messages.reading}</p>}
     </>
   );
 }
 
-function Card({ heading, children }: { heading: string; children: ReactNode }) {
-  const headingId = useId();
+type DeskOfVaultProps = { desk: DeskData; today: Date } & Pick<PaneProps, 'language' | 'openNote' | 'openTodaysDaily'>;
+
+function DeskOfVault({ desk, today, language, openNote, openTodaysDaily }: DeskOfVaultProps) {
+  const messages = deskMessagesFor(language, desk.daily);
+  const followLinks = followNoteLinks(openNote);
+  const isThere = desk.daily?.exists ?? false;
+  const daily = useMemo(
+    () => ({
+      open: openTodaysDaily,
+      isThere,
+      messages: { pane: paneMessagesFor(language), desk: deskMessagesFor(language, null).desk },
+    }),
+    [openTodaysDaily, isThere, language],
+  );
   return (
-    <section aria-labelledby={headingId} className="card min-w-0 px-5 py-4">
-      <h2 id={headingId} className="eyebrow mb-3">
-        {heading}
-      </h2>
-      <ul className="dotted-rows">{children}</ul>
-    </section>
+    <DailyContext value={daily}>
+      <div onClick={followLinks} onAuxClick={followLinks}>
+        <Desk
+          desk={desk}
+          today={today}
+          messages={messages}
+          noteHref={noteHref}
+          obsidianHref={noteHref}
+          DailyButton={TodaysDailyButton}
+        />
+      </div>
+    </DailyContext>
   );
 }
 
-function Row({ color, children }: { color: string; children: ReactNode }) {
+function Warning({
+  messages,
+  rebuild,
+  children,
+}: {
+  messages: PaneMessages;
+  rebuild: () => void;
+  children: ReactNode;
+}) {
   return (
-    <li className="flex items-baseline py-2 font-grotesk text-16 font-bold">
-      <span className="mr-3 size-2.5 flex-none" style={{ backgroundColor: color }} />
-      {children}
-    </li>
+    <div className="mx-auto max-w-page px-gutter pt-7">
+      <div role="alert" className="kraft flex flex-wrap items-center gap-4 border-t-6 border-t-stamp px-5 py-4">
+        <div className="min-w-0 flex-[1_1_300px]">{children}</div>
+        <button type="button" className="btn" onClick={rebuild}>
+          {messages.rebuildIndex}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function LeftOut({ notes, messages }: { notes: UnreadNote[]; messages: PaneMessages }) {
+  const others = notes.length - NOTES_NAMED;
+  return (
+    <>
+      <p>{messages.leftOut(notes.length)}</p>
+      <ul className="mt-1 text-13 text-muted">
+        {notes.slice(0, NOTES_NAMED).map(({ path, reason }) => (
+          <li key={path} title={reason} className="wrap-anywhere">
+            {path}
+          </li>
+        ))}
+        {others > 0 && <li>{messages.andMore(others)}</li>}
+      </ul>
+    </>
   );
 }

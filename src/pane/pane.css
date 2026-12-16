@@ -9,6 +9,8 @@
 
 @import '@remyshift/kasten/src/app/globals.css' source(none);
 @source '.';
+/* The cards of Kasten the pane draws: a class of theirs is compiled only from the folders named here. */
+@source '../../node_modules/@remyshift/kasten/src/features/desk';
 
 /*
  * A pane of Obsidian is narrower than its window: Kasten's breakpoints follow the pane. Widest first, as
