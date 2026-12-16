@@ -1,0 +1,49 @@
+name: Release
+
+# A tag equal to the manifest's version, pushed on main, drafts the GitHub release Obsidian installs from. The owner
+# tries its files, then publishes it (docs/adr/0007).
+on:
+  push:
+    tags: ['*']
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: The tag is on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: The tag names the version in manifest.json
+        run: test "$(jq -r .version manifest.json)" = "$GITHUB_REF_NAME"
+
+  checks:
+    needs: tag
+    uses: ./.github/workflows/ci.yml
+
+  # The only job that can write, and it runs none of the dependencies' code.
+  release:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin
+      - uses: actions/attest@v4
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --draft --generate-notes main.js manifest.json styles.css
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

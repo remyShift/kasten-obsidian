@@ -1,0 +1,61 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { bundlePlugin } from './bundle.ts';
+import { licenceNotices } from './licences.ts';
+
+const MIT_TEXT = 'Permission is hereby granted, free of charge';
+
+function packageUnder(licence: string): string {
+  const folder = join(mkdtempSync(join(tmpdir(), 'kasten-licences-')), 'node_modules', 'some-library');
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, 'package.json'), JSON.stringify({ name: 'some-library', version: '1.2.3' }));
+  writeFileSync(join(folder, 'LICENSE'), licence);
+  return folder;
+}
+
+describe('the licence notices at the top of main.js', () => {
+  let head: string;
+  beforeAll(async () => {
+    const { code } = await bundlePlugin('');
+    head = code.slice(0, code.indexOf('*/'));
+  });
+
+  it.each([
+    ['@remyshift/kasten', 'Rémy (remyShift)'],
+    ['react-dom', 'Meta Platforms, Inc. and affiliates.'],
+    ['js-yaml', 'Vitaly Puzrin'],
+    ['picomatch', 'Jon Schlinkert.'],
+    ['dayjs', 'iamkun'],
+    ['gray-matter', 'Jon Schlinkert.'],
+  ])('name %s and its copyright', (name, holder) => {
+    const notice = head.split('\n').find((line) => line.startsWith(`${name} `));
+    expect(notice).toContain('Copyright');
+    expect(notice).toContain(holder);
+  });
+
+  it("name Tailwind, whose rules come with the pane's stylesheet", () => {
+    expect(head).toMatch(/^tailwindcss .*Tailwind Labs, Inc\.$/m);
+  });
+
+  it('leave out what only the build and the tests use', () => {
+    expect(head).not.toMatch(/^(esbuild|postcss|vitest|zod|argparse) /m);
+  });
+
+  it('give the text of the licence once', () => {
+    expect(head.split(MIT_TEXT)).toHaveLength(2);
+  });
+});
+
+describe('a library under another licence', () => {
+  it('stops the build, rather than leave under a notice that is not its own', () => {
+    const folder = packageUnder('Apache License\nVersion 2.0, January 2004\n');
+    expect(() => licenceNotices({ [`${folder}/index.js`]: { bytesInOutput: 10 } })).toThrow(/some-library/);
+  });
+
+  it('does not count when none of its code is in the bundle', () => {
+    const folder = packageUnder('Apache License\nVersion 2.0, January 2004\n');
+    expect(licenceNotices({ [`${folder}/index.js`]: { bytesInOutput: 0 } })).not.toContain('some-library');
+  });
+});

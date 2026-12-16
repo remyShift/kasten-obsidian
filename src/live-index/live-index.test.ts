@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolveSettings, type VaultSettings } from '@/settings/settings';
 import { outgoing, searchText } from '@/vault-index/graph-queries';

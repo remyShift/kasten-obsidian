@@ -3,7 +3,7 @@
   "name": "Kasten",
   "version": "0.1.0",
   "minAppVersion": "1.15.1",
-  "description": "See your vault as an old library card catalogue: its desk, in a tab.",
+  "description": "Open a desk over your vault, in the style of an old library card catalogue: today's daily note, orphans to file, notes created each month, recent and most cited notes, and shelves of your own.",
   "author": "remyShift",
   "authorUrl": "https://github.com/remyShift",
   "isDesktopOnly": true
