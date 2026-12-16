@@ -20,7 +20,7 @@ A new architectural decision gets its own ADR, next number, same shape as the ex
 - `src/settings/`: the settings of the vault and of the plugin, the rules they are checked by (by hand: no zod, 0003 and 0006), the settings tab as data, and which notes the index holds.
 - `src/daily/`: finding and creating today's daily.
 - `src/pane/`: what the tab draws around Kasten's `Desk`, its strings in French and English (`messages.ts`), its stylesheet.
-- `scripts/`: the build. `bundle.ts` makes `main.js`, `licences.ts` the notices at its top, `stylesheets.ts` and `fonts.ts` make `styles.css`, from `pane-tailwind.css`, which holds what only Tailwind reads.
+- `scripts/`: the build. `bundle.ts` makes `main.js`, `licences.ts` the notices at its top, `stylesheets.ts` and `fonts.ts` make `styles.css`, from `pane-tailwind.pcss`, which holds what only Tailwind reads.
 - `patches/`: what pnpm changes in React DOM at install, so the bundle creates no script element (0008).
 - `e2e/`: the specs that run in Obsidian, and their vault. Their helpers are in `testUtils/`, a name Obsidian's review skips (0007). `dated-vault.ts` adds what depends on the day: daily notes and a git history.
 - `docs/images/`: the README's captures, copied from `.cache-e2e/captures/`.
@@ -39,7 +39,7 @@ A new architectural decision gets its own ADR, next number, same shape as the ex
 - TDD: the test comes first, next to the file (`*.test.ts(x)`, Vitest).
 - Done means `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` and `pnpm build` all pass, as in CI, and `pnpm e2e` on the owner's machine, which CI cannot run. It opens a window: tell the owner before.
 - Never open the owner's vault or their Obsidian profile from a script.
-- A class of Kasten's used in the pane is only compiled if its folder is a `@source` of `scripts/pane-tailwind.css`.
+- A class of Kasten's used in the pane is only compiled if its folder is a `@source` of `scripts/pane-tailwind.pcss`.
 - Code, tests, ADRs and docs are in English.
 - A pull request's body follows `.github/PULL_REQUEST_TEMPLATE.md`. Its Visuals come from `.cache-e2e/captures/`, made on the test vault, never from a real vault: this repository is public.
 - Captures reach the pull request through `gh`'s `--attach`: reference each one in the body as `![what it shows](./wide.png)`, alone in its paragraph, and pass `--attach <path>` once per file.

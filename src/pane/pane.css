@@ -1,5 +1,5 @@
 /*
- * The rules a pane needs around Kasten's stylesheet. scripts/pane-tailwind.css imports them, and the build compiles both
+ * The rules a pane needs around Kasten's stylesheet. scripts/pane-tailwind.pcss imports them, and the build compiles both
  * into the pane's shadow root (docs/adr/0004).
  */
 

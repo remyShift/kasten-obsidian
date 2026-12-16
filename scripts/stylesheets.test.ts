@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import postcss from 'postcss';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -39,13 +40,13 @@ describe("Kasten's stylesheet in a shadow root", () => {
   });
 });
 
-describe('the stylesheets in src', () => {
-  const folder = join(ROOT, 'src');
-  const names = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((name) => name.endsWith('.css'));
+describe('the stylesheets of the repository', () => {
+  const listed = ['ls-files', '--cached', '--others', '--exclude-standard', '*.css'];
+  const names = execFileSync('git', listed, { cwd: ROOT, encoding: 'utf8' }).trim().split('\n');
 
   it.each(names)("hold nothing Obsidian's review warns about in %s (docs/adr/0007)", (name) => {
     const warned: string[] = [];
-    postcss.parse(readFileSync(join(folder, name), 'utf8')).walk((node) => {
+    postcss.parse(readFileSync(join(ROOT, name), 'utf8')).walk((node) => {
       if (node.type === 'atrule') warned.push(`@${node.name}`);
       if (node.type === 'decl' && (node.prop === 'all' || node.important)) warned.push(node.toString());
     });
