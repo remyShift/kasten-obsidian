@@ -8,12 +8,15 @@ The release stays a draft until the owner has tried its files in a vault: CI nev
 
 `main.js` and `styles.css` each carry, at their top, the notices and the licence of what they embed, since Obsidian installs nothing beside them. The build reads them from the packages whose code is in the bundle, and stops on a library that is not under the MIT licence.
 
+The directory reviews each release, and an error keeps it out. That review runs on Obsidian's site, from the owner's account, and has no documented API. So the owner runs it on the branch before merging a new version. Obsidian's own action, `obsidianmd/obsidian-workflows`, holds a part of it: the manifest, the licence, the dependencies, the build and the scanner's lint rules. `.github/workflows/obsidian-checks.yml` runs it when a pull request changes the manifest. What it finds is a warning, only a build that breaks fails it, and it is not required to merge: its rules move with Obsidian, some findings are known and kept, and it lacks checks of the review, such as the one on script elements that failed 0.1.0.
+
 ## Considered Options
 
 - **Publishing the release at once:** rejected. A build that does not load would reach users before anyone opened it.
 - **Building in the job that releases:** rejected. Installing and building run the code of every dependency, in a job that can write to the repository. The files go from one job to the other instead.
 - **Committing the built files:** rejected. Obsidian does not read them there, and they would drift from the sources.
 - **A notices file in the release:** rejected. Obsidian downloads three files and no other, so the copies users hold would lack it.
+- **Releasing with Obsidian's action too:** rejected. It builds, attests and releases in one job, which can then write to the repository while it runs the dependencies' code.
 - **Lowering `minAppVersion` to 1.13:** possible once the specs have run there.
 
 ## Consequences

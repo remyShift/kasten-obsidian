@@ -81,9 +81,10 @@ The decisions are in [docs/adr](docs/adr).
 
 ### Releasing
 
-1. In a pull request, set the new version in `manifest.json` and `package.json`.
-2. Once it is merged, tag that commit of `main` with the version alone, and push the tag: `git tag 0.1.0 && git push origin 0.1.0`.
-3. The Release workflow checks, builds and drafts the GitHub release. Try its three files in a vault, then publish it.
+1. In a pull request, set the new version in `manifest.json` and `package.json`. The Obsidian checks workflow then runs the part of the directory's review that Obsidian publishes.
+2. Before merging, run the whole review on the branch: **Review branch**, on the plugin's page at [community.obsidian.md](https://community.obsidian.md). An error there keeps the version out of the directory.
+3. Once it is merged, tag that commit of `main` with the version alone, and push the tag: `git tag 0.1.0 && git push origin 0.1.0`.
+4. The Release workflow checks, builds and drafts the GitHub release. Try its three files in a vault, then publish it.
 
 `gh attestation verify main.js --repo remyShift/kasten-obsidian` says whether a file was built by that workflow.
 
