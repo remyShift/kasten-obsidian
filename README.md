@@ -1,4 +1,4 @@
-# Kasten for Obsidian
+# Kasten
 
 [Kasten](https://github.com/remyShift/kasten) shows an Obsidian vault as an old library card catalogue. This plugin brings its desk into an Obsidian tab, with no server to run.
 

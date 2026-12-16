@@ -23,7 +23,7 @@ declare global {
   var app: DrivenApp;
 }
 
-const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CACHE = join(ROOT, '.cache-e2e');
 const OBSIDIAN = process.env.OBSIDIAN_PATH ?? '/Applications/Obsidian.app/Contents/MacOS/Obsidian';
 const STARTUP_MS = 60_000;

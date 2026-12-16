@@ -50,6 +50,10 @@ describe('the bundle', () => {
     ).toEqual([]);
   });
 
+  it('creates no script element, which Obsidian refuses in a plugin (docs/adr/0008)', () => {
+    expect(bundle.code).not.toMatch(/createElement\(\s*["'`]script|<script/i);
+  });
+
   it('carries the pane stylesheet as text', () => {
     expect(bundle.code).toContain('.pane { color: red }');
   });

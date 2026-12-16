@@ -1,5 +1,9 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import postcss from 'postcss';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { ROOT } from './paths.ts';
 import { compileStylesheets, splitStylesheet, type Stylesheets } from './stylesheets.ts';
 
 describe("Kasten's stylesheet in a shadow root", () => {
@@ -33,6 +37,20 @@ describe("Kasten's stylesheet in a shadow root", () => {
   it('leaves the conditions that are not about width', () => {
     const css = '@media (prefers-reduced-motion: reduce) { .card { color: red } }';
     expect(splitStylesheet(css).pane).toBe(css);
+  });
+});
+
+describe('the stylesheets of the repository', () => {
+  const listed = ['ls-files', '--cached', '--others', '--exclude-standard', '*.css'];
+  const names = execFileSync('git', listed, { cwd: ROOT, encoding: 'utf8' }).trim().split('\n');
+
+  it.each(names)("hold nothing Obsidian's review warns about in %s (docs/adr/0007)", (name) => {
+    const warned: string[] = [];
+    postcss.parse(readFileSync(join(ROOT, name), 'utf8')).walk((node) => {
+      if (node.type === 'atrule') warned.push(`@${node.name}`);
+      if (node.type === 'decl' && (node.prop === 'all' || node.important)) warned.push(node.toString());
+    });
+    expect(warned).toEqual([]);
   });
 });
 

@@ -1,7 +1,7 @@
 {
   "id": "kasten",
   "name": "Kasten",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minAppVersion": "1.15.1",
   "description": "Open a desk over your vault, in the style of an old library card catalogue: today's daily note, orphans to file, notes created each month, recent and most cited notes, and shelves of your own.",
   "author": "remyShift",

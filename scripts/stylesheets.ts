@@ -5,7 +5,7 @@ import postcss, { type AtRule, type Rule } from 'postcss';
 import { fontFaces, fontLicence } from './fonts.ts';
 import { ROOT } from './paths.ts';
 
-const PANE_CSS = `${ROOT}/src/pane/pane.css`;
+const PANE_CSS = `${ROOT}/scripts/pane-tailwind.pcss`;
 const DOCUMENT_CSS = `${ROOT}/src/pane/document.css`;
 
 export interface Stylesheets {

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type MouseEvent } from 'react';
+import { createContext, useContext, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import type { DailyButtonProps } from '@/features/desk/DailyCard';
 import type { Messages } from '@/shared/i18n/fr';
 import { UnusableDailyError } from '../daily/todays-daily';
@@ -6,7 +6,7 @@ import type { PaneMessages } from './messages';
 
 interface DailyActions {
   /** Opens today's daily, created if it is missing; fails with the reason it could not. */
-  open: (event: globalThis.MouseEvent) => Promise<void>;
+  open: (event: MouseEvent) => Promise<void>;
   isThere: boolean;
   messages: { pane: PaneMessages; desk: Messages['desk'] };
 }
@@ -24,7 +24,7 @@ export function TodaysDailyButton({ className, first }: DailyButtonProps) {
   if (!daily || daily.isThere) return null;
 
   const { pane, desk } = daily.messages;
-  const open = async (event: MouseEvent) => {
+  const open = async (event: ReactMouseEvent) => {
     setState({ isOpening: true, failure: null });
     const failure = await daily.open(event.nativeEvent).then(
       () => null,

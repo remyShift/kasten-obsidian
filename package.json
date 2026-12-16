@@ -1,6 +1,6 @@
 {
   "name": "kasten-obsidian",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "The desk of Kasten, in an Obsidian tab",
   "license": "MIT",
@@ -16,7 +16,7 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "kasten": "node scripts/use-kasten.ts",
-    "lint": "eslint",
+    "lint": "eslint && eslint --config eslint.obsidian.config.mjs --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
@@ -49,11 +49,11 @@
     "@types/react-dom": "^19",
     "esbuild": "^0.28.2",
     "eslint": "^10",
+    "eslint-plugin-obsidianmd": "^0.6.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-sonarjs": "^4.2.3",
     "husky": "^9.1.7",
     "jsdom": "^31.2.0",
-    "lint-staged": "^17.7.0",
     "moment": "2.31.0",
     "obsidian": "^1.16.0",
     "postcss": "^8.5.35",
@@ -64,12 +64,5 @@
     "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@10.18.2",
-  "lint-staged": {
-    "*.{js,mjs,cjs,ts,tsx}": [
-      "eslint --fix --no-warn-ignored",
-      "prettier --write"
-    ],
-    "!(*.js|*.mjs|*.cjs|*.ts|*.tsx)": "prettier --write --ignore-unknown"
-  }
+  "packageManager": "pnpm@10.18.2"
 }
