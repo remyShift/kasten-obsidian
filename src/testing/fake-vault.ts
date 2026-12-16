@@ -6,6 +6,8 @@ export class FakeVault implements VaultNotes {
   readingError: Error | null = null;
   /** The paths whose reading fails while the others can be read, as a file without permissions. */
   readonly unreadable = new Set<string>();
+  /** When its files were created. */
+  createdAt = new Date(0);
   /** How many times a file was read. */
   readings = 0;
   readonly #files = new Map<string, { raw: string; mtimeMs: number }>();
@@ -55,7 +57,7 @@ export class FakeVault implements VaultNotes {
         if (this.readingError) return Promise.reject(this.readingError);
         if (this.unreadable.has(path)) return Promise.reject(new Error(`no access to ${path}`));
         const file = this.#files.get(path);
-        return Promise.resolve(file ? { relativePath: path, ...file, birthtimeMs: 1 } : null);
+        return Promise.resolve(file ? { relativePath: path, ...file, birthtimeMs: this.createdAt.getTime() } : null);
       },
     };
   }

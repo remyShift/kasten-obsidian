@@ -1,5 +1,5 @@
 import { realpathSync } from 'node:fs';
-import { builtinModules } from 'node:module';
+import { isBuiltin } from 'node:module';
 import { build, type Metafile, type Plugin } from 'esbuild';
 import { licenceNotices } from './licences.ts';
 import { ROOT } from './paths.ts';
@@ -29,11 +29,26 @@ export async function bundlePlugin(paneCss: string): Promise<Bundle> {
     mainFields: ['module', 'main'],
     jsx: 'automatic',
     define: { 'process.env.NODE_ENV': '"production"' },
-    external: ['obsidian', ...builtinModules],
-    plugins: [kastenSources(), oneReact(), paneStylesheet(paneCss)],
+    external: ['obsidian'],
+    plugins: [nodeModules(), kastenSources(), oneReact(), paneStylesheet(paneCss)],
   });
   const [output] = Object.values(metafile.outputs);
   return { code: `${licenceNotices(output?.inputs ?? {})}\n${outputFiles[0]?.text ?? ''}`, metafile };
+}
+
+/**
+ * Node's own modules stay outside, and one whose names are not used is left out: some of Kasten's modules hold functions
+ * that read files beside the ones the plugin takes, and the plugin reads none (docs/adr/0009).
+ */
+function nodeModules(): Plugin {
+  return {
+    name: 'node-modules',
+    setup({ onResolve }) {
+      onResolve({ filter: /^(node:)?[a-z_/]+$/ }, ({ path }) =>
+        isBuiltin(path) ? { path, external: true, sideEffects: false } : undefined,
+      );
+    },
+  };
 }
 
 /**

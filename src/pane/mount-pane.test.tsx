@@ -8,7 +8,6 @@ import { BATCH_DELAY_MS, LiveIndex } from '../live-index/live-index';
 import { NO_OWN_SETTINGS, type OwnSettings } from '../settings/own-settings';
 import { readVaultSettings } from '../settings/vault-settings';
 import { FakeVault } from '../testing/fake-vault';
-import { tempVault } from '../testing/temp-vault';
 import { mountPane, type MountedPane } from './mount-pane';
 import { paneMessagesFor } from './messages';
 
@@ -32,25 +31,25 @@ let pane: MountedPane;
 let own: OwnSettings;
 const openNote = vi.fn();
 const openTodaysDaily = vi.fn<() => Promise<void>>();
-const readCreations = vi.fn<() => Promise<Map<string, number>>>();
 
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   vi.useFakeTimers({ now: NOW, toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
   openNote.mockReset();
   openTodaysDaily.mockReset().mockResolvedValue();
-  readCreations.mockReset().mockResolvedValue(new Map([['2026-12-01', 7]]));
   own = NO_OWN_SETTINGS;
-  const vaultDir = tempVault({ '.obsidian/daily-notes.json': JSON.stringify({ folder: 'Journal' }) });
+  const configFiles = new Map([['daily-notes.json', JSON.stringify({ folder: 'Journal' })]]);
+  const readConfigFile = (path: string) => Promise.resolve(configFiles.get(path) ?? null);
   vault = new FakeVault(NOTES);
+  vault.createdAt = new Date('2026-12-01T09:00');
   liveIndex = new LiveIndex({
     vault,
-    readSettings: () => readVaultSettings(vaultDir, { configDir: '.obsidian', locale: 'en', own }),
+    readSettings: () => readVaultSettings(readConfigFile, { locale: 'en', own }),
   });
   vault.onEvent((event) => liveIndex.record(event));
   host = document.body.appendChild(document.createElement('div'));
   act(() => {
-    pane = mountPane(host, { css: CSS, liveIndex, language: 'en', openNote, openTodaysDaily, readCreations });
+    pane = mountPane(host, { css: CSS, liveIndex, language: 'en', openNote, openTodaysDaily });
   });
 });
 
@@ -88,7 +87,7 @@ describe('the pane', () => {
       expect(drawn().getByText(card)).toBeTruthy();
     }
     expect(drawn().getByText(/LOAN CARD/)).toBeTruthy();
-    expect(drawn().getByTitle('7 notes created in December 2026')).toBeTruthy();
+    expect(drawn().getByTitle('6 notes created in December 2026')).toBeTruthy();
     expect(drawn().getByText(/ON THIS DAY/)).toBeTruthy();
     expect(drawn().getByText('2 backlinks')).toBeTruthy();
     expect(drawn().queryByText(/QUESTION CARD/)).toBeNull();

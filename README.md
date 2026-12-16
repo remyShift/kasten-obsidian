@@ -8,7 +8,7 @@
 
 - **Daily:** today's daily note, or a button that creates it from your template.
 - **To file:** the orphans, notes that no other note links to and that link to none.
-- **Loan card:** how many notes were created each month, over a year.
+- **Loan card:** how many notes were created each month, over a year, from the dates of their files. A copy of a vault, such as a `git clone`, can give every file the day it was made.
 - **On the pile:** the last changed notes.
 - **Most cited:** the notes with the most backlinks.
 - **On this day:** the daily note of six months ago.
@@ -44,9 +44,9 @@ The rest comes from Obsidian: daily notes (Periodic Notes if you use it, else th
 
 - **Network:** none. The plugin sends nothing and downloads nothing.
 - **Notes:** read through Obsidian, and indexed in memory only. The index is gone when Obsidian closes.
-- **Obsidian's settings:** read straight from the files of your vault's configuration folder (`.obsidian`, or the name you gave it), never written: `app.json`, `core-plugins.json`, `daily-notes.json`, `templates.json`, and the `data.json` of Periodic Notes and of Dataview.
-- **Programs:** `git`, and only when the vault's folder holds a `.git`, to count the notes created each month. While a desk is open, the plugin runs `git rev-parse HEAD` when the vault has changed, once a minute at most, and `git log` once for each new commit. Both only read. Without git, the desk counts from the dates of the files.
-- **Files outside the vault:** the plugin opens none. `git` reads its own configuration.
+- **Obsidian's settings:** read through Obsidian too, in your vault's configuration folder (`.obsidian`, or the name you gave it), never written: `app.json`, `core-plugins.json`, `daily-notes.json`, `templates.json`, and the `data.json` of Periodic Notes and of Dataview.
+- **Programs:** none.
+- **Files outside the vault:** none. The plugin opens no file by itself: Obsidian reads and writes them all.
 - **Writing:** today's daily, when you press its button and it does not exist yet, and the plugin's own settings, in its `data.json`. It never writes over a note.
 
 ## Working on it
@@ -90,4 +90,4 @@ The decisions are in [docs/adr](docs/adr).
 
 ## Licence
 
-[MIT](LICENSE). The libraries built into `main.js` (React, js-yaml, gray-matter, picomatch, Day.js, Tailwind CSS and those they need) are under the MIT licence too. The typefaces in `styles.css` (Courier Prime, Space Grotesk, Source Serif 4, Caveat) are under the SIL Open Font License. Each file starts with the notices and the licence of what it holds.
+[MIT](LICENSE). The libraries built into `main.js` (React, js-yaml, picomatch, Day.js, Tailwind CSS and those they need) are under the MIT licence too. The typefaces in `styles.css` (Courier Prime, Space Grotesk, Source Serif 4, Caveat) are under the SIL Open Font License. Each file starts with the notices and the licence of what it holds.
