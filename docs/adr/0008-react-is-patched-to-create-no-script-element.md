@@ -2,7 +2,7 @@
 
 The review of Obsidian's directory fails a plugin whose `main.js` creates `<script>` elements: they can load and run code nobody reviewed. It failed 0.1.0 for that. The code was React's own: since version 19, `react-dom` hoists the scripts a component renders and those asked for with `preinit`. Neither the plugin nor the cards it takes from Kasten draw a script, but a library cannot be bundled without the code it does not use when that code sits in one function with the rest.
 
-`patches/react-dom@19.3.1.patch` makes React throw in the four places where it made such an element. pnpm applies it at each install, so CI, the directory's own build and every checkout build the same file. Only the production build of `react-dom/client` is patched, the one the bundle holds. A test fails if a script element can be made again.
+`patches/react-dom@19.3.1.patch` makes React throw wherever it would make such an element: for a `<script>` a component renders, in HTML or in an SVG drawing, for one it would move to the head, and for one asked for ahead of time. pnpm applies it at each install, so CI, the directory's own build and every checkout build the same file. Only the production build of `react-dom/client` is patched, the one the bundle holds. One test draws each of these with the patched build and expects the refusal. Another looks for the calls the review looks for, in the bundle.
 
 ## Considered Options
 

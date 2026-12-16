@@ -1,5 +1,5 @@
 diff --git a/cjs/react-dom-client.production.js b/cjs/react-dom-client.production.js
-index 9c66e78ba70a6ce5270bbbfc2e7e25f86dd2d64b..8a3e8a9fbef6c36ef5079e703ffe8e9fe308df0a 100644
+index 9c66e78ba70a6ce5270bbbfc2e7e25f86dd2d64b..558c131a6bf2fbf8de35c39b359cc1c7cc1ba98b 100644
 --- a/cjs/react-dom-client.production.js
 +++ b/cjs/react-dom-client.production.js
 @@ -15,6 +15,10 @@
@@ -13,20 +13,29 @@ index 9c66e78ba70a6ce5270bbbfc2e7e25f86dd2d64b..8a3e8a9fbef6c36ef5079e703ffe8e9f
  function formatProdErrorMessage(code) {
    var url = "https://react.dev/errors/" + code;
    if (1 < arguments.length) {
-@@ -8499,11 +8503,7 @@ function completeWork(current, workInProgress, renderLanes) {
+@@ -8471,6 +8475,7 @@ function completeWork(current, workInProgress, renderLanes) {
+           var ownerDocument = getOwnerDocumentFromRootContainer(
+             rootInstanceStackCursor.current
+           );
++          /(^|:)script$/i.test(type) && refuseScript();
+           switch (nextResource) {
+             case 1:
+               nextResource = ownerDocument.createElementNS(
+@@ -8498,13 +8503,6 @@ function completeWork(current, workInProgress, renderLanes) {
+                     type
                    );
                    break;
-                 case "script":
+-                case "script":
 -                  nextResource = ownerDocument.createElement("div");
 -                  nextResource.innerHTML = "<script>\x3c/script>";
 -                  nextResource = nextResource.removeChild(
 -                    nextResource.firstChild
 -                  );
-+                  nextResource = refuseScript();
-                   break;
+-                  break;
                  case "select":
                    nextResource =
-@@ -17128,7 +17128,7 @@ function preinitScript(src, options) {
+                     "string" === typeof newProps.is
+@@ -17128,7 +17126,7 @@ function preinitScript(src, options) {
          ((src = assign({ src: src, async: !0 }, options)),
          (options = preloadPropsMap.get(key)) &&
            adoptPreloadPropsForScript(src, options),
@@ -35,7 +44,7 @@ index 9c66e78ba70a6ce5270bbbfc2e7e25f86dd2d64b..8a3e8a9fbef6c36ef5079e703ffe8e9f
          markNodeAsHoistable(resource),
          setInitialProperties(resource, "link", src),
          ownerDocument.head.appendChild(resource)),
-@@ -17154,7 +17154,7 @@ function preinitModuleScript(src, options) {
+@@ -17154,7 +17152,7 @@ function preinitModuleScript(src, options) {
          ((src = assign({ src: src, async: !0, type: "module" }, options)),
          (options = preloadPropsMap.get(key)) &&
            adoptPreloadPropsForScript(src, options),
@@ -44,7 +53,7 @@ index 9c66e78ba70a6ce5270bbbfc2e7e25f86dd2d64b..8a3e8a9fbef6c36ef5079e703ffe8e9f
          markNodeAsHoistable(resource),
          setInitialProperties(resource, "link", src),
          ownerDocument.head.appendChild(resource)),
-@@ -17393,7 +17393,7 @@ function acquireResource(hoistableRoot, resource, props) {
+@@ -17393,7 +17391,7 @@ function acquireResource(hoistableRoot, resource, props) {
            (instance = assign({}, props)),
              adoptPreloadPropsForScript(instance, styleProps);
          hoistableRoot = hoistableRoot.ownerDocument || hoistableRoot;
