@@ -40,8 +40,8 @@ describe("Kasten's stylesheet in a shadow root", () => {
 });
 
 describe('the stylesheets in src', () => {
-  const folder = join(ROOT, 'src/pane');
-  const names = readdirSync(folder).filter((name) => name.endsWith('.css'));
+  const folder = join(ROOT, 'src');
+  const names = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((name) => name.endsWith('.css'));
 
   it.each(names)("hold nothing Obsidian's review warns about in %s (docs/adr/0007)", (name) => {
     const warned: string[] = [];
