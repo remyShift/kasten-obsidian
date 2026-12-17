@@ -60,11 +60,14 @@ pnpm lint && pnpm format:check && pnpm typecheck && pnpm test
 To try it, copy `dist/` to `.obsidian/plugins/kasten/` in a test vault, then turn the plugin on in Obsidian's settings.
 
 ```sh
-pnpm e2e           # the built plugin, in a second Obsidian
+pnpm e2e           # the built plugin, in Obsidian for Linux, in a container
+pnpm e2e:window    # the same, in the Obsidian of this machine
 pnpm measure       # how long the index holds Obsidian's thread, on 1,400 generated notes
 ```
 
-Both open an Obsidian window for a few seconds (`measure`, over a minute), with a throwaway profile and a copy of a test vault. Your own Obsidian, its settings and your vaults are not touched. They look for Obsidian in macOS's `/Applications`, or where `OBSIDIAN_PATH` says. Captures land in `.cache-e2e/captures/`.
+`pnpm e2e` opens no window. It needs Docker, and what follows it goes to Playwright (`pnpm e2e panel.spec.ts`). The first run downloads Obsidian from its own releases. GitHub runs the same on each pull request.
+
+The two others open an Obsidian window, which comes to the front: for less than a minute, or over two for `measure`. They use a throwaway profile and a copy of a test vault. Your own Obsidian, its settings and your vaults are not touched. They look for Obsidian in macOS's `/Applications`, or where `OBSIDIAN_PATH` says. Captures land in `.cache-e2e/captures/`.
 
 The desk and the index are Kasten's own code, from the `@remyshift/kasten` version `package.json` names. To build from a Kasten on your machine instead:
 

@@ -3,7 +3,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, write
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium, type Browser, type Page } from '@playwright/test';
+import { chromium, expect, type Browser, type Page } from '@playwright/test';
 import type { App } from 'obsidian';
 
 /** Parts of Obsidian outside its public API, which only these specs use. */
@@ -90,6 +90,20 @@ export async function installPlugin({ page, vaultDir }: OpenedObsidian): Promise
     await app.plugins.loadManifests();
     await app.plugins.enablePluginAndSave('kasten');
   });
+}
+
+/**
+ * Back, from a note to the page of Kasten it was opened from. Obsidian ignores it while the tab is still opening the
+ * note, which the specs are quick enough to meet: it is asked again until the tab is back.
+ */
+export async function backToPane(page: Page): Promise<void> {
+  const typeAfterBack = () =>
+    page.evaluate(() => {
+      const type = app.workspace.getMostRecentLeaf()?.view.getViewType();
+      if (type !== 'kasten-desk') app.commands.executeCommandById('app:go-back');
+      return type;
+    });
+  await expect.poll(typeAfterBack).toBe('kasten-desk');
 }
 
 async function debuggingPort(profile: string): Promise<string> {

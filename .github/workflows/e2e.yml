@@ -1,0 +1,39 @@
+name: Obsidian specs
+
+# The built plugin in Obsidian itself, in the container `pnpm e2e` runs everywhere (docs/adr/0014). Not required to
+# merge: it downloads Obsidian and drives a window, so it can fail for reasons that are not the plugin's.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  obsidian:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm e2e
+      # What the specs saw, and the state of the window where one failed. Made on the test vault.
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures
+          path: .cache-e2e/captures/
+          include-hidden-files: true
+          retention-days: 7

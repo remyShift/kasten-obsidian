@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { dayName } from './testUtils/dated-vault';
 import {
+  backToPane,
   CAPTURES,
   copyVault,
   installPlugin,
@@ -155,10 +156,10 @@ test('an embedded note has the rules of its formulas, and links that start from 
   await page.screenshot({ path: join(CAPTURES, 'panel-embedded.png') });
   await panel.getByRole('link', { name: 'thick' }).click();
   await expect.poll(openFile).toBe('Ideas/Frames/Thickness.md');
-  await goBack();
+  await backToPane(page);
   await panel.getByRole('link', { name: DRAWING }).click();
   await expect.poll(openFile).toBe(`Ideas/Frames/${DRAWING}`.normalize('NFC'));
-  await goBack();
+  await backToPane(page);
   await openCard(ILLUSTRATED);
 });
 
@@ -182,12 +183,12 @@ test('a link of the text opens its note, and one to a missing note creates nothi
 
   await text.getByRole('link', { name: 'the lenders' }).click();
   await expect.poll(openFile).toBe(taskPath('Ask the lenders'));
-  await goBack();
+  await backToPane(page);
   await expect(main().panel.getByRole('heading', { name: ILLUSTRATED })).toBeVisible();
   const embedded = text.locator('.markdown-embed').getByRole('link', { name: 'Card catalogue' });
   await embedded.click();
   await expect.poll(openFile).toBe('Knowledge/Card catalogue.md');
-  await goBack();
+  await backToPane(page);
   // Its name is its address, which Obsidian writes as its label.
   const external = text.getByText('the site');
   await expect(external).toHaveAttribute('href', 'https://example.com/frames');
@@ -197,7 +198,7 @@ test('a link of the text opens its note, and one to a missing note creates nothi
 test('the note itself opens in the tab, and Back returns to the board with its panel', async () => {
   await main().panel.getByRole('link', { name: 'Edit the content' }).click();
   await expect.poll(openFile).toBe(taskPath(ILLUSTRATED));
-  await goBack();
+  await backToPane(page);
   await expect(main().panel.getByRole('heading', { name: ILLUSTRATED })).toBeVisible();
   await expect(main().board).toBeVisible();
 });

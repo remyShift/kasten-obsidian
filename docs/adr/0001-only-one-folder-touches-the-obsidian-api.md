@@ -11,10 +11,10 @@ What only Obsidian can answer is checked in Obsidian: `pnpm e2e` opens the built
 - **One module still, with a higher limit for it:** rejected by the owner. The panel of a task added a hundred lines, and the next page would have asked again.
 - **One module still, with what does not depend on Obsidian moved out:** not enough. That was some twenty lines.
 - **A stand-in for the `obsidian` package in the tests:** rejected. It would check the plugin against what we believe Obsidian does. That a renamed folder sends one event per note, that a tab moved to its own window changes document: these were found out by asking Obsidian.
-- **Running the Obsidian specs in CI:** rejected for now. It means installing a closed application with a window on a runner, for a plugin one person works on.
+- **Running the Obsidian specs in CI:** rejected at first, since it means installing a closed application with a window on a runner. Done since, in a container (0014).
 
 ## Consequences
 
 - `src/obsidian/` has no unit test. It stays thin: a decision worth testing belongs in another folder.
-- CI does not prove the plugin loads. `pnpm e2e` has to pass on the author's machine before a pull request that changes `src` or the build.
+- The tests CI requires do not prove the plugin loads. `pnpm e2e` has to pass before a pull request that changes `src` or the build.
 - The specs drive a few parts of Obsidian outside its public API (turning a plugin on, changing the theme). An Obsidian update can break them without breaking the plugin.

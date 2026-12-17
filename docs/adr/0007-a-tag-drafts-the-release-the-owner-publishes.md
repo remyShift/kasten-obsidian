@@ -2,7 +2,7 @@
 
 Obsidian reads the latest version in the `manifest.json` of `main`, then downloads `main.js`, `manifest.json` and `styles.css` from the GitHub release whose tag is that version. `.github/workflows/release.yml` makes that release: a tag is refused unless it is on `main` and equal to the manifest's version, without a `v`. CI's checks then run on it, and the files they built are attached one by one to a draft, with a signed attestation of where they were built.
 
-The release stays a draft until the owner has tried its files in a vault: CI never opens Obsidian (0001), and once the plugin is listed, a published release reaches its users with no other step.
+The release stays a draft until the owner has tried its files in a vault: CI opens Obsidian for Linux only (0014), and once the plugin is listed, a published release reaches its users with no other step.
 
 `manifest.json` and `package.json` name the same version, held by a test. `minAppVersion` is the version the end-to-end specs ran in. The settings tab needs 1.13 at least, but nothing before 1.15.1 was tried.
 

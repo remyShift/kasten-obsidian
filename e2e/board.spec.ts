@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { dayName } from './testUtils/dated-vault';
 import {
+  backToPane,
   CAPTURES,
   copyVault,
   installPlugin,
@@ -237,7 +238,7 @@ test('a project without them gets its Bases file and its template, which open in
   await pane.getByRole('button', { name: 'Create a template for this project' }).click();
   await pane.getByRole('link', { name: `Task template - ${BARE_PROJECT}` }).click();
   await expect.poll(openFile).toBe(`Templates/Task template - ${BARE_PROJECT}.md`);
-  await goBack();
+  await backToPane(page);
   const folder = `Projects/${BARE_PROJECT}`.normalize('NFD');
   expect(inVault(`${folder}/${BARE_PROJECT}.md`)).toContain(
     `template: "[[Templates/Task template - ${BARE_PROJECT}]]"`,
@@ -246,7 +247,7 @@ test('a project without them gets its Bases file and its template, which open in
   await pane.getByRole('button', { name: 'Create the Obsidian view' }).click();
   await pane.getByRole('link', { name: /^Obsidian view/ }).click();
   await expect(page.locator('.workspace-leaf.mod-active .bases-view')).toBeVisible();
-  await goBack();
+  await backToPane(page);
   await expect(pane.getByRole('heading', { name: BARE_PROJECT })).toBeVisible();
 });
 
