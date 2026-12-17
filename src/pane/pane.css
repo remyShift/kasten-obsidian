@@ -18,12 +18,13 @@
 }
 
 .kasten-scroll {
-  container-type: inline-size;
+  container-type: size;
   height: 100%;
   overflow: auto;
 }
 
-/* The pane's height, where the site's page takes its window's. */
+/* The pane's height, where the site's page takes its window's: the panel of a task is as tall as what scrolls. */
 .kasten-page {
   min-height: 100%;
+  --view-height: 100cqh;
 }

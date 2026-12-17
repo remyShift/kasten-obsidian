@@ -14,7 +14,7 @@ export type VaultEvent =
   | { kind: 'renamed'; from: string; file: VaultFile }
   | { kind: 'deleted'; path: string };
 
-/** What the index needs from the vault. `src/main.ts` gives it through the Obsidian API. */
+/** What the index needs from the vault. `src/obsidian/` gives it through the Obsidian API. */
 export interface VaultNotes {
   list: () => VaultFile[];
 }

@@ -34,7 +34,8 @@ export function followLinks({ openNote, openPage, openSettings }: LinkTargets) {
   return (event: ReactMouseEvent<HTMLElement>) => {
     if (event.type === 'auxclick' && event.button !== MIDDLE_BUTTON) return;
     const href = (event.target as Element).closest('a')?.getAttribute('href');
-    if (!href) return;
+    // Out of the vault, in the text of a note: Obsidian's window opens it in the browser, as it does elsewhere.
+    if (!href?.startsWith('#')) return;
     event.preventDefault();
     if (href === SETTINGS_HREF) return openSettings();
     const page = pageOf(href);

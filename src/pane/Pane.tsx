@@ -1,24 +1,19 @@
 import { useSyncExternalStore, type ReactNode } from 'react';
-import type { ProjectsSource } from '@/features/projects/projects-data';
-import type { ProjectsHost } from '@/features/projects/projects-host';
 import { I18nProvider } from '@/shared/i18n/I18nProvider';
-import type { Language } from '@/shared/i18n/language';
 import type { FilledIndex, IndexSnapshot, LiveIndex, UnreadNote } from '../live-index/live-index';
 import { DeskPage } from './DeskPage';
 import { followLinks, type LinkTargets } from './links';
 import { paneMessagesFor, type PaneMessages } from './messages';
 import type { Page } from './pages';
 import { PaneHeader } from './PaneHeader';
-import { ProjectPage } from './ProjectPage';
+import { ProjectPage, type ProjectPageProps } from './ProjectPage';
 import { ProjectsPage } from './ProjectsPage';
 
 /** More would push the page out of sight. */
 const NOTES_NAMED = 5;
 
-export interface PaneProps
-  extends LinkTargets, Pick<ProjectsSource, 'vault' | 'hasFile'>, Required<Pick<ProjectsHost, 'followDialog'>> {
+export interface PaneProps extends LinkTargets, Omit<ProjectPageProps, 'index' | 'project' | 'openPage' | 'liveIndex'> {
   liveIndex: Pick<LiveIndex, 'subscribe' | 'getSnapshot' | 'rebuild' | 'catchUp'>;
-  language: Language;
   openTodaysDaily: (event: MouseEvent) => Promise<void>;
 }
 
@@ -43,13 +38,12 @@ export function Pane(props: ShownPaneProps) {
 }
 
 /** Only the page shown is worked out. */
-function PageOfVault({ page, index, ...props }: ShownPaneProps & { index: FilledIndex }) {
-  const { language, openTodaysDaily, liveIndex, vault, hasFile, openPage, followDialog } = props;
+function PageOfVault({ page, ...props }: ShownPaneProps & { index: FilledIndex }) {
+  const { index, language, openTodaysDaily, texts, ...projects } = props;
   if (page.page === 'desk') return <DeskPage {...{ index, language, openTodaysDaily }} />;
-  const projects = { index, liveIndex, vault, hasFile, openPage, followDialog };
-  if (page.page === 'projects') return <ProjectsPage {...projects} />;
+  if (page.page === 'projects') return <ProjectsPage index={index} {...projects} />;
   // Keyed by its name: Back can go from one project to another, whose board is not the first one's.
-  return <ProjectPage key={page.name} project={page} language={language} {...projects} />;
+  return <ProjectPage key={page.name} project={page} {...{ index, language, texts }} {...projects} />;
 }
 
 interface TroubleProps {

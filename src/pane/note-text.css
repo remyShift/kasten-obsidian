@@ -1,0 +1,92 @@
+/*
+ * A note's text in the panel: Obsidian writes the elements, Kasten's `note-prose` styles them as on the site, and these
+ * rules cover what only Obsidian writes (docs/adr/0013). In no layer, so they win over Kasten's.
+ */
+
+.note-prose {
+  & a[href] {
+    color: var(--color-accent-text);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  & a.is-unresolved {
+    color: var(--color-muted);
+    text-decoration: underline dashed;
+  }
+
+  & a.tag {
+    border: 1px solid var(--color-line);
+    padding: 1px 6px;
+    font-family: var(--font-typewriter);
+    font-size: var(--text-13);
+  }
+
+  /* The properties are above, the bullets are the browser's, and nothing here folds, is copied or goes to a footnote. */
+  &
+    :is(
+      .frontmatter,
+      .metadata-container,
+      .list-bullet,
+      .copy-code-button,
+      .collapse-indicator,
+      .callout-icon,
+      .footnote-backref
+    ) {
+    display: none;
+  }
+
+  & li > :is(ul, ol) {
+    margin-top: 0;
+  }
+
+  /* Kasten strikes a done task through by a wrapper Obsidian does not write. */
+  & :is(li.task-list-item, li.task-list-item > p):has(> input:checked) {
+    color: var(--color-muted);
+    text-decoration: line-through;
+  }
+
+  /* The tasks under it keep their own state: a line does not go through an inline block. */
+  & li.task-list-item > :is(ul, ol) {
+    display: inline-block;
+    width: 100%;
+    vertical-align: top;
+    color: var(--color-ink);
+  }
+
+  /* Kasten aligns every cell to the left, over the side the note asks for. */
+  & :is(th, td)[align='right'] {
+    text-align: right;
+  }
+
+  & :is(th, td)[align='center'] {
+    text-align: center;
+  }
+
+  & img {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--color-line);
+  }
+
+  & .callout {
+    margin-top: 32px;
+    padding: 16px;
+    background-color: var(--color-kraft);
+    color: var(--color-kraft-ink);
+  }
+
+  & .callout-title {
+    font-family: var(--font-grotesk);
+    font-weight: 700;
+  }
+
+  & .callout-content > :first-child {
+    margin-top: 0;
+  }
+}
+
+/* Their rules come a moment after the text. */
+[data-formulas='awaited'] mjx-container {
+  visibility: hidden;
+}

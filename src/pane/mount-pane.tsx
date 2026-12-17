@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { Page } from './pages';
+import { pageHref } from './links';
+import { withoutPanel, type Page } from './pages';
 import { Pane, type PaneProps } from './Pane';
 
 export interface MountedPane {
@@ -35,9 +36,10 @@ export function mountPane(host: HTMLElement, { css, ...props }: PaneProps & { cs
 /** What scrolls is the pane's and not its page's: another page starts at its top, as on the site. */
 function Scroller({ page, children }: { page: Page; children: ReactNode }) {
   const scroller = useRef<HTMLDivElement>(null);
+  const place = pageHref(withoutPanel(page));
   useLayoutEffect(() => {
     if (scroller.current) scroller.current.scrollTop = 0;
-  }, [page]);
+  }, [place]);
   return (
     <div ref={scroller} className="kasten-scroll">
       <div className="kasten-page">{children}</div>

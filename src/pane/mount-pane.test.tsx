@@ -9,6 +9,7 @@ import { BATCH_DELAY_MS, LiveIndex } from '../live-index/live-index';
 import { NO_OWN_SETTINGS, type OwnSettings } from '../settings/own-settings';
 import { readVaultSettings } from '../settings/vault-settings';
 import { FakeVault } from '../testing/fake-vault';
+import { NO_TEXTS } from '../testing/no-texts';
 import { vaultAccess } from '../vault-access/vault-access';
 import { mountPane, type MountedPane } from './mount-pane';
 import { paneMessagesFor } from './messages';
@@ -58,9 +59,19 @@ beforeEach(() => {
 });
 
 function mountedIn(element: HTMLElement, language: Language) {
-  const opened = { openNote, openPage, openTodaysDaily, openSettings: () => {}, followDialog: () => () => {} };
+  const opened = { openNote, openPage, openTodaysDaily, openSettings: () => {} };
+  const followed = { followDialog: () => () => {}, followPanel: () => () => {} };
+  const ofThePanel = { texts: NO_TEXTS, askToDelete: () => Promise.resolve(false), ...followed };
   const hasFile = (path: string) => vault.files().includes(path);
-  return mountPane(element, { css: CSS, liveIndex, language, vault: vaultAccess(vault), hasFile, ...opened });
+  return mountPane(element, {
+    css: CSS,
+    liveIndex,
+    language,
+    vault: vaultAccess(vault),
+    hasFile,
+    ...opened,
+    ...ofThePanel,
+  });
 }
 
 afterEach(() => {

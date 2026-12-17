@@ -5,7 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Language } from '@/shared/i18n/language';
 import { BATCH_DELAY_MS, type LiveIndex } from '../live-index/live-index';
 import type { FakeVault } from '../testing/fake-vault';
+import { layNothingOut } from '../testing/layout';
 import { liveVault } from '../testing/live-vault';
+import { NO_TEXTS } from '../testing/no-texts';
 import { paneMessagesFor } from './messages';
 import { mountPane, type MountedPane } from './mount-pane';
 import { PROJECTS, type Page, type ProjectPlace } from './pages';
@@ -33,15 +35,7 @@ const followDialog = vi.fn(() => dialogClosed);
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   vi.useFakeTimers({ now: new Date('2026-12-17T12:00'), toFake: ['Date', 'setTimeout', 'clearTimeout'] });
-  // jsdom lays nothing out: the timeline brings today into view, and waits for a width it never gets.
-  Element.prototype.scrollTo = () => {};
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      disconnect() {}
-    },
-  );
+  layNothingOut();
   openNote.mockReset();
   openPage.mockReset();
   openSettings.mockReset();
@@ -64,7 +58,12 @@ async function opened(page: Page = BOARD, language: Language = 'en') {
   const hasFile = (path: string) => files.files().includes(path);
   const links = { openNote, openPage, openSettings };
   const asked = { hasFile, followDialog, openTodaysDaily: () => Promise.resolve() };
-  pane = mountPane(host, { css: '', language, ...asked, ...live.projects, ...links });
+  const ofThePanel = {
+    texts: NO_TEXTS,
+    askToDelete: () => Promise.resolve(false),
+    followPanel: () => () => {},
+  };
+  pane = mountPane(host, { css: '', language, ...asked, ...live.projects, ...links, ...ofThePanel });
   await show(page);
 }
 
@@ -103,10 +102,11 @@ describe("a project's board", () => {
     expect(cardsIn('To do')).toEqual(['Labels', 'Posters']);
   });
 
-  it('opens the note of a card, until the panel is drawn here', async () => {
+  it('opens a card in its panel, with the keys held down', async () => {
     await opened();
     fireEvent.click(drawn().getByRole('link', { name: 'Details of Labels' }), { metaKey: true });
-    expect(openNote).toHaveBeenCalledExactlyOnceWith(LABELS, expect.objectContaining({ metaKey: true }));
+    const page = { ...BOARD, peek: LABELS };
+    expect(openPage).toHaveBeenCalledExactlyOnceWith(page, expect.objectContaining({ metaKey: true }));
   });
 
   it('leads to the list of the projects and to its timeline', async () => {
@@ -188,11 +188,11 @@ describe('a task created from a column', () => {
 });
 
 describe("a project's timeline", () => {
-  it('has a bar for each dated task, which opens its note, and lists the others apart', async () => {
+  it('has a bar for each dated task, which opens its panel, and lists the others apart', async () => {
     await opened({ ...BOARD, view: 'timeline' });
     const chart = within(drawn().getByRole('region', { name: 'Timeline of the Show project' }));
     fireEvent.click(chart.getByRole('link', { name: /^Labels/ }));
-    expect(openNote).toHaveBeenCalledExactlyOnceWith(LABELS, expect.anything());
+    expect(openPage).toHaveBeenCalledExactlyOnceWith({ ...BOARD, view: 'timeline', peek: LABELS }, expect.anything());
     expect(chart.getByRole('link', { name: /Lenders/ })).toBeTruthy();
   });
 });

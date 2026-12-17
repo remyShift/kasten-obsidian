@@ -11,14 +11,19 @@ const REFUSALS = [
   [PropertyWriteError, 'template-broken'],
 ] as const;
 
-/** Creates a task from the project's templates, as the site does. */
+/** Creates a task from the project's templates, as the site does; a sub-task goes under a task of the same project. */
 export function createTaskIn(
   projects: ProjectsVault,
   { project, ...task }: NewTask,
 ): ReturnType<ProjectActions['createTask']> {
   return answered(
     projects,
-    (authoring, index) => createTask(authoring, projectNamed(index, project).ref, { ...task, createdAt: new Date() }),
+    (authoring, index) => {
+      const { ref, board } = projectNamed(index, project);
+      if (task.parent !== undefined && !board.tasks.some(({ path }) => path === task.parent))
+        throw new Error(`Not a task of ${project}: ${task.parent}`);
+      return createTask(authoring, ref, { ...task, createdAt: new Date() });
+    },
     REFUSALS,
   );
 }

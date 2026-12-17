@@ -9,6 +9,8 @@ export interface ProjectPlace {
   /** The project's folder, without the path of the projects folder. */
   name: string;
   view: ProjectView;
+  /** The path of the note open in the panel, when one is. */
+  peek?: string;
 }
 
 export const DESK: Page = { page: 'desk' };
@@ -19,10 +21,18 @@ export function pageFrom(state: unknown): Page {
   if (!isRecord(state)) return DESK;
   if (state.page === 'projects') return PROJECTS;
   if (state.page !== 'project' || typeof state.name !== 'string' || !state.name) return DESK;
-  return { page: 'project', name: state.name, view: state.view === 'timeline' ? 'timeline' : 'board' };
+  const place: ProjectPlace = { page: 'project', name: state.name, view: 'board' };
+  if (state.view === 'timeline') place.view = 'timeline';
+  if (typeof state.peek === 'string' && state.peek) place.peek = state.peek;
+  return place;
 }
 
 export function samePage(one: Page, other: Page): boolean {
   if (one.page !== 'project' || other.page !== 'project') return one.page === other.page;
-  return one.name === other.name && one.view === other.view;
+  return one.name === other.name && one.view === other.view && one.peek === other.peek;
+}
+
+/** What the panel opens beside: it stays as far down as it was when a note opens there, or closes. */
+export function withoutPanel(page: Page): Page {
+  return page.page === 'project' ? { page: 'project', name: page.name, view: page.view } : page;
 }

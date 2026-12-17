@@ -2,7 +2,7 @@
 
 The settings tab asks for four things: the drawers, the excluded folders, the shelves, and how the projects are kept. They are kept in the plugin's `data.json`, through Obsidian's `saveData`. The daily notes, the templates folder, the language and the theme come from Obsidian's own settings. The rest of Kasten's config either belongs to pages the plugin does not have, or keeps its default.
 
-The tab is described as data (`src/settings/settings-page.ts`) in the shape of Obsidian's declarative settings, which it draws, searches and reorders by itself; `src/main.ts` only hands it over. The folder of a drawer, of a shelf or left out is picked in a list of the vault's, never typed, so it exists and is spelled as the vault spells it.
+The tab is described as data (`src/settings/settings-page.ts`) in the shape of Obsidian's declarative settings, which it draws, searches and reorders by itself; `src/obsidian/settings-tab.ts` only hands it over. The folder of a drawer, of a shelf or left out is picked in a list of the vault's, never typed, so it exists and is spelled as the vault spells it.
 
 The projects have the settings the site has for them: their folder, the folder of their tasks, the general template, whether a project's own template completes it, the columns, and the two date properties of the timeline. Each is one field of Obsidian's own, checked as it is typed and kept by its name in `data.json` (`src/settings/projects-group.ts`). Empty, it is left to Kasten, which finds the folder by its name or names the rest in Obsidian's language; the field shows in grey what that gives. The folder of the tasks is asked for because of that language: an Obsidian in English on a vault in French would start a `Tasks` beside the `Tâches` already there.
 

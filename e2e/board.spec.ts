@@ -166,13 +166,6 @@ test('a task created starts from both templates, and a name already taken is ref
   await column('In progress').getByRole('button', { name: 'Cancel' }).click();
 });
 
-test('a card opens its note in the tab, and Back returns to the board', async () => {
-  await main().pane.getByRole('link', { name: 'Details of Hang the posters' }).click();
-  await expect.poll(openFile).toBe(taskPath('Tasks/Hang the posters'));
-  await goBack();
-  await expect(main().card('Hang the posters')).toBeVisible();
-});
-
 test('the timeline has a bar for each dated task, around today, and the others in a list', async () => {
   const { pane } = main();
   await pane.getByRole('link', { name: 'Timeline' }).click();
