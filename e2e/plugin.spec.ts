@@ -45,6 +45,17 @@ const pane = () => page.locator('.kasten-host');
 const card = (heading: string | RegExp) => pane().locator('section').filter({ hasText: heading });
 const pile = () => card('ON THE PILE').getByRole('link');
 const openFile = () => page.evaluate(() => app.workspace.getActiveFile()?.path ?? null);
+const command = (id: string) => page.evaluate((name) => void app.commands.executeCommandById(name), id);
+const goBack = () => command('app:go-back');
+const tab = (name: string) => pane().getByRole('link', { name, exact: true });
+const project = (name: string) =>
+  pane()
+    .locator('main')
+    .getByRole('link', { name: new RegExp(`^${name}`) });
+const activeTab = () => page.locator('.workspace-tab-header.mod-active');
+/** What Obsidian would save of each Kasten tab. */
+const tabStates = () =>
+  page.evaluate(() => app.workspace.getLeavesOfType('kasten-desk').map((leaf) => leaf.getViewState().state));
 const viewType = () => page.evaluate(() => app.workspace.getMostRecentLeaf()?.view.getViewType());
 
 test("the desk shows the site's cards, without the question", async () => {
@@ -129,6 +140,102 @@ test('a click with Cmd held down opens the note in a new tab, beside the desk', 
   await expect.poll(viewType).toBe('kasten-desk');
 });
 
+test('the tabs go from the desk to the projects, and Back and Forward follow', async () => {
+  await expect(tab('The desk')).toHaveAttribute('aria-current', 'page');
+  await tab('The projects').click();
+  await expect(project('Reading list')).toContainText('2 tasks');
+  await expect(project('Exhibition')).toContainText('0 tasks');
+  await tab('The projects').click();
+  await goBack();
+  await expect(card('MOST CITED')).toBeVisible();
+  await command('app:go-forward');
+  await expect(project('Reading list')).toBeVisible();
+});
+
+test('a project done in part shows it, and a loose note of the projects folder opens from the list', async () => {
+  await page.evaluate(async () => {
+    const task = app.vault.getFileByPath('Projects/Reading list/As we may think.md')!;
+    await app.vault.process(task, (text) => text.replace('status: read', 'status: Done'));
+    await app.vault.create('Projects/Ideas for later.md', '');
+  });
+  await expect(project('Reading list')).toContainText('1 done');
+  await page.screenshot({ path: join(CAPTURES, 'projects.png') });
+  await pane()
+    .getByRole('link', { name: /Ideas for later/ })
+    .click();
+  await expect.poll(openFile).toBe('Projects/Ideas for later.md');
+  await goBack();
+  await expect(project('Reading list')).toBeVisible();
+  await page.evaluate(() => app.vault.delete(app.vault.getFileByPath('Projects/Ideas for later.md')!));
+});
+
+test('a project created from the list has its folder, its note and its Bases file, and opens', async () => {
+  const before = notesOf(obsidian.vaultDir);
+  await pane().getByRole('textbox', { name: 'Project name' }).pressSequentially('Summer: show');
+  await page.keyboard.press('Enter');
+  await expect(pane().getByRole('heading', { name: 'Summer show' })).toBeVisible();
+  await expect(activeTab()).toHaveText('Summer show');
+  const created = Object.keys(notesOf(obsidian.vaultDir)).filter((path) => !(path in before));
+  expect(created.toSorted()).toEqual(['Projects/Summer show/Summer show.base', 'Projects/Summer show/Summer show.md']);
+  await goBack();
+  await expect(project('Summer show')).toContainText('0 tasks');
+  await expect(activeTab()).toHaveText('Kasten');
+
+  await page.evaluate(() =>
+    app.workspace.getLeaf('tab').openFile(app.vault.getFileByPath('Projects/Summer show/Summer show.base')!),
+  );
+  await expect(page.locator('.workspace-leaf.mod-active .bases-view')).toBeVisible();
+  await page.evaluate(() => app.workspace.detachLeavesOfType('bases'));
+});
+
+test('a project whose name is taken is refused with the reason, and nothing is written', async () => {
+  const before = notesOf(obsidian.vaultDir);
+  await pane().getByRole('textbox', { name: 'Project name' }).fill('summer SHOW');
+  await pane().getByRole('button', { name: 'Create the project' }).click();
+  await expect(pane().getByRole('alert')).toHaveText('A project already goes by that name.');
+  expect(notesOf(obsidian.vaultDir)).toEqual(before);
+  await page.evaluate(() => app.vault.delete(app.vault.getFolderByPath('Projects/Summer show')!, true));
+  await expect(project('Summer show')).toHaveCount(0);
+});
+
+test('Cmd and a click open a page in a new tab, and the commands take the tab already on theirs', async () => {
+  const board = { page: 'project', name: 'Reading list', view: 'board' };
+  await project('Reading list').click({ modifiers: ['ControlOrMeta'] });
+  await expect.poll(tabStates).toEqual([{ page: 'projects' }, board]);
+  await expect(activeTab()).toHaveText('Reading list');
+
+  await command('kasten:open-projects');
+  await expect(activeTab()).toHaveText('Kasten');
+  expect(await tabStates()).toEqual([{ page: 'projects' }, board]);
+
+  await command('kasten:open-desk');
+  await expect.poll(tabStates).toEqual([{ page: 'desk' }, board]);
+  await goBack();
+  await expect.poll(tabStates).toEqual([{ page: 'projects' }, board]);
+});
+
+test('the tabs open again where they were, and one saved before there were pages on the desk', async () => {
+  await page.evaluate(() =>
+    app.workspace.getLeaf('tab').setViewState({ type: 'kasten-desk', state: {}, active: true }),
+  );
+  await expect(card('MOST CITED')).toBeVisible();
+  const states = [{ page: 'projects' }, { page: 'desk' }, { page: 'project', name: 'Reading list', view: 'board' }];
+  await expect.poll(tabStates).toEqual(states);
+  await expect(() => expect(savedTabStates()).toEqual(states)).toPass();
+  await page.reload();
+  await page.waitForFunction(() => globalThis.app?.workspace?.layoutReady === true);
+  await expect(card('MOST CITED')).toBeVisible();
+  expect(await tabStates()).toEqual(states);
+
+  await command('kasten:open-projects');
+  await expect(project('Reading list')).toBeVisible();
+  await page.evaluate(() => {
+    for (const leaf of app.workspace.getLeavesOfType('kasten-desk').slice(1)) leaf.detach();
+  });
+  await command('kasten:open-desk');
+  await expect(card('MOST CITED')).toBeVisible();
+});
+
 test('a link to a note deleted just before says so, and does not create it again', async () => {
   await page.evaluate(async () => void (await app.vault.create('Ideas/Short lived.md', '')));
   await expect(pile().first()).toContainText('Short lived');
@@ -182,7 +289,7 @@ test('a note that cannot be read is named and left out, and the desk goes on', a
   const unreadable = join(obsidian.vaultDir, 'Locked.md');
   writeFileSync(unreadable, 'Nobody reads this.', { mode: 0o000 });
   const alert = pane().getByRole('alert');
-  await expect(alert).toContainText('One note that cannot be read is missing from the desk.');
+  await expect(alert).toContainText('One note that cannot be read is missing from Kasten.');
   await expect(alert.getByRole('listitem')).toHaveText('Locked.md');
   await page.evaluate(async () => void (await app.vault.create('Ideas/After.md', '')));
   await expect(pile().first()).toContainText('After');
@@ -374,6 +481,11 @@ test("the pane keeps its style in a window of its own, and follows Obsidian's se
   await expect(desk).toHaveCSS('background-color', 'rgb(230, 223, 209)');
   await expect(popout.locator('.kasten-host').getByText('MOST CITED')).toBeVisible();
 
+  await popout.locator('.kasten-host').getByRole('link', { name: 'The projects' }).click();
+  await expect(desk.getByRole('heading', { name: 'The projects' })).toBeVisible();
+  await popout.locator('.kasten-host').getByRole('link', { name: 'The desk' }).click();
+  await expect(desk.getByText('MOST CITED')).toBeVisible();
+
   const turnOnAgain = turnDailyNotesOff();
   await comeBackTo(popout);
   await expect(desk).toContainText('Turn on Daily notes in Obsidian');
@@ -403,6 +515,7 @@ test('the desk, its settings and its dates speak French when Obsidian does', asy
   await page.waitForFunction(() => globalThis.app?.workspace?.layoutReady === true);
   await page.evaluate(() => app.commands.executeCommandById('kasten:open-desk'));
   await expect(card('LES PLUS CITÉES')).toBeVisible();
+  await expect(tab('Les projets')).toBeVisible();
   const month = new Intl.DateTimeFormat('fr', { month: 'long', year: 'numeric' }).format(TODAY);
   await expect(card('FICHE DE PRÊT').getByTitle(`en ${month}`)).toBeVisible();
   await page.screenshot({ path: join(CAPTURES, 'french.png') });
@@ -443,6 +556,17 @@ async function openSettings(): Promise<Page> {
   const settings = await opened;
   await settings.waitForLoadState();
   return settings;
+}
+
+/** Of each Kasten tab in the layout Obsidian opens next, which it writes a moment after the tabs change. */
+function savedTabStates(): unknown[] {
+  const layout = readFileSync(join(obsidian.vaultDir, '.obsidian/workspace.json'), 'utf8');
+  const states: unknown[] = [];
+  JSON.parse(layout, (_, part: { type?: string; state?: unknown } | null) => {
+    if (part?.type === 'kasten-desk') states.push(part.state);
+    return part;
+  });
+  return states;
 }
 
 /** Fails while Obsidian is still writing the file: to be read inside `toPass`, unless nothing has just changed. */

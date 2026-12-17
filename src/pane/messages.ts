@@ -6,15 +6,16 @@ import type { DailyTrouble } from '../daily/todays-daily';
 
 const fr = {
   name: 'Kasten',
-  openPane: 'Ouvrir le bureau',
+  openDesk: 'Ouvrir le bureau',
+  openProjects: 'Ouvrir les projets',
   rebuildIndex: 'Relire tout le vault',
   reading: 'Lecture du vault…',
   unreadable: "Le vault n'a pas pu être lu.",
   outdated: "L'index ne suit plus le vault : ce qui s'affiche date d'avant.",
   leftOut: (count: number) =>
     count > 1
-      ? `${count.toLocaleString('fr')} notes illisibles manquent sur le bureau.`
-      : 'Une note illisible manque sur le bureau.',
+      ? `${count.toLocaleString('fr')} notes illisibles manquent dans Kasten.`
+      : 'Une note illisible manque dans Kasten.',
   andMore: (count: number) => `et ${count.toLocaleString('fr')} de plus`,
   missingNote: "Cette note n'est plus dans le vault.",
   settingsNotSaved: "Les réglages de Kasten n'ont pas pu être enregistrés.",
@@ -30,15 +31,16 @@ export type PaneMessages = typeof fr;
 
 const en: PaneMessages = {
   name: 'Kasten',
-  openPane: 'Open the desk',
+  openDesk: 'Open the desk',
+  openProjects: 'Open the projects',
   rebuildIndex: 'Read the whole vault again',
   reading: 'Reading the vault…',
   unreadable: 'The vault could not be read.',
   outdated: 'The index no longer follows the vault: what you see dates from before.',
   leftOut: (count) =>
     count === 1
-      ? 'One note that cannot be read is missing from the desk.'
-      : `${count.toLocaleString('en')} notes that cannot be read are missing from the desk.`,
+      ? 'One note that cannot be read is missing from Kasten.'
+      : `${count.toLocaleString('en')} notes that cannot be read are missing from Kasten.`,
   andMore: (count) => `and ${count.toLocaleString('en')} more`,
   missingNote: 'This note is no longer in the vault.',
   settingsNotSaved: "Kasten's settings could not be saved.",

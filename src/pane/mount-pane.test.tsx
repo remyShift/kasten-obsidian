@@ -3,13 +3,16 @@ import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, within } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
+import type { Language } from '@/shared/i18n/language';
 import { UnusableDailyError } from '../daily/todays-daily';
 import { BATCH_DELAY_MS, LiveIndex } from '../live-index/live-index';
 import { NO_OWN_SETTINGS, type OwnSettings } from '../settings/own-settings';
 import { readVaultSettings } from '../settings/vault-settings';
 import { FakeVault } from '../testing/fake-vault';
+import { vaultAccess } from '../vault-access/vault-access';
 import { mountPane, type MountedPane } from './mount-pane';
 import { paneMessagesFor } from './messages';
+import { DESK, PROJECTS, type Page } from './pages';
 
 const CSS = '.card { color: red }';
 const en = paneMessagesFor('en');
@@ -30,12 +33,14 @@ let host: HTMLElement;
 let pane: MountedPane;
 let own: OwnSettings;
 const openNote = vi.fn();
+const openPage = vi.fn<(page: Page, event: MouseEvent | null) => void>();
 const openTodaysDaily = vi.fn<() => Promise<void>>();
 
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   vi.useFakeTimers({ now: NOW, toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
   openNote.mockReset();
+  openPage.mockReset();
   openTodaysDaily.mockReset().mockResolvedValue();
   own = NO_OWN_SETTINGS;
   const configFiles = new Map([['daily-notes.json', JSON.stringify({ folder: 'Journal' })]]);
@@ -48,10 +53,15 @@ beforeEach(() => {
   });
   vault.onEvent((event) => liveIndex.record(event));
   host = document.body.appendChild(document.createElement('div'));
-  act(() => {
-    pane = mountPane(host, { css: CSS, liveIndex, language: 'en', openNote, openTodaysDaily });
-  });
+  pane = mountedIn(host, 'en');
+  act(() => pane.show(DESK));
 });
+
+function mountedIn(element: HTMLElement, language: Language) {
+  const opened = { openNote, openPage, openTodaysDaily };
+  const hasFile = (path: string) => vault.files().includes(path);
+  return mountPane(element, { css: CSS, liveIndex, language, vault: vaultAccess(vault), hasFile, ...opened });
+}
 
 afterEach(() => {
   act(() => pane.unmount());
@@ -78,6 +88,14 @@ describe('the pane', () => {
     expect(host.shadowRoot?.querySelector('style')?.textContent).toBe(CSS);
     expect(screen.queryByText(en.reading)).toBeNull();
     expect(drawn().getByText(en.reading)).toBeTruthy();
+  });
+
+  it('draws nothing until it is told its page, so that a tab on the projects never shows the desk', () => {
+    const other = document.body.appendChild(document.createElement('div'));
+    const unshown = mountedIn(other, 'en');
+    expect(other.shadowRoot?.childElementCount).toBe(0);
+    act(() => unshown.unmount());
+    other.remove();
   });
 
   it("shows the site's cards once the vault is read, without the question", async () => {
@@ -206,5 +224,149 @@ describe('what the index could not follow', () => {
     ).toEqual([...[1, 2, 3, 4, 5].map((note) => `Locked ${note}.md`), en.andMore(3)]);
     expect(within(alert).getByText('Locked 1.md').title).toBe('no access to Locked 1.md');
     expect(drawn().getByText('ON THE PILE')).toBeTruthy();
+  });
+});
+
+describe('the header of every page', () => {
+  const tab = (name: string) => drawn().getByRole('link', { name });
+
+  it('has the plate, the number of notes once they are read, and a tab for the desk and one for the projects', async () => {
+    expect(drawn().getByText('KASTEN')).toBeTruthy();
+    expect(drawn().queryByText(/cards, filed/)).toBeNull();
+    await rebuild();
+    expect(drawn().getByText(/6 cards, filed/)).toBeTruthy();
+    expect(tab('The desk').getAttribute('aria-current')).toBe('page');
+    expect(tab('The projects').getAttribute('aria-current')).toBeNull();
+    act(() => pane.show(PROJECTS));
+    expect(tab('The desk').getAttribute('aria-current')).toBeNull();
+    expect(tab('The projects').getAttribute('aria-current')).toBe('page');
+  });
+
+  it('opens a page with the keys held down, and leads nowhere by itself', () => {
+    expect(fireEvent.click(tab('The projects'), { metaKey: true })).toBe(false);
+    expect(openPage).toHaveBeenCalledExactlyOnceWith(PROJECTS, expect.objectContaining({ metaKey: true }));
+    fireEvent.click(drawn().getByText('KASTEN'));
+    expect(openPage).toHaveBeenLastCalledWith(DESK, expect.anything());
+    expect(openNote).not.toHaveBeenCalled();
+  });
+});
+
+describe('another page', () => {
+  it('starts at its top', async () => {
+    await rebuild();
+    const scroller = host.shadowRoot?.querySelector('.kasten-scroll');
+    if (!scroller) throw new Error('Nothing scrolls');
+    scroller.scrollTop = 300;
+    await settled();
+    expect(scroller.scrollTop).toBe(300);
+    act(() => pane.show(PROJECTS));
+    expect(scroller.scrollTop).toBe(0);
+  });
+
+  it('is the only one worked out', async () => {
+    act(() => pane.show(PROJECTS));
+    performance.clearMeasures('kasten:desk');
+    await rebuild();
+    expect(performance.getEntriesByName('kasten:desk')).toEqual([]);
+    act(() => pane.show(DESK));
+    expect(performance.getEntriesByName('kasten:desk')).toHaveLength(1);
+  });
+});
+
+describe('the projects', () => {
+  const PROJECT_NOTES = {
+    'Projects/Exhibition/Exhibition.md': '---\ncolumns: [To do, Done]\n---\n',
+    'Projects/Exhibition/Labels.md': '---\nstatus: To do\n---\n',
+    'Projects/Exhibition/Lenders.md': '---\nstatus: Done\n---\n',
+    'Projects/Loose.md': '',
+    'Projects/Task template.md': '---\nstatus:\n---\n',
+  };
+  const holdProjects = () => {
+    for (const [path, text] of Object.entries(PROJECT_NOTES)) vault.write(path, text);
+  };
+  const showProjects = async () => {
+    act(() => pane.show(PROJECTS));
+    await rebuild();
+  };
+  const project = (name: RegExp) => drawn().getByRole('link', { name });
+  const nameOne = async (name: string) => {
+    fireEvent.change(drawn().getByRole('textbox', { name: 'Project name' }), { target: { value: name } });
+    await act(async () => void fireEvent.click(drawn().getByRole('button', { name: 'Create the project' })));
+  };
+
+  it('are listed with how far they got, and the loose notes of their folder beside them', async () => {
+    holdProjects();
+    await showProjects();
+    expect(project(/Exhibition/).textContent).toContain('2 tasks');
+    expect(
+      within(project(/Exhibition/))
+        .getByRole('progressbar')
+        .getAttribute('aria-valuenow'),
+    ).toBe('1');
+    expect(project(/Task template/).textContent).toContain('General template');
+    fireEvent.click(project(/Loose/));
+    expect(openNote).toHaveBeenCalledExactlyOnceWith('Projects/Loose.md', expect.anything());
+    fireEvent.click(project(/Exhibition/), { metaKey: true });
+    const board: Page = { page: 'project', name: 'Exhibition', view: 'board' };
+    expect(openPage).toHaveBeenCalledExactlyOnceWith(board, expect.objectContaining({ metaKey: true }));
+  });
+
+  it('follow the vault', async () => {
+    holdProjects();
+    await showProjects();
+    vault.write('Projects/Exhibition/Labels.md', '---\nstatus: Done\n---\n');
+    await settled();
+    expect(
+      within(project(/Exhibition/))
+        .getByRole('progressbar')
+        .getAttribute('aria-valuenow'),
+    ).toBe('2');
+  });
+
+  it('get a new one, whose page opens in the tab', async () => {
+    holdProjects();
+    await showProjects();
+    await nameOne('Summer show');
+    expect(vault.files()).toContain('Projects/Summer show/Summer show.base');
+    expect(openPage).toHaveBeenCalledExactlyOnceWith({ page: 'project', name: 'Summer show', view: 'board' }, null);
+    expect(project(/Summer show/)).toBeTruthy();
+  });
+
+  it('say why a name is refused, and leave the vault as it was', async () => {
+    holdProjects();
+    await showProjects();
+    const before = vault.contents;
+    await nameOne('exhibition');
+    expect(drawn().getByRole('alert').textContent).toBe('A project already goes by that name.');
+    expect(vault.contents).toEqual(before);
+    expect(openPage).not.toHaveBeenCalled();
+  });
+
+  it('invite to create the first one in a vault without any', async () => {
+    await showProjects();
+    expect(drawn().getByText(/No projects yet/)).toBeTruthy();
+    await nameOne('First');
+    expect(vault.files()).toContain('Projects/First/First.md');
+  });
+
+  it('each have a page of their own, with a link back to all of them', async () => {
+    await rebuild();
+    act(() => pane.show({ page: 'project', name: 'Exhibition', view: 'board' }));
+    expect(drawn().getByRole('heading', { name: 'Exhibition' })).toBeTruthy();
+    fireEvent.click(project(/All projects/));
+    expect(openPage).toHaveBeenCalledExactlyOnceWith(PROJECTS, expect.anything());
+  });
+});
+
+describe('the pages in French', () => {
+  it('speak it from the header down', async () => {
+    act(() => pane.unmount());
+    host.remove();
+    host = document.body.appendChild(document.createElement('div'));
+    pane = mountedIn(host, 'fr');
+    act(() => pane.show(PROJECTS));
+    await rebuild();
+    expect(drawn().getByRole('link', { name: 'Le bureau' })).toBeTruthy();
+    expect(drawn().getByRole('heading', { name: 'Les projets' })).toBeTruthy();
   });
 });

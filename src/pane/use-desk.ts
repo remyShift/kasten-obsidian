@@ -6,11 +6,10 @@ import { timed } from '../live-index/timed';
 
 const DAY_CHECK_MS = 60_000;
 
-/** What the desk shows, with the day it was worked out for; null until the index is first there. */
-export function useDesk(index: FilledIndex | null): { desk: DeskData; today: Date } | null {
+/** What the desk shows, with the day it was worked out for. */
+export function useDesk(index: FilledIndex): { desk: DeskData; today: Date } {
   const today = useToday();
   return useMemo(() => {
-    if (!index) return null;
     const { db, settings, drawers } = index;
     const desk = timed('kasten:desk', () =>
       getDeskData(db, settings, { today, creations: creationsByFileDate(db), drawers }),

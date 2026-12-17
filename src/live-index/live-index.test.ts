@@ -227,6 +227,29 @@ describe('the index after a change in the vault', () => {
   });
 });
 
+describe('an index asked to catch up', () => {
+  it('holds what was just written, without the delay, and works once for it', async () => {
+    const vault = new FakeVault({ 'A.md': '' });
+    const index = await started(vault);
+    const told = vi.fn();
+    index.subscribe(told);
+    vault.write('B.md', '');
+    await index.catchUp();
+    expect(pathsIn(index)).toEqual(['A.md', 'B.md']);
+    await settled(index);
+    expect(told).toHaveBeenCalledOnce();
+  });
+
+  it('still follows what comes next', async () => {
+    const vault = new FakeVault({ 'A.md': '' });
+    const index = await started(vault);
+    await index.catchUp();
+    vault.write('B.md', '');
+    await settled(index);
+    expect(pathsIn(index)).toEqual(['A.md', 'B.md']);
+  });
+});
+
 describe('an update that fails', () => {
   it('keeps the last index shown, says so, then catches up with a rebuild', async () => {
     const vault = new FakeVault({ 'A.md': 'old words', 'B.md': '' });

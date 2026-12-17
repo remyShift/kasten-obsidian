@@ -1,13 +1,13 @@
 # Kasten for Obsidian
 
-A desktop Obsidian plugin that shows Kasten's desk in a tab. It builds from the sources of `@remyshift/kasten`, whose repository holds the domain words (`GLOSSARY.md`: name things with its terms), the design system (`docs/design-system.md`: read it before styling anything) and the ADRs that a comment here calls "Kasten's". `README.md` covers the commands.
+A desktop Obsidian plugin that shows Kasten's desk and projects in a tab. It builds from the sources of `@remyshift/kasten`, whose repository holds the domain words (`GLOSSARY.md`: name things with its terms), the design system (`docs/design-system.md`: read it before styling anything) and the ADRs that a comment here calls "Kasten's". `README.md` covers the commands.
 
 ## Invariants
 
 Each one has its ADR in `docs/adr/`; read it before touching the area.
 
 - **One module touches the Obsidian API**: `src/main.ts`. The rest takes what it needs as arguments and is tested without Obsidian (0001).
-- **The plugin writes one thing into the vault**: today's daily, on a click, through Obsidian's API, and never over a file (0005).
+- **The plugin writes only on a gesture**, through Obsidian's API, and never over a file. 0010 lists what each gesture writes: a new one is added there.
 - **The index is in memory and follows the vault's events.** A note that cannot be read is left out and named on the pane; an update that fails keeps the last index on screen, says so, and a rebuild catches up (0002).
 - **Kasten's modules are used as they are**: no copy, no module replaced at build time. When one does not fit, the change is made in Kasten and released: stop and explain it to the owner (0003).
 - **The plugin opens no file and starts no program by itself**: Obsidian's API reads and writes everything, and no text is run as code (0009).
@@ -19,8 +19,10 @@ A new architectural decision gets its own ADR, next number, same shape as the ex
 
 - `src/live-index/`: the index, the vault as it sees it (`vault-notes.ts`), and how a batch of events becomes changes (`change-plan.ts`).
 - `src/settings/`: the settings of the vault and of the plugin, the rules they are checked by (by hand: no zod, 0003 and 0006), the settings tab as data, and which notes the index holds.
+- `src/vault-access/`: the vault as Kasten's authoring reads and writes it, over the few calls of Obsidian's that `main.ts` gives.
 - `src/daily/`: finding and creating today's daily.
-- `src/pane/`: what the tab draws around Kasten's `Desk`, its strings in French and English (`messages.ts`), its stylesheet.
+- `src/projects/`: what the project pages change in the vault.
+- `src/pane/`: what the tab draws: its pages (`pages.ts`, the tab's state, 0011), their links, what Kasten's `Desk` and project pages ask of their host, the pane's strings in French and English (`messages.ts`), its stylesheet.
 - `scripts/`: the build. `bundle.ts` makes `main.js`, `licences.ts` the notices at its top, `stylesheets.ts` and `fonts.ts` make `styles.css`, from `pane-tailwind.pcss`, which holds what only Tailwind reads.
 - `patches/`: what pnpm changes in React DOM at install, so the bundle creates no script element (0008).
 - `e2e/`: the specs that run in Obsidian, and their vault. Their helpers are in `testUtils/`, a name Obsidian's review skips (0007). `dated-vault.ts` adds what depends on the day: daily notes, and the dates the notes were created on.

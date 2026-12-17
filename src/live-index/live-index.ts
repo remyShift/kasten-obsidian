@@ -84,6 +84,12 @@ export class LiveIndex {
     }, BATCH_DELAY_MS);
   }
 
+  /** Takes the events there are without their delay, so what the plugin has just written is in the index at once. */
+  readonly catchUp = (): Promise<void> => {
+    this.#forgetTimer();
+    return this.#queue(() => this.#catchUp());
+  };
+
   /** Settles once the work already asked for is done. */
   idle(): Promise<void> {
     return this.#work;
@@ -91,9 +97,14 @@ export class LiveIndex {
 
   close(): void {
     this.#closed = true;
-    if (this.#timer) window.clearTimeout(this.#timer);
+    this.#forgetTimer();
     this.#listeners.clear();
     this.#db.close();
+  }
+
+  #forgetTimer(): void {
+    if (this.#timer) window.clearTimeout(this.#timer);
+    this.#timer = null;
   }
 
   #queue(task: () => Promise<void>): Promise<void> {

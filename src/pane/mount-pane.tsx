@@ -1,7 +1,11 @@
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import type { Page } from './pages';
 import { Pane, type PaneProps } from './Pane';
 
 export interface MountedPane {
+  /** Nothing is drawn before the first page: Obsidian opens the view, then says where the tab was. */
+  show: (page: Page) => void;
   setTheme: (theme: 'light' | 'dark') => void;
   unmount: () => void;
 }
@@ -13,18 +17,30 @@ export interface MountedPane {
  */
 export function mountPane(host: HTMLElement, { css, ...props }: PaneProps & { css: string }): MountedPane {
   const root = createRoot(host.attachShadow({ mode: 'open' }));
-  root.render(
-    <>
-      <style>{css}</style>
-      <div className="kasten-scroll">
-        <div className="kasten-page">
-          <Pane {...props} />
-        </div>
-      </div>
-    </>,
-  );
   return {
+    show: (page) =>
+      root.render(
+        <>
+          <style>{css}</style>
+          <Scroller page={page}>
+            <Pane {...props} page={page} />
+          </Scroller>
+        </>,
+      ),
     setTheme: (theme) => host.setAttribute('data-theme', theme),
     unmount: () => root.unmount(),
   };
+}
+
+/** What scrolls is the pane's and not its page's: another page starts at its top, as on the site. */
+function Scroller({ page, children }: { page: Page; children: ReactNode }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (scroller.current) scroller.current.scrollTop = 0;
+  }, [page]);
+  return (
+    <div ref={scroller} className="kasten-scroll">
+      <div className="kasten-page">{children}</div>
+    </div>
+  );
 }
