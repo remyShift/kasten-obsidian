@@ -21,7 +21,8 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "pnpm build && playwright test --project plugin",
+    "e2e": "pnpm build && node scripts/e2e-in-container.ts",
+    "e2e:window": "pnpm build && playwright test --project plugin",
     "measure": "pnpm build && playwright test --project measure",
     "prepare": "husky"
   },

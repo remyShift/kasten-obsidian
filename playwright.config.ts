@@ -1,6 +1,9 @@
 import { defineConfig } from '@playwright/test';
 
-/** Both projects open a second Obsidian on this machine (e2e/testUtils/obsidian.ts), one at a time. They never run in CI. */
+/**
+ * Both projects open a second Obsidian (e2e/testUtils/obsidian.ts), one at a time. `plugin` runs in a container, here and
+ * in CI (docs/adr/0014); `measure` runs on this machine only, where its figures mean something.
+ */
 export default defineConfig({
   testDir: 'e2e',
   workers: 1,

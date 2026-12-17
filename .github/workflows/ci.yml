@@ -1,6 +1,6 @@
 name: CI
 
-# The end-to-end specs need Obsidian itself, so they run on the author's machine only (`pnpm e2e`).
+# The specs that need Obsidian itself run apart, in `e2e.yml`.
 on:
   pull_request:
   push:

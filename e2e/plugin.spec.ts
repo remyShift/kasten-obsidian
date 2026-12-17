@@ -4,6 +4,7 @@ import { join, relative } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { dateVault, dayName } from './testUtils/dated-vault';
 import {
+  backToPane,
   CAPTURES,
   copyVault,
   installPlugin,
@@ -126,7 +127,7 @@ test("a click opens the note in the desk's tab, and Back returns to the desk", a
   await card('MOST CITED').getByRole('link', { name: 'Zettelkasten' }).click();
   await expect.poll(openFile).toBe('Knowledge/Zettelkasten.md');
   await expect(pane()).toHaveCount(0);
-  await page.evaluate(() => app.commands.executeCommandById('app:go-back'));
+  await backToPane(page);
   await expect(card('MOST CITED')).toBeVisible();
 });
 
@@ -164,7 +165,7 @@ test('a project done in part shows it, and a loose note of the projects folder o
     .getByRole('link', { name: /Ideas for later/ })
     .click();
   await expect.poll(openFile).toBe('Projects/Ideas for later.md');
-  await goBack();
+  await backToPane(page);
   await expect(project('Reading list')).toBeVisible();
   await page.evaluate(() => app.vault.delete(app.vault.getFileByPath('Projects/Ideas for later.md')!));
 });
@@ -316,12 +317,12 @@ test("the daily button creates today's from Obsidian's template, opens it, and w
   expect(daily).toBeDefined();
   expect(others).toEqual(before);
 
-  await page.evaluate(() => app.commands.executeCommandById('app:go-back'));
+  await backToPane(page);
   await expect(card('DAILY ·')).toContainText('Already started');
   await expect(card('DAILY ·').getByRole('button')).toHaveCount(0);
   await card('DAILY ·').getByRole('link', { name: "Today's daily" }).click();
   await expect.poll(openFile).toBe(TODAYS_DAILY);
-  await page.evaluate(() => app.commands.executeCommandById('app:go-back'));
+  await backToPane(page);
   await expect(card('DAILY ·')).toBeVisible();
 });
 
@@ -338,7 +339,7 @@ test('the daily is created in the folders its format names, as they are set in O
   await button.click();
   const [year, month, day] = dayName(TODAY).split('-');
   await expect.poll(openFile).toBe(`Journal/${year}/${month}/Day ${day}.md`);
-  await page.evaluate(() => app.commands.executeCommandById('app:go-back'));
+  await backToPane(page);
 });
 
 test("the daily card follows Obsidian's settings once the user is back on the desk", async () => {
@@ -354,7 +355,7 @@ test("the daily card follows Obsidian's settings once the user is back on the de
   await pile().first().click();
   await expect.poll(openFile).not.toBeNull();
   const turnOnOnceMore = turnDailyNotesOff();
-  await page.evaluate(() => app.commands.executeCommandById('app:go-back'));
+  await backToPane(page);
   await expect(card('DAILY ·')).toContainText('Turn on Daily notes in Obsidian');
   turnOnOnceMore();
   await comeBackTo(page);
@@ -378,7 +379,7 @@ test("the daily follows Obsidian's settings when their folder has another name",
   } finally {
     await nameConfigDir(usual);
   }
-  await page.evaluate(() => app.commands.executeCommandById('app:go-back'));
+  await backToPane(page);
   await page.evaluate((path) => app.vault.delete(app.vault.getFileByPath(path)!), daily);
   await page.evaluate(() => app.commands.executeCommandById('kasten:rebuild-index'));
 });

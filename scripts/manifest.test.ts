@@ -19,6 +19,11 @@ describe("the plugin's manifest", () => {
     expect(manifest.description).not.toMatch(/obsidian|kasten|plugin/i);
   });
 
+  it('asks for the Obsidian the specs run in (docs/adr/0014)', () => {
+    const [, version] = /OBSIDIAN_VERSION=(\S+)/.exec(readFileSync(`${ROOT}/e2e/container/Dockerfile`, 'utf8')) ?? [];
+    expect(manifest.minAppVersion).toBe(version);
+  });
+
   it('keeps off mobile, where Node does not exist', () => {
     expect(manifest.isDesktopOnly).toBe(true);
   });

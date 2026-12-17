@@ -26,7 +26,7 @@ A new architectural decision gets its own ADR, next number, same shape as the ex
 - `src/pane/`: what the tab draws: its pages (`pages.ts`, the tab's state, 0011), their links, what Kasten's `Desk` and project pages ask of their host, the panel open in a tab (`tab-panel.ts`) and its note's text (`note-text.ts`, 0013), the pane's strings in French and English (`messages.ts`), its stylesheet.
 - `scripts/`: the build. `bundle.ts` makes `main.js`, `licences.ts` the notices at its top, `stylesheets.ts` and `fonts.ts` make `styles.css`, from `pane-tailwind.pcss`, which holds what only Tailwind reads.
 - `patches/`: what pnpm changes in React DOM at install, so the bundle creates no script element (0008).
-- `e2e/`: the specs that run in Obsidian, and their vault. Their helpers are in `testUtils/`, a name Obsidian's review skips (0007). `dated-vault.ts` adds what depends on the day: daily notes, and the dates the notes were created on. `project-vault.ts` adds the project of `board.spec.ts` and `panel.spec.ts`.
+- `e2e/`: the specs that run in Obsidian, and their vault. Their helpers are in `testUtils/`, a name Obsidian's review skips (0007). `dated-vault.ts` adds what depends on the day: daily notes, and the dates the notes were created on. `container/` is the image they run in (0014). `project-vault.ts` adds the project of `board.spec.ts` and `panel.spec.ts`.
 - `docs/images/`: the README's captures, copied from `.cache-e2e/captures/`.
 
 ## Clean code
@@ -41,11 +41,12 @@ A new architectural decision gets its own ADR, next number, same shape as the ex
 ## Working
 
 - TDD: the test comes first, next to the file (`*.test.ts(x)`, Vitest).
-- Done means `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` and `pnpm build` all pass, as in CI, and `pnpm e2e` on the owner's machine, which CI cannot run. It opens a window: tell the owner before.
+- Done means `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` and `pnpm build` all pass, as in CI, and `pnpm e2e`, which runs the specs in a container: it opens no window and needs Docker started (0014).
+- `pnpm e2e:window` and `pnpm measure` open Obsidian on the owner's machine, and it takes their screen: never run one before they say yes, each time.
 - Never open the owner's vault or their Obsidian profile from a script.
 - A class of Kasten's used in the pane is only compiled if its folder is a `@source` of `scripts/pane-tailwind.pcss`.
 - Code, tests, ADRs and docs are in English.
-- A pull request's body follows `.github/PULL_REQUEST_TEMPLATE.md`. Its Visuals come from `.cache-e2e/captures/`, made on the test vault, never from a real vault: this repository is public.
+- A pull request's body follows `.github/PULL_REQUEST_TEMPLATE.md`. Its Visuals come from `.cache-e2e/captures/`, made on the test vault by `pnpm e2e`, never from a real vault: this repository is public.
 - Captures reach the pull request through `gh`'s `--attach`: reference each one in the body as `![what it shows](./wide.png)`, alone in its paragraph, and pass `--attach <path>` once per file.
 - Never push a tag unless the owner asks for it: it drafts a release (0007).
 - `main` takes pull requests only, squashed, with `checks` and `claude-review` green. The review runs when the pull request opens; after a push, the `claude-review` label asks for a new pass.
