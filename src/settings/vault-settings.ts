@@ -3,6 +3,7 @@ import { obsidianSettingsFrom, type ConfigFileReader } from '@/settings/obsidian
 import { resolveSettings, type VaultSettings } from '@/settings/settings';
 import type { UserConfig } from '@/settings/user-config';
 import type { OwnSettings } from './own-settings';
+import { TIMELINE, type ProjectChoices } from './project-choices';
 
 /**
  * What Kasten's config schema gives a config that names only a vault. Written out because the schema needs zod,
@@ -16,7 +17,7 @@ export const DEFAULT_CONFIG: Omit<UserConfig, 'vaultDir'> = {
   daily: {},
   shelves: [],
   activity: 'auto',
-  projects: { templateMode: 'merged', timeline: { start: 'start', end: 'due' }, pinned: [] },
+  projects: { templateMode: 'merged', timeline: TIMELINE, pinned: [] },
   plugins: {},
   tabs: { order: [], hidden: [] },
 };
@@ -42,8 +43,23 @@ export async function readVaultSettings(
     drawers: own.drawers.length > 0 ? own.drawers : DEFAULT_CONFIG.drawers,
     exclude: own.excludedFolders.map(everythingIn),
     shelves: own.shelves,
+    projects: projectsConfig(own),
   };
   return resolveSettings(config, NO_FOLDER, await obsidianSettingsFrom(readConfigFile));
+}
+
+/** Only what was chosen: Kasten finds or names the rest. */
+function projectsConfig(chosen: ProjectChoices): UserConfig['projects'] {
+  const { projectsFolder, tasksFolder, taskTemplate, templateMode, columns, timelineStart, timelineEnd } = chosen;
+  return {
+    ...DEFAULT_CONFIG.projects,
+    templateMode,
+    timeline: { start: timelineStart || TIMELINE.start, end: timelineEnd || TIMELINE.end },
+    ...(projectsFolder && { folder: projectsFolder }),
+    ...(tasksFolder && { tasksFolder }),
+    ...(taskTemplate && { template: taskTemplate }),
+    ...(columns.length > 0 && { columns }),
+  };
 }
 
 /** Kasten's config excludes patterns: a folder's name may hold what means something in one. */

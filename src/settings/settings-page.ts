@@ -1,14 +1,10 @@
 import type { DrawerInput } from '@/vault-index/drawers';
-import type { SettingsMessages } from './messages';
 import type { OwnSettings } from './own-settings';
+import { projectsGroup, type ProjectsGroupOptions } from './projects-group';
 import { drawerFrom, RefusedSetting, shelfFrom, valueOrRefusal, type ShelfInput } from './setting-rules';
 import type { SettingsStore } from './settings-store';
 
-export interface SettingsPageOptions {
-  store: SettingsStore;
-  messages: SettingsMessages;
-  /** Every folder of the vault, as it is now. */
-  folders: () => string[];
+export interface SettingsPageOptions extends ProjectsGroupOptions {
   /** Asks the user for one of these folders. */
   pickFolder: (folders: string[], picked: (folder: string) => void) => void;
   /** Draws the page again, once its lists have changed. */
@@ -47,6 +43,7 @@ export function settingsPage(options: SettingsPageOptions) {
       detail: { field: 'dateFormat', name: messages.dateFormat, example: () => messages.dateFormatExample },
     }),
     excludedList(options),
+    projectsGroup(options),
     { name: messages.fromObsidian, desc: messages.fromObsidianHint },
   ];
 }
@@ -115,7 +112,9 @@ function excludedList(options: SettingsPageOptions) {
   };
 }
 
-interface FolderList<List extends keyof OwnSettings> {
+type ListOfFolders = NamedList | 'excludedFolders';
+
+interface FolderList<List extends ListOfFolders> {
   list: List;
   texts: ListTexts;
   folders: () => string[];
@@ -124,7 +123,7 @@ interface FolderList<List extends keyof OwnSettings> {
 }
 
 /** What the three lists share: a folder is added by picking it, never typed, and removed from its row. */
-function listOfFolders<List extends keyof OwnSettings>(
+function listOfFolders<List extends ListOfFolders>(
   options: SettingsPageOptions,
   { list, texts, folders, add }: FolderList<List>,
 ) {

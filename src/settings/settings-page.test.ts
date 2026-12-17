@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { settingsMessagesFor } from './messages';
+import { NO_OWN_SETTINGS } from './own-settings';
 import { SettingsStore } from './settings-store';
 import { settingsPage } from './settings-page';
 
@@ -18,13 +19,14 @@ const page = () =>
     store,
     messages: en,
     folders: () => ['Archive', 'Home', 'Work', 'Work/To publish'],
+    notes: () => [],
     pickFolder: (folders, picked) => picked(pick(folders)),
     redraw,
   });
 
 function listNamed(heading: string) {
   const list = page().find((item) => 'heading' in item && item.heading === heading);
-  if (!list || !('heading' in list)) throw new Error(`No list named ${heading}`);
+  if (!list || !('type' in list) || list.type !== 'list') throw new Error(`No list named ${heading}`);
   return list;
 }
 
@@ -160,9 +162,8 @@ describe('the settings page', () => {
     pick = () => 'Work';
     listNamed(en.drawers).addItem.action();
     expect(save).toHaveBeenCalledWith({
+      ...NO_OWN_SETTINGS,
       drawers: [{ folder: 'Work', label: 'Work' }],
-      excludedFolders: [],
-      shelves: [],
       fromALaterVersion: true,
     });
     expect(page()[0]).not.toMatchObject({ name: en.refused });

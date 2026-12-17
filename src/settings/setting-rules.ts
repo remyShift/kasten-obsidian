@@ -88,7 +88,8 @@ export function dateFormatFrom(value: unknown): string {
   return format;
 }
 
-const textOf = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+/** Empty when it is no text. */
+export const textOf = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

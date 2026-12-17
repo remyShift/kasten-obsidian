@@ -18,7 +18,7 @@ A new architectural decision gets its own ADR, next number, same shape as the ex
 ## Where things live
 
 - `src/live-index/`: the index, the vault as it sees it (`vault-notes.ts`), and how a batch of events becomes changes (`change-plan.ts`).
-- `src/settings/`: the settings of the vault and of the plugin, the rules they are checked by (by hand: no zod, 0003 and 0006), the settings tab as data, and which notes the index holds.
+- `src/settings/`: the settings of the vault and of the plugin, the rules they are checked by (by hand: no zod, 0003 and 0006), the settings tab as data (`settings-page.ts`, and `projects-group.ts` for the projects), and which notes the index holds.
 - `src/vault-access/`: the vault as Kasten's authoring reads and writes it, over the few calls of Obsidian's that `main.ts` gives.
 - `src/daily/`: finding and creating today's daily.
 - `src/projects/`: what the project pages change in the vault.

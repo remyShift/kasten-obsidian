@@ -28,6 +28,7 @@ import paneCss from './pane/pane.css';
 import type { PaneProps } from './pane/Pane';
 import { teachDatesOf } from './settings/date-locale';
 import { settingsMessagesFor } from './settings/messages';
+import { choose, chosen } from './settings/projects-group';
 import { settingsPage } from './settings/settings-page';
 import { SettingsStore } from './settings/settings-store';
 import { readVaultSettings } from './settings/vault-settings';
@@ -255,10 +256,20 @@ class KastenSettingTab extends PluginSettingTab {
       store: this.store,
       messages,
       folders: () => this.app.vault.getAllFolders().map(({ path }) => path.normalize('NFC')),
+      notes: () => this.app.vault.getMarkdownFiles().map(({ path }) => path.normalize('NFC')),
       pickFolder: (folders, picked) =>
         new FolderPicker(this.app, { folders, picked, prompt: messages.pickFolder }).open(),
       redraw: () => this.update(),
     });
+  }
+
+  /** The settings are the store's, where Obsidian would look in a field of the plugin. */
+  override getControlValue(key: string) {
+    return chosen(this.store, key);
+  }
+
+  override setControlValue(key: string, value: unknown) {
+    return choose(this.store, key, value);
   }
 }
 
