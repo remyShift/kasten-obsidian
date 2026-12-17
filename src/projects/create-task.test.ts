@@ -56,6 +56,18 @@ describe('a task created', () => {
     expect(note).toContain('status: To do');
     expect(note).toMatch(/---\n# Print labels\n$/);
   });
+
+  it('starts from the general template at the root of the vault, not from another note of its name', async () => {
+    const { files, create } = await started(
+      { 'Task.md': '---\nstatus:\nfrom: root\n---\n', 'Templates/Task.md': '---\nstatus:\nfrom: folder\n---\n' },
+      {
+        configFiles: { 'templates.json': JSON.stringify({ folder: 'Templates' }) },
+        own: { taskTemplate: 'Task.md' },
+      },
+    );
+    expect(await create('Print labels')).toEqual({ ok: true });
+    expect(files.contents['Projects/Show/Tasks/Print labels.md']).toContain('from: root');
+  });
 });
 
 describe('a task refused writes nothing', () => {

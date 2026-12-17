@@ -1,8 +1,8 @@
+import { findProject, type FoundProject } from '@/authoring/find-project';
 import type { ProjectAuthoring } from '@/authoring/projects';
 import type { VaultAccess } from '@/authoring/vault-access';
 import type { Outcome } from '@/features/projects/projects-host';
 import type { FilledIndex, LiveIndex } from '../live-index/live-index';
-import { findProject, type FoundProject } from './find-project';
 
 /** What the projects are changed through. */
 export interface ProjectsVault {

@@ -17,6 +17,5 @@ Most of Kasten's config is checked by zod schemas, and the module that holds the
 - A test fails if zod, Next or a second React enters the bundle, or if it grows past 550 KB.
 - Settings typed by the user have checks of their own, without zod (0006).
 - Kasten writes dates with dayjs, which the plugin has to teach Obsidian's language (0005): it names the version Kasten resolves to, and a test fails if two copies enter the bundle.
-- `src/projects/find-project.ts` writes again what a route of the site does to find a project by its name, since a route cannot be imported. It goes once Kasten shares that function.
 - A module of Kasten that does something when it is imported, and is imported only for that, would be dropped. None the plugin reaches does.
 - `pnpm kasten local` points the plugin at a checkout of Kasten on this machine, `pnpm kasten npm` back at the package. Only a link in `node_modules` moves, so nothing can be committed, and the build prints which Kasten it used. The build always takes React from this repository, so the checkout's own copy never enters the bundle.

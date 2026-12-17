@@ -76,8 +76,6 @@ describe('the settings of the projects', () => {
     [en.projectsFolder, '../Other', en.notInVault('../Other')],
     [en.tasksFolder, '.hidden', en.notInVault('.hidden')],
     [en.taskTemplate, 'Templates/Gone.md', en.noSuchNote('Templates/Gone.md')],
-    // Kasten would take the one in Templates: it looks a name without a folder up, as a link.
-    [en.taskTemplate, 'Task.md', en.noteAtRoot('Task.md')],
     [en.columns, 'Open, Closed, Open', en.columnTwice('Open')],
     [en.columns, 'A,B,C,D,E,F,G,H,I,J,K', en.tooManyColumns(10)],
     [en.timelineStart, 'due', en.sameDates],
@@ -87,6 +85,11 @@ describe('the settings of the projects', () => {
     expect(typeIn(name, value)).toBe(reason);
     expect(store.settings).toBe(settings);
     expect(save).not.toHaveBeenCalled();
+  });
+
+  it('take a template at the root of the vault', () => {
+    expect(typeIn(en.taskTemplate, 'Task.md')).toBeUndefined();
+    expect(store.settings.taskTemplate).toBe('Task.md');
   });
 
   it('take a template by its name without its extension', () => {

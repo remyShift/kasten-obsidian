@@ -120,7 +120,6 @@ describe('the settings of the projects kept in data.json', () => {
     ['a folder out of the vault', { projectsFolder: '../Other' }, `projectsFolder: ${en.notInVault('../Other')}`],
     ['a hidden folder of tasks', { tasksFolder: '.tasks' }, `tasksFolder: ${en.notInVault('.tasks')}`],
     ['a template out of the vault', { taskTemplate: '../Task.md' }, `taskTemplate: ${en.noSuchNote('../Task.md')}`],
-    ['a template at the root of the vault', { taskTemplate: 'Task.md' }, `taskTemplate: ${en.noteAtRoot('Task.md')}`],
     ['a way to pick templates that does not exist', { templateMode: 'both' }, `templateMode: ${en.notAChoice}`],
     ['columns that are not a list', { columns: 'To do' }, `columns: ${en.notAList}`],
     ['a column named twice', { columns: ['To do', 'Done', 'To do'] }, `columns: ${en.columnTwice('To do')}`],

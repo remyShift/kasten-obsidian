@@ -2,3 +2,4 @@ pnpm-lock.yaml
 *.md
 dist
 .cache-e2e
+.claude/worktrees
