@@ -99,9 +99,13 @@ export const ILLUSTRATED_TEXT = [
 /** A task whose text is another note, in another folder: its formula and its links are that note's. */
 export const EMBEDDING = 'Order the glass';
 
+/** Not a note, and its accents apart from their letters, as some disks and programs write them. */
+export const DRAWING = 'Découpe.canvas'.normalize('NFD');
+
 export function addIllustratedTask(vaultDir: string): void {
   writeNote(vaultDir, taskPath(EMBEDDING), '---\nstatus: To do\n---\n![[Glass]]\n');
-  writeNote(vaultDir, 'Ideas/Frames/Glass.md', 'As [thick](./Thickness.md) as $\\sqrt{\\beta}$.\n');
+  writeNote(vaultDir, 'Ideas/Frames/Glass.md', `As [thick](./Thickness.md) as $\\sqrt{\\beta}$: [[${DRAWING}]].\n`);
+  writeNote(vaultDir, `Ideas/Frames/${DRAWING}`, '{}');
   writeNote(vaultDir, 'Ideas/Frames/Thickness.md', 'Two millimetres.');
   writeNote(vaultDir, taskPath(ILLUSTRATED), `---\nstatus: To do\nowner: Paul\n---\n${ILLUSTRATED_TEXT}`);
 }

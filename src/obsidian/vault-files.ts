@@ -3,9 +3,9 @@ import { creationTimeMs } from '@/vault-index/vault-files';
 import type { VaultFile } from '../live-index/vault-notes';
 import type { VaultFiles } from '../vault-access/vault-access';
 
-/** The note the index names by its composed (NFC) path, which Obsidian spells as the disk does. */
+/** The file a link names by its composed (NFC) path, a note or not, however Obsidian spells it. */
 export function noteAt(vault: Vault, path: string): TFile | undefined {
-  return vault.getFileByPath(path) ?? vault.getMarkdownFiles().find((note) => note.path.normalize('NFC') === path);
+  return vault.getFileByPath(path) ?? vault.getFiles().find((file) => file.path.normalize('NFC') === path);
 }
 
 /** All the plugin reads and writes by path, through Obsidian's own API (docs/adr/0010). */

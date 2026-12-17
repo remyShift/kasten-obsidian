@@ -13,6 +13,7 @@ import {
 import {
   addIllustratedTask,
   addProject,
+  DRAWING,
   EMBEDDING,
   ILLUSTRATED,
   ILLUSTRATED_TEXT,
@@ -154,6 +155,9 @@ test('an embedded note has the rules of its formulas, and links that start from 
   await page.screenshot({ path: join(CAPTURES, 'panel-embedded.png') });
   await panel.getByRole('link', { name: 'thick' }).click();
   await expect.poll(openFile).toBe('Ideas/Frames/Thickness.md');
+  await goBack();
+  await panel.getByRole('link', { name: DRAWING }).click();
+  await expect.poll(openFile).toBe(`Ideas/Frames/${DRAWING}`.normalize('NFC'));
   await goBack();
   await openCard(ILLUSTRATED);
 });
