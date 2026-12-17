@@ -1,8 +1,15 @@
 import { createProject, ProjectExistsError } from '@/authoring/projects';
 import { InvalidNotePathError, NoteExistsError, type VaultAccess } from '@/authoring/vault-access';
-import type { ProjectActions, ProjectRefusal } from '@/features/projects/projects-host';
+import type { ProjectActions } from '@/features/projects/projects-host';
 import { findProjectsFolder, projectsFolderName } from '@/vault-index/projects';
 import type { FilledIndex, LiveIndex } from '../live-index/live-index';
+import { refusalFor } from './refusal';
+
+const REFUSALS = [
+  [ProjectExistsError, 'exists'],
+  [NoteExistsError, 'exists'],
+  [InvalidNotePathError, 'invalid'],
+] as const;
 
 export interface ProjectsVault {
   liveIndex: Pick<LiveIndex, 'getSnapshot' | 'catchUp'>;
@@ -24,17 +31,9 @@ export async function createProjectIn(
     await liveIndex.catchUp();
     return { ok: true, name: project.name };
   } catch (error) {
-    return { ok: false, refused: refusalOf(error) };
+    return { ok: false, refused: refusalFor(error, REFUSALS) };
   }
 }
 
 const folderOfProjects = ({ db, settings }: FilledIndex) =>
   findProjectsFolder(db, settings) ?? projectsFolderName(settings.locale);
-
-function refusalOf(error: unknown): ProjectRefusal {
-  if (error instanceof ProjectExistsError || error instanceof NoteExistsError) return 'exists';
-  if (error instanceof InvalidNotePathError) return 'invalid';
-  // The page only says it failed: the reason is for whoever looks for it.
-  console.error(error);
-  return 'failed';
-}

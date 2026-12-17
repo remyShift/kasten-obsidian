@@ -1,23 +1,17 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { listProjects } from '@/vault-index/projects';
-import { LiveIndex } from '../live-index/live-index';
-import { NO_OWN_SETTINGS } from '../settings/own-settings';
-import { readVaultSettings } from '../settings/vault-settings';
-import { FakeVault } from '../testing/fake-vault';
-import { vaultAccess } from '../vault-access/vault-access';
+import type { LiveIndex } from '../live-index/live-index';
+import { liveVault } from '../testing/live-vault';
 import { createProjectIn } from './create-project';
 
 let liveIndex: LiveIndex;
 afterEach(() => liveIndex.close());
 
-async function started(notes: Record<string, string>, { locale = 'en', emptyFolders = [] as string[] } = {}) {
-  const vault = new FakeVault(notes, emptyFolders);
-  const readSettings = () => readVaultSettings(() => Promise.resolve(null), { locale, own: NO_OWN_SETTINGS });
-  liveIndex = new LiveIndex({ vault, readSettings });
-  vault.onEvent((event) => liveIndex.record(event));
-  await liveIndex.rebuild();
-  return { vault, create: (name: string) => createProjectIn({ liveIndex, vault: vaultAccess(vault) }, name) };
+async function started(...[notes, options]: Parameters<typeof liveVault>) {
+  const { files, projects, ...live } = await liveVault(notes, options);
+  ({ liveIndex } = live);
+  return { vault: files, create: (name: string) => createProjectIn(projects, name) };
 }
 
 function projects(): string[] {

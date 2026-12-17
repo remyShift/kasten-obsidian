@@ -25,7 +25,7 @@ A new architectural decision gets its own ADR, next number, same shape as the ex
 - `src/pane/`: what the tab draws: its pages (`pages.ts`, the tab's state, 0011), their links, what Kasten's `Desk` and project pages ask of their host, the pane's strings in French and English (`messages.ts`), its stylesheet.
 - `scripts/`: the build. `bundle.ts` makes `main.js`, `licences.ts` the notices at its top, `stylesheets.ts` and `fonts.ts` make `styles.css`, from `pane-tailwind.pcss`, which holds what only Tailwind reads.
 - `patches/`: what pnpm changes in React DOM at install, so the bundle creates no script element (0008).
-- `e2e/`: the specs that run in Obsidian, and their vault. Their helpers are in `testUtils/`, a name Obsidian's review skips (0007). `dated-vault.ts` adds what depends on the day: daily notes, and the dates the notes were created on.
+- `e2e/`: the specs that run in Obsidian, and their vault. Their helpers are in `testUtils/`, a name Obsidian's review skips (0007). `dated-vault.ts` adds what depends on the day: daily notes, and the dates the notes were created on. `project-vault.ts` adds the project of `board.spec.ts`.
 - `docs/images/`: the README's captures, copied from `.cache-e2e/captures/`.
 
 ## Clean code

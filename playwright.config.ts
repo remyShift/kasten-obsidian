@@ -8,7 +8,7 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   reporter: 'list',
   projects: [
-    { name: 'plugin', testMatch: 'plugin.spec.ts' },
+    { name: 'plugin', testMatch: ['plugin.spec.ts', 'board.spec.ts'] },
     { name: 'measure', testMatch: 'measure.spec.ts' },
   ],
 });
