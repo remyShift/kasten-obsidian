@@ -43,6 +43,7 @@ describe('what the user chose in the plugin', () => {
   it('goes to the drawers and the shelves, and the daily notes are named in the language of Obsidian', async () => {
     const read = configFiles({ 'daily-notes.json': JSON.stringify({ format: 'D MMMM' }) });
     const own = {
+      ...NO_OWN_SETTINGS,
       drawers: [{ folder: 'Work', label: 'Work', key: 'W' }],
       excludedFolders: [],
       shelves: [{ folder: 'To publish', label: 'Posts', dateFormat: 'DD-MM-YYYY' }],
@@ -51,6 +52,46 @@ describe('what the user chose in the plugin', () => {
     expect(settings.drawers).toEqual(own.drawers);
     expect(settings.shelves).toEqual(own.shelves);
     expect(settings.daily).toEqual({ folder: '', pathFormat: 'D MMMM', locale: 'fr' });
+  });
+
+  it('leaves to Kasten what is not chosen of the projects, named in the language of Obsidian', async () => {
+    const { projects } = await readVaultSettings(configFiles({}), { locale: 'fr', own: NO_OWN_SETTINGS });
+    expect(projects).toEqual({
+      folder: null,
+      columns: null,
+      template: null,
+      templateMode: 'merged',
+      timeline: { start: 'start', end: 'due' },
+      tasksFolder: 'Tâches',
+      pinned: [],
+    });
+  });
+
+  it('goes to the projects', async () => {
+    const own = {
+      ...NO_OWN_SETTINGS,
+      projectsFolder: 'Work/Projects',
+      tasksFolder: 'To do',
+      taskTemplate: 'Templates/Task.md',
+      templateMode: 'single' as const,
+      columns: ['Open', 'Closed'],
+      timelineStart: 'begins',
+    };
+    const { projects } = await readVaultSettings(configFiles({}), { ...NOTHING_CHOSEN, own });
+    expect(projects).toEqual({
+      folder: 'Work/Projects',
+      columns: ['Open', 'Closed'],
+      template: 'Templates/Task.md',
+      templateMode: 'single',
+      timeline: { start: 'begins', end: 'due' },
+      tasksFolder: 'To do',
+      pinned: [],
+    });
+  });
+
+  it('puts the tasks straight into the folder of their project when told to', async () => {
+    const own = { ...NO_OWN_SETTINGS, tasksFolder: '/' };
+    expect((await readVaultSettings(configFiles({}), { ...NOTHING_CHOSEN, own })).projects.tasksFolder).toBe('');
   });
 
   it('makes one drawer per folder at the root while no drawer is chosen', async () => {

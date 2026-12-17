@@ -1,3 +1,4 @@
+import type { TemplateMode } from '@/settings/config-values';
 import type { Language } from '@/shared/i18n/language';
 
 const fr = {
@@ -10,6 +11,32 @@ const fr = {
   shelves: 'Étagères',
   shelvesEmpty: 'Aucune. Une étagère montre sur le bureau les notes rangées directement dans un dossier.',
   addShelf: 'Ajouter une étagère',
+  projects: 'Projets',
+  projectsFolder: 'Dossier des projets',
+  projectsFolderHint:
+    'Chacun de ses sous-dossiers est un projet. Vide : le dossier « Projets » ou « Projects » du vault.',
+  projectsFolderDefault: 'Projets',
+  tasksFolder: 'Dossier des tâches',
+  tasksFolderHint: 'Celui de chaque projet où vont ses nouvelles tâches. « / » les met à même le dossier du projet.',
+  tasksFolderDefault: 'Tâches',
+  templateMode: 'Modèles de tâche',
+  templateModeHint: "Le modèle qu'un projet nomme dans sa note complète le modèle général, ou n'est pas utilisé.",
+  templateModes: {
+    merged: 'Le général, complété par celui du projet',
+    single: 'Un seul pour toutes les tâches',
+  } satisfies Record<TemplateMode, string>,
+  taskTemplate: 'Modèle général',
+  taskTemplateHint:
+    'La note dont part chaque nouvelle tâche. Vide : celle de ce nom dans le dossier des projets, si elle existe.',
+  taskTemplateDefault: 'Modèle de tâche',
+  columns: 'Colonnes des tableaux',
+  columnsHint:
+    'De gauche à droite, séparées par des virgules, dix au plus. Une tâche dans la dernière est finie. Un projet peut avoir les siennes.',
+  columnsDefault: 'À faire, En cours, Fait',
+  timelineStart: 'Début sur la frise',
+  timelineStartHint: 'La propriété de date où une tâche commence.',
+  timelineEnd: 'Fin sur la frise',
+  timelineEndHint: 'La propriété de date où une tâche finit.',
   pickFolder: 'Choisis un dossier',
   label: 'Nom',
   letter: 'Lettre de ses fiches',
@@ -27,6 +54,14 @@ const fr = {
   labelTaken: (label: string) => `Un autre porte déjà le nom « ${label} ».`,
   oneLetter: 'Une seule lettre.',
   notADateFormat: (format: string) => `« ${format} » n'est pas un format de date, comme DD-MM-YYYY.`,
+  noSuchFolder: (folder: string) => `Le vault n'a pas de dossier « ${folder} ».`,
+  noSuchNote: (path: string) => `Le vault n'a pas de note « ${path} ».`,
+  notAChoice: "Ce choix n'existe pas.",
+  columnTwice: (column: string) => `« ${column} » y est deux fois.`,
+  tooManyColumns: (most: number) => `${most} colonnes au plus.`,
+  notAProperty: (name: string) => `« ${name} » ne peut pas nommer une propriété.`,
+  notADate: (name: string) => `Kasten écrit autre chose qu'une date dans « ${name} ».`,
+  sameDates: 'Le début et la fin ne peuvent pas être la même propriété.',
 };
 
 export type SettingsMessages = typeof fr;
@@ -41,6 +76,33 @@ const en: SettingsMessages = {
   shelves: 'Shelves',
   shelvesEmpty: 'None. A shelf shows on the desk the notes filed directly in a folder.',
   addShelf: 'Add a shelf',
+  projects: 'Projects',
+  projectsFolder: 'Projects folder',
+  projectsFolderHint:
+    'Each of its subfolders is a project. Empty: the folder of the vault named “Projects” or “Projets”.',
+  projectsFolderDefault: 'Projects',
+  tasksFolder: 'Tasks folder',
+  tasksFolderHint:
+    'The one of each project where its new tasks go. “/” puts them straight into the folder of the project.',
+  tasksFolderDefault: 'Tasks',
+  templateMode: 'Task templates',
+  templateModeHint: 'The template a project names in its note completes the general one, or is not used.',
+  templateModes: {
+    merged: "The general one, completed by the project's",
+    single: 'One for every task',
+  },
+  taskTemplate: 'General template',
+  taskTemplateHint:
+    'The note every new task starts from. Empty: the one of this name in the projects folder, if there is one.',
+  taskTemplateDefault: 'Task template',
+  columns: 'Board columns',
+  columnsHint:
+    'From left to right, separated by commas, ten at most. A task in the last one is done. A project can have its own.',
+  columnsDefault: 'To do, In progress, Done',
+  timelineStart: 'Start on the timeline',
+  timelineStartHint: 'The date property where a task begins.',
+  timelineEnd: 'End on the timeline',
+  timelineEndHint: 'The date property where a task ends.',
   pickFolder: 'Pick a folder',
   label: 'Name',
   letter: 'Letter on its cards',
@@ -58,6 +120,14 @@ const en: SettingsMessages = {
   labelTaken: (label) => `Another one is already named “${label}”.`,
   oneLetter: 'One letter only.',
   notADateFormat: (format) => `“${format}” is not a date format, such as DD-MM-YYYY.`,
+  noSuchFolder: (folder) => `The vault has no folder “${folder}”.`,
+  noSuchNote: (path) => `The vault has no note “${path}”.`,
+  notAChoice: 'There is no such choice.',
+  columnTwice: (column) => `“${column}” is there twice.`,
+  tooManyColumns: (most) => `${most} columns at most.`,
+  notAProperty: (name) => `“${name}” cannot name a property.`,
+  notADate: (name) => `Kasten writes something else than a date in “${name}”.`,
+  sameDates: 'The start and the end cannot be the same property.',
 };
 
 const MESSAGES: Record<Language, SettingsMessages> = { fr, en };

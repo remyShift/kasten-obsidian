@@ -436,6 +436,68 @@ test('the settings give drawers, shelves and excluded folders, refuse a wrong va
   await settings.close();
 });
 
+test('the settings of the projects change the list at once, refuse what the vault does not hold, and are kept', async () => {
+  await page.evaluate(async () => {
+    for (const folder of ['Shows', 'Shows/Posters', 'Shows/Posters/Things to do']) await app.vault.createFolder(folder);
+    await app.vault.create('Shows/Posters/Draw.md', '---\nstatus: Open\n---');
+    await app.vault.create('Shows/Posters/Print.md', '---\nstatus: Closed\n---');
+    await app.vault.create('Templates/Task.md', '---\nstatus:\n---');
+  });
+  const settings = await openSettings();
+  const row = (name: string) =>
+    settings.locator('.setting-item').filter({ has: settings.getByText(name, { exact: true }) });
+  const field = (name: string) => row(name).locator('input');
+  const fill = async (name: string, value: string) => {
+    await field(name).fill(value);
+    await field(name).blur();
+  };
+  await expect(field('Projects folder')).toHaveAttribute('placeholder', 'Projects');
+  await fill('Projects folder', 'Shows');
+  await fill('Tasks folder', 'Things to do');
+  await row('General template').locator('.combobox-button').click();
+  await settings.keyboard.type('Templates/Task');
+  await expect(settings.locator('.suggestion-item')).toHaveText('Templates/Task');
+  await settings.keyboard.press('Enter');
+  await expect(row('General template').locator('.combobox-button-label')).toContainText('Task');
+  await row('Task templates').getByRole('combobox').selectOption({ label: 'One for every task' });
+  await fill('Board columns', 'Open, Closed');
+  await fill('Start on the timeline', 'begins');
+  await row('Projects folder').scrollIntoViewIfNeeded();
+  await settings.screenshot({ path: join(CAPTURES, 'settings-projects.png') });
+
+  await command('kasten:open-projects');
+  await expect(project('Posters')).toContainText('2 tasks');
+  await expect(project('Posters')).toContainText('1 done');
+
+  await fill('Projects folder', 'Nowhere');
+  await expect(row('Projects folder')).toContainText('The vault has no folder “Nowhere”.');
+  await fill('Board columns', 'Open, Open');
+  await expect(row('Board columns')).toContainText('“Open” is there twice.');
+  await row('Projects folder').scrollIntoViewIfNeeded();
+  await settings.screenshot({ path: join(CAPTURES, 'settings-projects-refused.png') });
+  await expect(field('Projects folder')).toHaveValue('Nowhere');
+  await expect(project('Posters')).toContainText('1 done');
+  await expect(() =>
+    expect(savedSettings()).toMatchObject({
+      projectsFolder: 'Shows',
+      tasksFolder: 'Things to do',
+      taskTemplate: 'Templates/Task.md',
+      templateMode: 'single',
+      columns: ['Open', 'Closed'],
+      timelineStart: 'begins',
+      timelineEnd: '',
+    }),
+  ).toPass();
+
+  await fill('Projects folder', '');
+  await row('General template').locator('.combobox-clear-button').click();
+  await expect(() => expect(savedSettings()).toMatchObject({ projectsFolder: '', taskTemplate: '' })).toPass();
+  await expect(project('Posters')).toHaveCount(0);
+  await settings.close();
+  await page.evaluate(() => app.vault.delete(app.vault.getFolderByPath('Shows')!, true));
+  await command('kasten:open-desk');
+});
+
 test('a settings file synced while the settings are open is drawn at once, so a name goes to its own row', async () => {
   const settings = await openSettings();
   const names = settings.locator('.setting-group').filter({ hasText: 'Drawers' }).getByLabel('Name');

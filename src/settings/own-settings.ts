@@ -1,5 +1,6 @@
 import type { DrawerInput } from '@/vault-index/drawers';
 import type { SettingsMessages } from './messages';
+import { NO_PROJECT_CHOICES, readProjectChoices, type ProjectChoices } from './project-choices';
 import {
   drawerFrom,
   folderFrom,
@@ -11,14 +12,14 @@ import {
 } from './setting-rules';
 
 /** What the plugin asks its user, kept in its `data.json`. Everything else comes from Obsidian (docs/adr/0006). */
-export interface OwnSettings {
+export interface OwnSettings extends ProjectChoices {
   /** Their order gives their colour. Empty: one drawer per folder at the root of the vault. */
   drawers: DrawerInput[];
   excludedFolders: string[];
   shelves: ShelfInput[];
 }
 
-export const NO_OWN_SETTINGS: OwnSettings = { drawers: [], excludedFolders: [], shelves: [] };
+export const NO_OWN_SETTINGS: OwnSettings = { drawers: [], excludedFolders: [], shelves: [], ...NO_PROJECT_CHOICES };
 
 export interface ReadSettings {
   settings: OwnSettings;
@@ -28,21 +29,28 @@ export interface ReadSettings {
 
 /** Checked by hand: Kasten's schema would bring zod (docs/adr/0003). A refused entry does not take the others down. */
 export function readOwnSettings(saved: unknown, messages: SettingsMessages): ReadSettings {
-  const lists = isRecord(saved) ? saved : {};
-  const drawers = readList(lists.drawers, drawerFrom);
-  const excludedFolders = readList<string>(lists.excludedFolders, folderFrom);
-  const shelves = readList(lists.shelves, shelfFrom);
+  const fields = isRecord(saved) ? saved : {};
+  const drawers = readList(fields.drawers, drawerFrom);
+  const excludedFolders = readList<string>(fields.excludedFolders, folderFrom);
+  const shelves = readList(fields.shelves, shelfFrom);
+  const projects = readProjectChoices(fields);
   const reasonsOf = (name: keyof OwnSettings, refusals: Refusal[]) =>
     refusals.map(({ position, setting }) => {
       const place = position === null ? name : `${name}, ${position + 1}`;
       return `${place}: ${setting.reasonIn(messages)}`;
     });
   return {
-    settings: { drawers: drawers.kept, excludedFolders: excludedFolders.kept, shelves: shelves.kept },
+    settings: {
+      drawers: drawers.kept,
+      excludedFolders: excludedFolders.kept,
+      shelves: shelves.kept,
+      ...projects.choices,
+    },
     refused: [
       ...reasonsOf('drawers', drawers.refusals),
       ...reasonsOf('excludedFolders', excludedFolders.refusals),
       ...reasonsOf('shelves', shelves.refusals),
+      ...projects.refusals.map(({ place, setting }) => `${place}: ${setting.reasonIn(messages)}`),
     ],
   };
 }
