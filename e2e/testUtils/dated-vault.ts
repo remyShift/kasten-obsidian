@@ -35,6 +35,5 @@ function createOverTheYear(vaultDir: string, today: Date): void {
 function createdOn(path: string, date: Date): void {
   const { mtime } = statSync(path);
   utimesSync(path, date, date);
-  // Elsewhere the creation stays now, and Kasten takes the last change when it is earlier: the note keeps that date.
-  if (process.platform === 'darwin') utimesSync(path, mtime, mtime);
+  utimesSync(path, mtime, mtime);
 }
