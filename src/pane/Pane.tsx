@@ -1,76 +1,75 @@
-import { useMemo, useSyncExternalStore, type ReactNode } from 'react';
-import { Desk } from '@/features/desk/Desk';
-import type { DeskData } from '@/features/desk/desk-data';
+import { useSyncExternalStore, type ReactNode } from 'react';
+import type { ProjectsSource } from '@/features/projects/projects-data';
+import { I18nProvider } from '@/shared/i18n/I18nProvider';
 import type { Language } from '@/shared/i18n/language';
-import type { LiveIndex, UnreadNote } from '../live-index/live-index';
-import { deskMessagesFor, paneMessagesFor, type PaneMessages } from './messages';
-import { followNoteLinks, noteHref } from './note-links';
-import { DailyContext, TodaysDailyButton } from './TodaysDailyButton';
-import { useDesk } from './use-desk';
+import type { FilledIndex, IndexSnapshot, LiveIndex, UnreadNote } from '../live-index/live-index';
+import { DeskPage } from './DeskPage';
+import { followLinks, type LinkTargets } from './links';
+import { paneMessagesFor, type PaneMessages } from './messages';
+import type { Page } from './pages';
+import { PaneHeader } from './PaneHeader';
+import { ProjectPage } from './ProjectPage';
+import { ProjectsPage } from './ProjectsPage';
 
-/** More would push the desk out of sight. */
+/** More would push the page out of sight. */
 const NOTES_NAMED = 5;
 
-export interface PaneProps {
-  liveIndex: Pick<LiveIndex, 'subscribe' | 'getSnapshot' | 'rebuild'>;
+export interface PaneProps extends LinkTargets, Pick<ProjectsSource, 'vault' | 'hasFile'> {
+  liveIndex: Pick<LiveIndex, 'subscribe' | 'getSnapshot' | 'rebuild' | 'catchUp'>;
   language: Language;
-  /** The event tells where to open the note: here, or in a new tab with Cmd held down. */
-  openNote: (path: string, event: MouseEvent) => void;
   openTodaysDaily: (event: MouseEvent) => Promise<void>;
 }
 
-export function Pane({ liveIndex, language, ...actions }: PaneProps) {
-  const { index, problem, unread } = useSyncExternalStore(liveIndex.subscribe, liveIndex.getSnapshot);
-  const shown = useDesk(index);
+type ShownPaneProps = PaneProps & { page: Page };
+
+export function Pane(props: ShownPaneProps) {
+  const { page, liveIndex, language } = props;
+  const snapshot = useSyncExternalStore(liveIndex.subscribe, liveIndex.getSnapshot);
+  const { index, problem } = snapshot;
   const messages = paneMessagesFor(language);
-  const warn = (children: ReactNode) => (
-    <Warning messages={messages} rebuild={() => void liveIndex.rebuild()}>
-      {children}
-    </Warning>
-  );
+  const follow = followLinks(props);
   return (
-    <>
-      {problem !== null &&
-        warn(
-          <>
-            {index ? messages.outdated : messages.unreadable}
-            <span className="block text-13 text-muted">{problem}</span>
-          </>,
-        )}
-      {problem === null && unread.length > 0 && warn(<LeftOut notes={unread} messages={messages} />)}
-      {shown && <DeskOfVault {...shown} {...actions} language={language} />}
-      {!shown && problem === null && <p className="eyebrow px-gutter pt-7">{messages.reading}</p>}
-    </>
+    <I18nProvider language={language}>
+      <div onClick={follow} onAuxClick={follow}>
+        <PaneHeader page={page} index={index} />
+        <Trouble snapshot={snapshot} messages={messages} rebuild={() => void liveIndex.rebuild()} />
+        {index && <PageOfVault {...props} index={index} />}
+        {!index && problem === null && <p className="eyebrow mx-auto max-w-page px-gutter pt-7">{messages.reading}</p>}
+      </div>
+    </I18nProvider>
   );
 }
 
-type DeskOfVaultProps = { desk: DeskData; today: Date } & Pick<PaneProps, 'language' | 'openNote' | 'openTodaysDaily'>;
+/** Only the page shown is worked out. */
+function PageOfVault({ page, index, ...props }: ShownPaneProps & { index: FilledIndex }) {
+  if (page.page === 'project') return <ProjectPage project={page} />;
+  if (page.page === 'projects') {
+    const { liveIndex, vault, hasFile, openPage } = props;
+    return <ProjectsPage {...{ index, liveIndex, vault, hasFile, openPage }} />;
+  }
+  return <DeskPage index={index} language={props.language} openTodaysDaily={props.openTodaysDaily} />;
+}
 
-function DeskOfVault({ desk, today, language, openNote, openTodaysDaily }: DeskOfVaultProps) {
-  const messages = deskMessagesFor(language, desk.daily);
-  const followLinks = followNoteLinks(openNote);
-  const isThere = desk.daily?.exists ?? false;
-  const daily = useMemo(
-    () => ({
-      open: openTodaysDaily,
-      isThere,
-      messages: { pane: paneMessagesFor(language), desk: deskMessagesFor(language, null).desk },
-    }),
-    [openTodaysDaily, isThere, language],
-  );
+interface TroubleProps {
+  snapshot: IndexSnapshot;
+  messages: PaneMessages;
+  rebuild: () => void;
+}
+
+/** What keeps the index from holding the whole vault as it is now. */
+function Trouble({ snapshot: { index, problem, unread }, messages, rebuild }: TroubleProps) {
+  if (problem !== null)
+    return (
+      <Warning messages={messages} rebuild={rebuild}>
+        {index ? messages.outdated : messages.unreadable}
+        <span className="block text-13 text-muted">{problem}</span>
+      </Warning>
+    );
+  if (unread.length === 0) return null;
   return (
-    <DailyContext value={daily}>
-      <div onClick={followLinks} onAuxClick={followLinks}>
-        <Desk
-          desk={desk}
-          today={today}
-          messages={messages}
-          noteHref={noteHref}
-          obsidianHref={noteHref}
-          DailyButton={TodaysDailyButton}
-        />
-      </div>
-    </DailyContext>
+    <Warning messages={messages} rebuild={rebuild}>
+      <LeftOut notes={unread} messages={messages} />
+    </Warning>
   );
 }
 

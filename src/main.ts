@@ -4,6 +4,7 @@ import {
   getLanguage,
   ItemView,
   Keymap,
+  MarkdownView,
   moment,
   Notice,
   Plugin,
@@ -11,15 +12,18 @@ import {
   TFile,
   type App,
   type Vault,
+  type ViewState,
+  type ViewStateResult,
   type WorkspaceLeaf,
 } from 'obsidian';
 import { isLanguage, type Language } from '@/shared/i18n/language';
 import { creationTimeMs } from '@/vault-index/vault-files';
-import { todaysDaily, UnusableDailyError, type DailyVault } from './daily/todays-daily';
+import { todaysDaily } from './daily/todays-daily';
 import { LiveIndex } from './live-index/live-index';
 import type { VaultEvent, VaultFile } from './live-index/vault-notes';
 import { paneMessagesFor } from './pane/messages';
 import { mountPane, type MountedPane } from './pane/mount-pane';
+import { DESK, pageFrom, PROJECTS, samePage, type Page } from './pane/pages';
 import paneCss from './pane/pane.css';
 import type { PaneProps } from './pane/Pane';
 import { teachDatesOf } from './settings/date-locale';
@@ -27,6 +31,7 @@ import { settingsMessagesFor } from './settings/messages';
 import { settingsPage } from './settings/settings-page';
 import { SettingsStore } from './settings/settings-store';
 import { readVaultSettings } from './settings/vault-settings';
+import { vaultAccess, type VaultFiles } from './vault-access/vault-access';
 
 const VIEW_TYPE = 'kasten-desk';
 const ICON = 'archive';
@@ -41,6 +46,7 @@ export default class KastenPlugin extends Plugin {
     vault: { list: () => this.app.vault.getMarkdownFiles().map((file) => vaultFile(this.app.vault, file)) },
     readSettings: () => this.readSettings(),
   });
+  private readonly vaultAccess = vaultAccess(vaultFiles(this.app));
   private readonly store = new SettingsStore({
     messages: settingsMessagesFor(this.language),
     save: (saved) => this.saveData(saved).catch(() => void new Notice(this.messages.settingsNotSaved)),
@@ -55,16 +61,19 @@ export default class KastenPlugin extends Plugin {
     this.register(() => liveIndex.close());
     store.load(await this.loadData());
 
-    const pane: PaneProps = {
+    const pane: TabProps = {
       liveIndex,
       language,
+      vault: this.vaultAccess,
+      hasFile: (path) => this.app.vault.getFileByPath(path) !== null,
       openNote: (path, event) => void this.openNote(path, event),
       openTodaysDaily: (event) => this.openTodaysDaily(event),
     };
     const comeBack = () => void liveIndex.followSettings();
     this.registerView(VIEW_TYPE, (leaf) => new KastenView(leaf, { pane, name: messages.name, comeBack }));
-    this.addRibbonIcon(ICON, messages.openPane, () => void this.openPane());
-    this.addCommand({ id: 'open-desk', name: messages.openPane, callback: () => void this.openPane() });
+    this.addRibbonIcon(ICON, messages.openDesk, () => void this.openTab(DESK));
+    this.addCommand({ id: 'open-desk', name: messages.openDesk, callback: () => void this.openTab(DESK) });
+    this.addCommand({ id: 'open-projects', name: messages.openProjects, callback: () => void this.openTab(PROJECTS) });
     this.addCommand({
       id: 'rebuild-index',
       name: messages.rebuildIndex,
@@ -108,7 +117,8 @@ export default class KastenPlugin extends Plugin {
 
   /** Obsidian's own settings are read at the click: they decide what is written, and may have changed since. */
   private async openTodaysDaily(event: MouseEvent) {
-    const path = await todaysDaily(dailyVault(this.app.vault), await this.readSettings(), new Date());
+    const notes = () => this.app.vault.getMarkdownFiles().map(({ path }) => path);
+    const path = await todaysDaily({ ...this.vaultAccess, notes }, await this.readSettings(), new Date());
     await this.openNote(path.normalize('NFC'), event);
   }
 
@@ -133,22 +143,31 @@ export default class KastenPlugin extends Plugin {
     );
   }
 
-  private async openPane() {
+  /** In the tab already on this page, else in the first one there is, whose Back then returns to what it showed. */
+  private async openTab(page: Page) {
     const { workspace } = this.app;
-    const leaf = workspace.getLeavesOfType(VIEW_TYPE)[0] ?? workspace.getLeaf('tab');
-    await leaf.setViewState({ type: VIEW_TYPE, active: true });
+    const leaves = workspace.getLeavesOfType(VIEW_TYPE);
+    const showing = leaves.find((leaf) => samePage(pageFrom(leaf.getViewState().state), page));
+    const leaf = showing ?? leaves[0] ?? workspace.getLeaf('tab');
+    await leaf.setViewState(tabOn(page));
     await workspace.revealLeaf(leaf);
   }
 }
 
+/** What every tab draws with; each opens its pages itself. */
+type TabProps = Omit<PaneProps, 'openPage'>;
+
+const tabOn = (page: Page): ViewState => ({ type: VIEW_TYPE, state: { ...page }, active: true });
+
 class KastenView extends ItemView {
-  /** A click opens its note in the desk's own tab, and Obsidian's Back returns to the desk. */
+  /** A click opens its note in the tab itself, and Obsidian's Back returns to the page. */
   override navigation = true;
   private pane: MountedPane | null = null;
+  private page: Page | null = null;
 
   constructor(
     leaf: WorkspaceLeaf,
-    private readonly content: { pane: PaneProps; name: string; comeBack: () => void },
+    private readonly content: { pane: TabProps; name: string; comeBack: () => void },
   ) {
     super(leaf);
   }
@@ -158,17 +177,38 @@ class KastenView extends ItemView {
   }
 
   override getDisplayText() {
-    return this.content.name;
+    return this.page?.page === 'project' ? this.page.name : this.content.name;
   }
 
   override getIcon() {
     return ICON;
   }
 
+  override getState() {
+    return { ...super.getState(), ...this.page };
+  }
+
+  /** Called when the tab opens, comes back from the last session, or goes to another page (docs/adr/0011). */
+  override async setState(state: unknown, result: ViewStateResult) {
+    const page = pageFrom(state);
+    if (!this.page || !samePage(this.page, page)) {
+      // Obsidian reads its own object back: the page left enters the tab's history only when this says so.
+      Object.assign(result, { history: this.page !== null });
+      this.page = page;
+      this.pane?.show(page);
+    }
+    await super.setState(state, result);
+  }
+
   override onOpen() {
     this.contentEl.addClass('kasten-view');
     const host = this.contentEl.createDiv({ cls: 'kasten-host' });
-    const pane = mountPane(host, { css: paneCss, ...this.content.pane });
+    const openPage: PaneProps['openPage'] = (page, event) => {
+      const newTab = Keymap.isModEvent(event);
+      const leaf = newTab ? this.app.workspace.getLeaf(newTab) : this.leaf;
+      void leaf.setViewState(tabOn(page));
+    };
+    const pane = mountPane(host, { css: paneCss, ...this.content.pane, openPage });
     const followTheme = () => pane.setTheme(host.ownerDocument.body.hasClass('theme-dark') ? 'dark' : 'light');
     followTheme();
     this.registerEvent(this.app.workspace.on('css-change', followTheme));
@@ -249,21 +289,26 @@ function languageOfObsidian(): Language {
   return isLanguage(language) ? language : 'en';
 }
 
-/** The only writing the plugin does, through Obsidian's own API (docs/adr/0005). */
-function dailyVault(vault: Vault): DailyVault {
+/** All the plugin reads and writes by path, through Obsidian's own API (docs/adr/0010). */
+function vaultFiles({ vault, workspace }: App): VaultFiles {
+  const fileAt = (path: string) => {
+    const file = vault.getFileByPath(path);
+    if (!file) throw new Error(`No file at ${path}`);
+    return file;
+  };
   return {
-    notes: () => vault.getMarkdownFiles().map(({ path }) => path),
+    files: () => vault.getFiles().map(({ path }) => path),
     folders: () => vault.getAllFolders().map(({ path }) => path),
-    read: async (path) => {
-      const file = vault.getFileByPath(path);
-      if (!file) throw new UnusableDailyError('noTemplate');
-      return await vault.cachedRead(file);
+    read: async (path) => await vault.cachedRead(fileAt(path)),
+    process: async (path, change) => {
+      const file = fileAt(path);
+      // What is typed and not saved yet would be merged with the change, letter by letter.
+      const views = workspace.getLeavesOfType('markdown').map(({ view }) => view);
+      for (const view of views) if (view instanceof MarkdownView && view.file === file) await view.save();
+      await vault.process(file, change);
     },
-    create: async (path, content) => {
-      const folder = path.split('/').slice(0, -1).join('/');
-      if (folder && !vault.getFolderByPath(folder)) await vault.createFolder(folder);
-      await vault.create(path, content);
-    },
+    create: async (path, text) => void (await vault.create(path, text)),
+    createFolder: async (path) => void (await vault.createFolder(path)),
   };
 }
 

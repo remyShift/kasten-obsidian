@@ -2,7 +2,7 @@
 
 The plugin shows the same desk as Kasten's site and reads the vault by the same rules, so it bundles Kasten's own modules. They come from `@remyshift/kasten` on npm, at an exact version, since nothing in its sources is a stable API (Kasten's ADR 0038). The build resolves `@/` to the package's `src` and replaces no module. Whatever the plugin cannot use as it is gets changed in Kasten, then released.
 
-Most of Kasten's config is checked by zod schemas, and the module that holds them is imported by the one that resolves the settings. Bundled naively, zod brings 444 KB and more than doubles `main.js`. The build declares Kasten's modules free of side effects: importing one only defines things. esbuild then leaves out a module none of whose names are used, along with what it imports. The plugin calls `resolveSettings` and never parses a config file, so the schemas go, and zod with them: `main.js` weighs 435 KB, of which React is 217, Kasten's strings, in both languages and for all its pages, 63, and the licence notices (0007) 2.
+Most of Kasten's config is checked by zod schemas, and the module that holds them is imported by the one that resolves the settings. Bundled naively, zod brings 444 KB and more than doubles `main.js`. The build declares Kasten's modules free of side effects: importing one only defines things. esbuild then leaves out a module none of whose names are used, along with what it imports. The plugin calls `resolveSettings` and never parses a config file, so the schemas go, and zod with them: `main.js` weighs 468 KB, of which React is 217, Kasten's strings, in both languages and for all its pages, 63, and the licence notices (0007) 2. A trial with the board, the timeline and the panel weighed 528.
 
 ## Considered Options
 
@@ -14,7 +14,7 @@ Most of Kasten's config is checked by zod schemas, and the module that holds the
 ## Consequences
 
 - The defaults of the config are written in `src/settings/vault-settings.ts`, since the schema that gives them is out. A test compares them to the schema, which tests can import.
-- A test fails if zod, Next or a second React enters the bundle, or if it grows past 450 KB.
+- A test fails if zod, Next or a second React enters the bundle, or if it grows past 550 KB.
 - Settings typed by the user have checks of their own, without zod (0006).
 - Kasten writes dates with dayjs, which the plugin has to teach Obsidian's language (0005): it names the version Kasten resolves to, and a test fails if two copies enter the bundle.
 - A module of Kasten that does something when it is imported, and is imported only for that, would be dropped. None the plugin reaches does.
