@@ -21,6 +21,8 @@ Measured in Obsidian 1.15.1 on an Apple laptop, on 1,400 generated notes holding
 
 The first index is ready about 120 ms after the plugin is turned on.
 
+With the board of a project of 100 tasks open instead of the desk, on the same 1,400 notes, a modified note holds the thread for 7 ms, board included, whether it is one of its tasks or not, and 11 at the longest. When the board changes, the browser then paints it and collects memory, in pieces of their own.
+
 ## Considered Options
 
 - **A database file beside the vault, kept between sessions:** rejected. It would have to be checked against the vault at every start, which costs the reading it saves, and a vault synced between machines would carry it along.

@@ -1,11 +1,13 @@
 # The plugin writes on a gesture, through Obsidian's API
 
-The plugin wrote one thing in the vault, today's daily (0005). It now shows the projects, and a project is also where its tasks are created and moved: the plugin creates projects, and will change their tasks once their board is drawn. Three rules hold for all it writes. It writes only on a click or a key of the user's, never by itself. It goes through Obsidian's API, so Obsidian and its other plugins see the change like any other. It never writes over a file: what it creates goes through `Vault.create`, which refuses a name already taken.
+The plugin wrote one thing in the vault, today's daily (0005). It now shows the projects, and a project is also where its tasks are created and moved: the plugin creates projects and tasks, and changes the notes of the tasks that move. Three rules hold for all it writes. It writes only on a click or a key of the user's, never by itself. It goes through Obsidian's API, so Obsidian and its other plugins see the change like any other. It never writes over a file: what it creates goes through `Vault.create`, which refuses a name already taken.
 
 | Gesture | What is written |
 | --- | --- |
 | The daily button | Today's daily (0005) |
 | "Create the project" | The project's folder, its empty project note and its Bases file, and the projects folder in a vault without one |
+| A card dropped in another column | The `status` of its note, and a dated line in its `history`; no other byte |
+| "Add", in a column | The task's note, from the templates, and the folder for tasks in a project without one |
 
 What is written, and what is refused, is decided by Kasten's own authoring (its ADR 0040), the same as on the site. It reaches the vault through a `VaultAccess`, which `src/vault-access/vault-access.ts` makes of a few calls to Obsidian given by `src/main.ts`. The daily goes through it too. It does what Kasten asks of its caller and Obsidian does not do:
 
@@ -14,7 +16,7 @@ What is written, and what is refused, is decided by Kasten's own authoring (its 
 - A byte order mark is taken off before the change and put back after. With it, Kasten would not see the frontmatter and would write a second one.
 - A note holding U+FFFD is refused. Obsidian reads a file that is not UTF-8 without a word and leaves that character where it could not: written back, the note would lose its accents.
 
-An action answers once the index holds what it wrote. `LiveIndex.catchUp` takes the events there are without their delay (0002): Obsidian has told them by the time its own call answers.
+An action answers once the index holds what it wrote. `LiveIndex.catchUp` takes the events there are without their delay (0002): Obsidian has told them by the time its own call answers. On a board, it answers once the page is drawn from that index, or from the change that made it refuse: until then Kasten holds the card in its new column, and letting go sooner would show it back in the old one for an instant. The page is worked out again even when the index did not change, since it holds neither the Bases files nor the templates folder.
 
 A symbolic link in the vault is followed. The index holds the notes of a linked folder (0002), and the plugin writes into them as Obsidian does when the user types there. Kasten's site refuses to, since it opens files itself and its guard is the only one; here Obsidian opens them, and shows them as part of the vault.
 

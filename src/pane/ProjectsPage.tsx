@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
-import { projectsOverview, type ProjectsOverview, type ProjectsSource } from '@/features/projects/projects-data';
+import { useCallback } from 'react';
+import { projectsOverview, type ProjectsSource } from '@/features/projects/projects-data';
 import { ProjectsView } from '@/features/projects/ProjectsView';
 import type { FilledIndex, LiveIndex } from '../live-index/live-index';
 import type { LinkTargets } from './links';
 import { PluginProjectsHost } from './PluginProjectsHost';
+import { useWorkedOut } from './use-worked-out';
 
 export interface ProjectsPageProps extends Pick<ProjectsSource, 'vault' | 'hasFile'>, Pick<LinkTargets, 'openPage'> {
   index: FilledIndex;
@@ -12,26 +13,14 @@ export interface ProjectsPageProps extends Pick<ProjectsSource, 'vault' | 'hasFi
 
 /** The list of the projects, where a new one is created. */
 export function ProjectsPage({ index, liveIndex, vault, hasFile, openPage }: ProjectsPageProps) {
-  const overview = useOverview({ index, vault, hasFile });
+  const workOut = useCallback(() => {
+    const { db, settings } = index;
+    return projectsOverview({ db, settings, vault, hasFile });
+  }, [index, vault, hasFile]);
+  const { shown, redraw } = useWorkedOut(workOut);
   return (
-    <PluginProjectsHost liveIndex={liveIndex} vault={vault} openPage={openPage}>
-      {overview && <ProjectsView overview={overview} />}
+    <PluginProjectsHost liveIndex={liveIndex} vault={vault} openPage={openPage} redraw={redraw}>
+      {shown && <ProjectsView overview={shown.result} />}
     </PluginProjectsHost>
   );
-}
-
-/** Null until it is first worked out: the templates are read from the vault, which takes a moment. */
-function useOverview({ index, vault, hasFile }: Pick<ProjectsPageProps, 'index' | 'vault' | 'hasFile'>) {
-  const [overview, setOverview] = useState<ProjectsOverview | null>(null);
-  useEffect(() => {
-    let isCurrent = true;
-    const { db, settings } = index;
-    void projectsOverview({ db, settings, vault, hasFile }).then((workedOut) => {
-      if (isCurrent) setOverview(workedOut);
-    });
-    return () => {
-      isCurrent = false;
-    };
-  }, [index, vault, hasFile]);
-  return overview;
 }

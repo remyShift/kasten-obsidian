@@ -9,9 +9,13 @@ import { copyVault, installPlugin, openObsidian } from './testUtils/obsidian';
 const NOTES = 1_400;
 const LINKS_PER_NOTE = 7;
 const FOLDERS = 20;
+/** How many of the notes are the tasks of one project, whose board is opened. */
+const TASKS = 100;
 const ROUNDS = 20;
 /** Past the delay events wait for (`BATCH_DELAY_MS`), and the work they start. */
 const ROUND_MS = 900;
+/** From the index on, what the plugin does with an event is over by then. */
+const AFTERMATH_MS = 200;
 
 test('the index on a large vault', async () => {
   test.setTimeout(300_000);
@@ -55,6 +59,18 @@ test('the index on a large vault', async () => {
     );
     await report(page, 'a folder of 70 notes renamed');
 
+    await openBoard(page);
+    await repeat(page, (round) =>
+      app.vault.modify(app.vault.getFileByPath(`Folder 1/Note ${round * 20 + 1}.md`)!, `Again ${round}. [[Note 3]]`),
+    );
+    await report(page, 'a note modified, a board open');
+    await repeat(page, (round) =>
+      app.vault.process(app.vault.getFileByPath(`Projects/Big/Task ${round}.md`)!, (text) =>
+        text.replace(/status: .*/, `status: ${['In progress', 'Done', 'To do'][round % 3]}`),
+      ),
+    );
+    await report(page, 'a task of the board modified');
+
     await page.reload();
     await page.waitForFunction(() => performance.getEntriesByName('kasten:rebuild').length > 0);
     const startup = await page.evaluate(() => performance.getEntriesByName('kasten:rebuild').at(-1)!.duration);
@@ -63,6 +79,20 @@ test('the index on a large vault', async () => {
     await obsidian.close();
   }
 });
+
+async function openBoard(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    app.workspace
+      .getLeavesOfType('kasten-desk')[0]!
+      .setViewState({ type: 'kasten-desk', state: { page: 'project', name: 'Big', view: 'board' }, active: true }),
+  );
+  await page
+    .locator('.kasten-host')
+    .getByRole('article', { name: `Task ${TASKS - 1}`, exact: true })
+    .waitFor();
+  await page.waitForTimeout(ROUND_MS);
+  await measured(page);
+}
 
 /** Runs the same edit on another note each round, each in a batch of its own. */
 async function repeat(page: Page, edit: (round: number) => Promise<unknown>): Promise<void> {
@@ -78,11 +108,13 @@ interface Measure {
   duration: number;
   /** How long Obsidian answered nothing around it: the index, then the pane drawn again. */
   held: number;
+  /** All the time it answered nothing from then on, in as many pieces: the browser's painting and collecting included. */
+  heldInAll: number;
 }
 
 /** Collects the plugin's own measures, and beside them the gaps in a heartbeat, which show the thread held. */
 async function observe(page: Page): Promise<void> {
-  await page.evaluate(() => {
+  await page.evaluate((aftermath) => {
     const measures: Measure[] = [];
     const gaps: { start: number; end: number }[] = [];
     Object.assign(globalThis, { kastenMeasures: measures });
@@ -90,7 +122,7 @@ async function observe(page: Page): Promise<void> {
     let lastBeat = performance.now();
     heart.port1.onmessage = () => {
       const now = performance.now();
-      if (now - lastBeat > 2) gaps.push({ start: lastBeat, end: now });
+      if (now - lastBeat > 1) gaps.push({ start: lastBeat, end: now });
       lastBeat = now;
       heart.port2.postMessage(null);
     };
@@ -98,11 +130,15 @@ async function observe(page: Page): Promise<void> {
     new PerformanceObserver((list) => {
       for (const { name, startTime: start, duration } of list.getEntries()) {
         const gap = gaps.find((candidate) => candidate.start <= start && candidate.end >= start + duration);
-        measures.push({ name, start, duration, held: gap ? gap.end - gap.start : duration });
+        const measure = { name, start, duration, held: gap ? gap.end - gap.start : duration, heldInAll: 0 };
+        measures.push(measure);
+        window.setTimeout(() => {
+          const own = gaps.filter(({ start: from, end }) => end >= start && from <= start + aftermath);
+          measure.heldInAll = own.reduce((sum, { start: from, end }) => sum + end - from, 0);
+        }, aftermath);
       }
-      gaps.length = 0;
     }).observe({ entryTypes: ['measure'] });
-  });
+  }, AFTERMATH_MS);
 }
 
 /** The measures since the last call. */
@@ -112,7 +148,7 @@ function measured(page: Page): Promise<Measure[]> {
 
 async function report(page: Page, label: string, name = 'kasten:update'): Promise<void> {
   const measures = await measured(page);
-  const spread = (of: string, key: 'duration' | 'held') => {
+  const spread = (of: string, key: 'duration' | 'held' | 'heldInAll') => {
     const unsorted = measures.filter((measure) => measure.name === of).map((measure) => measure[key]);
     const sorted = unsorted.toSorted((first, second) => first - second);
     return `median ${ms(sorted[Math.floor(sorted.length / 2)] ?? NaN)}, longest ${ms(sorted.at(-1) ?? NaN)}`;
@@ -120,7 +156,7 @@ async function report(page: Page, label: string, name = 'kasten:update'): Promis
   const times = measures.filter((measure) => measure.name === name).length;
   console.log(
     `${label} (${times}): index ${spread(name, 'duration')}; desk ${spread('kasten:desk', 'duration')}; ` +
-      `thread held ${spread(name, 'held')}`,
+      `thread held ${spread(name, 'held')}; in all ${spread(name, 'heldInAll')}`,
   );
 }
 
@@ -135,8 +171,31 @@ function generateVault(folder: string): void {
   for (let note = 0; note < NOTES; note += 1) {
     const links = Array.from({ length: LINKS_PER_NOTE }, (_, link) => `[[Note ${(note * 31 + link * 197) % NOTES}]]`);
     const text = Array.from({ length: 250 }, (_, word) => words[(note * 7 + word * word) % words.length]).join(' ');
-    const path = join(folder, `Folder ${note % FOLDERS}`, `Note ${note}.md`);
-    mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, `---\nstatus: kept\n---\n# Note ${note}\n\n${text}\n\n${links.join(' ')}\n`);
+    if (note >= NOTES - TASKS) writeTask(folder, note - (NOTES - TASKS), `${text}\n\n${links.join(' ')}\n`);
+    else
+      writeIn(
+        folder,
+        `Folder ${note % FOLDERS}/Note ${note}.md`,
+        `---\nstatus: kept\n---\n# Note ${note}\n\n${text}\n\n${links.join(' ')}\n`,
+      );
   }
+  writeIn(
+    folder,
+    'Projects/Big/Big.md',
+    '---\ncolumns: [To do, In progress, Done]\ntemplate: "[[Own template]]"\n---\n',
+  );
+  writeIn(folder, 'Projects/Own template.md', '---\nowner: Ada\n---\n');
+  writeIn(folder, 'Projects/Task template.md', '---\nstatus:\n---\n');
+}
+
+function writeTask(folder: string, task: number, body: string): void {
+  const status = ['To do', 'In progress', 'Done'][task % 3];
+  const parent = task % 5 === 0 ? [] : [`parent: "[[Task ${task - (task % 5)}]]"`];
+  const properties = [`status: ${status}`, 'start: 2026-12-01', 'due: 2026-12-20', 'owner: Ada', ...parent];
+  writeIn(folder, `Projects/Big/Task ${task}.md`, ['---', ...properties, '---', body].join('\n'));
+}
+
+function writeIn(folder: string, path: string, text: string): void {
+  mkdirSync(dirname(join(folder, path)), { recursive: true });
+  writeFileSync(join(folder, path), text);
 }

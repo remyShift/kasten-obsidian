@@ -1,0 +1,67 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { dayName } from './dated-vault';
+
+export const PROJECT = 'Open drawers';
+const FOLDER = `Projects/${PROJECT}`;
+export const taskPath = (title: string) => `${FOLDER}/${title}.md`;
+
+/** Written as no tool would: what a move must leave alone, down to its line endings and its spaces. */
+export const ODD_TASK = [
+  '---',
+  'owner:   "Ada"   # until March',
+  'status: To do',
+  "due: '2027-01-15'",
+  'tags: [print,   labels]',
+  'history:',
+  '- 2026-12-01 To do',
+  '---',
+  '',
+  'status: To do is also in the text.  ',
+  '\t- [ ] déjà vu 🗃️',
+  '',
+].join('\r\n');
+
+const BYTE_ORDER_MARK = '﻿';
+
+/** Adds a project to a copy of the test vault: tasks in each column, on the timeline, and some hard to write into. */
+export function addProject(vaultDir: string, today: Date): void {
+  const day = (offset: number) => dayName(new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset));
+  const task = (properties: string[], body = '') => ['---', ...properties, '---', body].join('\n');
+  const notes: Record<string, string | Buffer> = {
+    [PROJECT]: task([
+      'columns: [To do, In progress, Done]',
+      'colors: ["To do: orange", "In progress: blue", "Done: green"]',
+      'template: "[[Drawer task]]"',
+    ]),
+    'Print the labels': ODD_TASK,
+    'Ask the lenders': task([
+      'status: In progress',
+      `start: ${day(-6)}`,
+      `due: ${day(2)}`,
+      'owner: Paul',
+      'history:',
+      `  - ${day(-6)} In progress`,
+    ]),
+    'Write to the museum': task([
+      'status: Done',
+      `start: ${day(-8)}`,
+      `due: ${day(-5)}`,
+      'parent: "[[Ask the lenders]]"',
+    ]),
+    'Insure the cards': task(['status: To do', `start: ${day(3)}`, `due: ${day(7)}`, 'parent: "[[Ask the lenders]]"']),
+    'Pick the room': task(['status: Done', `start: ${day(-12)}`, `due: ${day(-9)}`]),
+    'Paint the sign': task(['status: To do', `start: ${day(6)}`, `due: ${day(12)}`], 'One coat, then two.'),
+    'Marked by Windows': `${BYTE_ORDER_MARK}${task(['status: To do'])}`,
+    'Typed long ago': Buffer.from(task(['status: To do'], 'déjà vu'), 'latin1'),
+    'Room plan': 'Three tables along the [[Card catalogue]].',
+  };
+  for (const [title, text] of Object.entries(notes)) writeNote(vaultDir, taskPath(title), text);
+  writeNote(vaultDir, 'Projects/Task template.md', task(['status:', 'created: "{{date}}"', 'start:', 'due:']));
+  writeNote(vaultDir, 'Templates/Drawer task.md', task(['owner: Ada'], '# {{title}}\n'));
+}
+
+function writeNote(vaultDir: string, path: string, text: string | Buffer): void {
+  mkdirSync(dirname(join(vaultDir, path)), { recursive: true });
+  writeFileSync(join(vaultDir, path), text);
+}

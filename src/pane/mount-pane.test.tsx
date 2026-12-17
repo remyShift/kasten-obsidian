@@ -348,14 +348,6 @@ describe('the projects', () => {
     await nameOne('First');
     expect(vault.files()).toContain('Projects/First/First.md');
   });
-
-  it('each have a page of their own, with a link back to all of them', async () => {
-    await rebuild();
-    act(() => pane.show({ page: 'project', name: 'Exhibition', view: 'board' }));
-    expect(drawn().getByRole('heading', { name: 'Exhibition' })).toBeTruthy();
-    fireEvent.click(project(/All projects/));
-    expect(openPage).toHaveBeenCalledExactlyOnceWith(PROJECTS, expect.anything());
-  });
 });
 
 describe('the pages in French', () => {

@@ -18,6 +18,7 @@ const fr = {
       : 'Une note illisible manque dans Kasten.',
   andMore: (count: number) => `et ${count.toLocaleString('fr')} de plus`,
   missingNote: "Cette note n'est plus dans le vault.",
+  missingProject: "Ce projet n'est plus dans le vault.",
   settingsNotSaved: "Les réglages de Kasten n'ont pas pu être enregistrés.",
   openLastDaily: 'Ouvrir la dernière',
   dailyTrouble: {
@@ -43,6 +44,7 @@ const en: PaneMessages = {
       : `${count.toLocaleString('en')} notes that cannot be read are missing from Kasten.`,
   andMore: (count) => `and ${count.toLocaleString('en')} more`,
   missingNote: 'This note is no longer in the vault.',
+  missingProject: 'This project is no longer in the vault.',
   settingsNotSaved: "Kasten's settings could not be saved.",
   openLastDaily: 'Open the last one',
   dailyTrouble: {

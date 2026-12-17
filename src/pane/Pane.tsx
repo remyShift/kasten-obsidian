@@ -42,12 +42,12 @@ export function Pane(props: ShownPaneProps) {
 
 /** Only the page shown is worked out. */
 function PageOfVault({ page, index, ...props }: ShownPaneProps & { index: FilledIndex }) {
-  if (page.page === 'project') return <ProjectPage project={page} />;
-  if (page.page === 'projects') {
-    const { liveIndex, vault, hasFile, openPage } = props;
-    return <ProjectsPage {...{ index, liveIndex, vault, hasFile, openPage }} />;
-  }
-  return <DeskPage index={index} language={props.language} openTodaysDaily={props.openTodaysDaily} />;
+  const { language, openTodaysDaily, liveIndex, vault, hasFile, openPage } = props;
+  if (page.page === 'desk') return <DeskPage {...{ index, language, openTodaysDaily }} />;
+  const projects = { index, liveIndex, vault, hasFile, openPage };
+  if (page.page === 'projects') return <ProjectsPage {...projects} />;
+  // Keyed by its name: Back can go from one project to another, whose board is not the first one's.
+  return <ProjectPage key={page.name} project={page} language={language} {...projects} />;
 }
 
 interface TroubleProps {
