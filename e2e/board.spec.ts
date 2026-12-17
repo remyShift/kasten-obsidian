@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { dayName } from './testUtils/dated-vault';
@@ -263,6 +263,30 @@ test('the general template is created in a vault without one', async () => {
   await pane.getByRole('button', { name: 'Create “Task template” in Projects' }).click();
   await expect(pane.getByRole('link', { name: 'Task template', exact: true })).toBeVisible();
   expect(inVault('Projects/Task template.md')).toBe('---\nstatus:\ncreated: "{{date}}"\nstart:\ndue:\n---\n');
+});
+
+test('a task starts from the template created when the timeline reads the date it was created on', async () => {
+  const { pane, column, card } = main();
+  const settingsFile = join(obsidian.vaultDir, '.obsidian/plugins/kasten/data.json');
+  const before = existsSync(settingsFile) ? readFileSync(settingsFile) : null;
+  writeFileSync(settingsFile, JSON.stringify({ timelineStart: 'created', columns: ['To do', 'Packed'] }));
+  await expect(column('Packed')).toBeVisible();
+  await page.evaluate(() => app.vault.delete(app.vault.getFileByPath('Projects/Task template.md')!));
+  await pane.getByRole('button', { name: 'Create “Task template” in Projects' }).click();
+  await expect(pane.getByRole('link', { name: 'Task template', exact: true })).toBeVisible();
+  expect(inVault('Projects/Task template.md')).toBe('---\nstatus:\ncreated: "{{date}}"\ndue:\n---\n');
+
+  await column('Packed').getByRole('button', { name: '+ task' }).click();
+  await page.keyboard.type('Weigh the bags');
+  await page.keyboard.press('Enter');
+  await expect(card('Weigh the bags')).toBeVisible();
+  await pane.getByRole('link', { name: 'Timeline' }).click();
+  await expect(pane.getByRole('link', { name: /^Weigh the bags/ })).toBeInViewport();
+  await goBack();
+
+  if (before) writeFileSync(settingsFile, before);
+  else rmSync(settingsFile);
+  await expect(column('Packed')).toContainText('Weigh the bags');
 });
 
 test("the header leads to the plugin's settings, or says where they are when Obsidian does not open them", async () => {

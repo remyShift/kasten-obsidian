@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { LiveIndex } from '../live-index/live-index';
 import { liveVault } from '../testing/live-vault';
 import { createGeneralTemplateIn, createObsidianViewIn, createTaskTemplateIn } from './create-files';
+import { createTaskIn } from './create-task';
 
 const NOTES = {
   'Projects/Show/Show.md': '---\ncolumns: [To do, Done]\n---\n',
@@ -70,6 +71,13 @@ describe('the general template', () => {
     const { files, projects } = await started();
     expect(await createGeneralTemplateIn(projects)).toEqual({ ok: true });
     expect(files.contents['Projects/Task template.md']).toBe(TEMPLATE);
+  });
+
+  it('can start a task when the timeline reads the date it was created on', async () => {
+    const { files, projects } = await started({}, { own: { timelineStart: 'created' } });
+    expect(await createGeneralTemplateIn(projects)).toEqual({ ok: true });
+    expect(files.contents['Projects/Task template.md']).toBe('---\nstatus:\ncreated: "{{date}}"\ndue:\n---\n');
+    expect(await createTaskIn(projects, { project: 'Show', status: 'To do', title: 'Print' })).toEqual({ ok: true });
   });
 
   it('is refused when it is there, or when the settings name another', async () => {

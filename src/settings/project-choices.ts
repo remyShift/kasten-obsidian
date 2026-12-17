@@ -10,7 +10,7 @@ export interface ProjectChoices {
   projectsFolder: string;
   /** The folder of each project its new tasks go in; `/` for the project's own. */
   tasksFolder: string;
-  /** The path of the general template, in a folder. */
+  /** The path of the general template. */
   taskTemplate: string;
   templateMode: TemplateMode;
   columns: string[];
@@ -93,14 +93,9 @@ const ONE_DATE = new RefusedSetting((messages) => messages.sameDates);
 const hasOneDate = ({ timelineStart, timelineEnd }: ProjectChoices) =>
   (timelineStart || TIMELINE.start) === (timelineEnd || TIMELINE.end);
 
-/**
- * Kasten looks a name without a folder up as a link: in the templates folder, then among the projects. A note at the root
- * of the vault could then be passed over for another of its name.
- */
 function templateFrom(value: unknown): string {
   const path = textOf(value).normalize('NFC');
   if (path && !vaultSegments(path)) throw new RefusedSetting((messages) => messages.noSuchNote(path));
-  if (path && !path.includes('/')) throw new RefusedSetting((messages) => messages.noteAtRoot(path));
   return path;
 }
 

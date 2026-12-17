@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
+import { findProject } from '@/authoring/find-project';
 import type { PropertyChange } from '@/features/projects/projects-host';
 import type { LiveIndex } from '../live-index/live-index';
 import { liveVault } from '../testing/live-vault';
-import { findProject } from './find-project';
 import { saveColumnsIn } from './save-columns';
 
 const NOTE = 'Projects/Show/Show.md';

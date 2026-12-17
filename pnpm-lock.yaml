@@ -29,8 +29,8 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@remyshift/kasten':
-        specifier: 0.7.0
-        version: 0.7.0(@babel/core@7.29.20)(@playwright/test@1.66.0)(@types/node@26.6.12)(@types/react@19.3.4)
+        specifier: 0.7.1
+        version: 0.7.1(@babel/core@7.29.20)(@playwright/test@1.66.0)(@types/node@26.6.12)(@types/react@19.3.4)
       dayjs:
         specifier: 1.11.23
         version: 1.11.23
@@ -836,8 +836,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@remyshift/kasten@0.7.0':
-    resolution: {integrity: sha512-50prBFoTSuvdWMAj7ArXcoymW+R5NTpUh7UIPh9wO+BMyJ7Y0L/6xFdsV/D69RGJhFm07G+qQjE226mxjZpzAA==}
+  '@remyshift/kasten@0.7.1':
+    resolution: {integrity: sha512-y0odAEsKN4N7j90h0M/cj/Y2bP++CHMYZUD0Cw53E9Zz8fGNw4sVvI31ySEDUgKvuhdQHNJBEHy1bbP805/F6w==}
     engines: {node: '>=26'}
     hasBin: true
 
@@ -4145,7 +4145,7 @@ snapshots:
     dependencies:
       playwright: 1.66.0
 
-  '@remyshift/kasten@0.7.0(@babel/core@7.29.20)(@playwright/test@1.66.0)(@types/node@26.6.12)(@types/react@19.3.4)':
+  '@remyshift/kasten@0.7.1(@babel/core@7.29.20)(@playwright/test@1.66.0)(@types/node@26.6.12)(@types/react@19.3.4)':
     dependencies:
       '@codemirror/commands': 6.11.2
       '@codemirror/lang-markdown': 6.5.3

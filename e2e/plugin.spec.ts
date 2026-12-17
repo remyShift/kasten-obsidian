@@ -473,11 +473,6 @@ test('the settings of the projects change the list at once, refuse what the vaul
   await expect(row('Projects folder')).toContainText('The vault has no folder “Nowhere”.');
   await fill('Board columns', 'Open, Open');
   await expect(row('Board columns')).toContainText('“Open” is there twice.');
-  await row('General template').locator('.combobox-button').click();
-  await settings.keyboard.type('Welcome');
-  await expect(settings.locator('.suggestion-item')).toHaveText('Welcome');
-  await settings.keyboard.press('Enter');
-  await expect(row('General template')).toContainText('“Welcome.md” is at the root of the vault.');
   await row('Projects folder').scrollIntoViewIfNeeded();
   await settings.screenshot({ path: join(CAPTURES, 'settings-projects-refused.png') });
   await expect(field('Projects folder')).toHaveValue('Nowhere');
@@ -494,6 +489,11 @@ test('the settings of the projects change the list at once, refuse what the vaul
     }),
   ).toPass();
 
+  await row('General template').locator('.combobox-button').click();
+  await settings.keyboard.type('Welcome');
+  await expect(settings.locator('.suggestion-item')).toHaveText('Welcome');
+  await settings.keyboard.press('Enter');
+  await expect(() => expect(savedSettings()).toMatchObject({ taskTemplate: 'Welcome.md' })).toPass();
   await fill('Projects folder', '');
   await row('General template').locator('.combobox-clear-button').click();
   await expect(() => expect(savedSettings()).toMatchObject({ projectsFolder: '', taskTemplate: '' })).toPass();
