@@ -10,7 +10,7 @@ import {
   TEST_VAULT,
   type OpenedObsidian,
 } from './testUtils/obsidian';
-import { addProject, ODD_TASK, PROJECT, taskPath } from './testUtils/project-vault';
+import { addProject, BARE_PROJECT, ODD_TASK, PROJECT, taskPath } from './testUtils/project-vault';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -55,6 +55,8 @@ const openBeside = (title: string) =>
     await leaf.openFile(app.vault.getFileByPath(path)!, { state: { mode: 'source', source: true } });
   }, taskPath(title));
 const closeNotes = () => page.evaluate(() => app.workspace.detachLeavesOfType('markdown'));
+const goBack = () => page.evaluate(() => void app.commands.executeCommandById('app:go-back'));
+const inVault = (path: string) => readFileSync(join(obsidian.vaultDir, path), 'utf8');
 const openFile = () => page.evaluate(() => app.workspace.getActiveFile()?.path ?? null);
 
 test("a project's board has its columns in their colours, and its cards", async () => {
@@ -167,7 +169,7 @@ test('a task created starts from both templates, and a name already taken is ref
 test('a card opens its note in the tab, and Back returns to the board', async () => {
   await main().pane.getByRole('link', { name: 'Details of Hang the posters' }).click();
   await expect.poll(openFile).toBe(taskPath('Tasks/Hang the posters'));
-  await page.evaluate(() => app.commands.executeCommandById('app:go-back'));
+  await goBack();
   await expect(main().card('Hang the posters')).toBeVisible();
 });
 
@@ -189,6 +191,99 @@ test('the timeline has a bar for each dated task, around today, and the others i
   await expect(chart.getByRole('link', { name: /^Ask the lenders/ })).toBeInViewport();
   await pane.getByRole('link', { name: 'Board' }).click();
   await expect(main().column('To do')).toBeVisible();
+});
+
+test("the columns and their colours are set in a dialog, which changes their lines of the project's note alone", async () => {
+  const { pane, column } = main();
+  const before = onDisk(PROJECT).toString();
+  await pane.getByRole('button', { name: 'Columns' }).click();
+  const dialog = pane.getByRole('dialog', { name: 'Board columns' });
+  await expect(dialog).toBeVisible();
+  await page.screenshot({ path: join(CAPTURES, 'board-columns.png') });
+  await dialog.getByRole('combobox', { name: 'Colour of To do' }).selectOption('purple');
+  await dialog.getByRole('button', { name: '+ column' }).click();
+  await dialog.getByRole('textbox', { name: 'Column 4' }).fill('On hold');
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(column('To do')).toHaveAttribute('data-color', 'purple');
+  await expect(column('On hold')).toBeVisible();
+  expect(onDisk(PROJECT).toString()).toBe(
+    before
+      .replace('columns: [To do, In progress, Done]', 'columns:\n  - To do\n  - In progress\n  - Done\n  - On hold')
+      .replace(/colors: .*/, 'colors:\n  - "To do: purple"\n  - "In progress: blue"\n  - "Done: green"'),
+  );
+});
+
+test("Obsidian's shortcuts wait until the dialog is closed, which Escape does", async () => {
+  await pressBehindDialog(page);
+});
+
+test('columns changed meanwhile are not written over, and the dialog says it', async () => {
+  const { pane, column } = main();
+  await pane.getByRole('button', { name: 'Columns' }).click();
+  const dialog = pane.getByRole('dialog');
+  await page.evaluate(async (path) => {
+    await app.vault.process(app.vault.getFileByPath(path)!, (text) => text.replace('- On hold', '- Waiting'));
+  }, taskPath(PROJECT));
+  const changed = onDisk(PROJECT);
+  await dialog.getByRole('textbox', { name: 'Column 4' }).fill('Later');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog.getByRole('alert')).toContainText('changed in Obsidian meanwhile');
+  await expect(column('Waiting')).toBeAttached();
+  expect(onDisk(PROJECT).equals(changed)).toBe(true);
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+});
+
+test('a project without them gets its Bases file and its template, which open in Obsidian', async () => {
+  const { pane } = main();
+  await pane.getByRole('link', { name: /All projects/ }).click();
+  await pane
+    .locator('main')
+    .getByRole('link', { name: new RegExp(`^${BARE_PROJECT}`) })
+    .click();
+  await pane.getByRole('button', { name: 'Create a template for this project' }).click();
+  await pane.getByRole('link', { name: `Task template - ${BARE_PROJECT}` }).click();
+  await expect.poll(openFile).toBe(`Templates/Task template - ${BARE_PROJECT}.md`);
+  await goBack();
+  const folder = `Projects/${BARE_PROJECT}`.normalize('NFD');
+  expect(inVault(`${folder}/${BARE_PROJECT}.md`)).toContain(
+    `template: "[[Templates/Task template - ${BARE_PROJECT}]]"`,
+  );
+
+  await pane.getByRole('button', { name: 'Create the Obsidian view' }).click();
+  await pane.getByRole('link', { name: /^Obsidian view/ }).click();
+  await expect(page.locator('.workspace-leaf.mod-active .bases-view')).toBeVisible();
+  await goBack();
+  await expect(pane.getByRole('heading', { name: BARE_PROJECT })).toBeVisible();
+});
+
+test('the general template is created in a vault without one', async () => {
+  const { pane } = main();
+  await page.evaluate(() => app.vault.delete(app.vault.getFileByPath('Projects/Task template.md')!));
+  await pane.getByRole('button', { name: 'Create “Task template” in Projects' }).click();
+  await expect(pane.getByRole('link', { name: 'Task template', exact: true })).toBeVisible();
+  expect(inVault('Projects/Task template.md')).toBe('---\nstatus:\ncreated: "{{date}}"\nstart:\ndue:\n---\n');
+});
+
+test("the header leads to the plugin's settings, or says where they are when Obsidian does not open them", async () => {
+  const { pane } = main();
+  const opened = page.context().waitForEvent('page');
+  await pane.getByRole('link', { name: 'change' }).click();
+  const settings = await opened;
+  await expect(settings.getByText('Excluded folders')).toBeVisible();
+  await settings.close();
+
+  await page.evaluate(() => {
+    const { setting } = app;
+    Object.assign(app, { setting: undefined });
+    window.setTimeout(() => Object.assign(app, { setting }), 1_000);
+  });
+  await pane.getByRole('link', { name: 'change' }).click();
+  await expect(page.locator('.notice')).toContainText('Settings → Kasten');
+  await page.waitForFunction(() => app.setting !== undefined);
+  await goBack();
+  await goBack();
+  await expect(pane.getByRole('heading', { name: PROJECT })).toBeVisible();
 });
 
 test('in a narrow pane, the columns keep their width and scroll', async () => {
@@ -223,6 +318,7 @@ test('in a window of its own, a card moves and the timeline is drawn', async () 
   await expect(card('Insure the cards').locator('xpath=..')).not.toHaveAttribute('data-pending');
   expect(await columnsSeen()).toEqual(['To do', 'Done']);
   expect(onDisk('Insure the cards').toString()).toContain('status: Done');
+  await pressBehindDialog(popout);
   await pane.getByRole('link', { name: 'Timeline' }).click();
   await expect(pane.getByRole('link', { name: /^Insure the cards/ })).toBeInViewport();
   const closed = popout.waitForEvent('close');
@@ -258,6 +354,23 @@ async function followCard(window: Page, title: string): Promise<() => Promise<st
       kastenFollow.isOn = false;
       return kastenFollow.seen;
     });
+}
+
+/** Cmd+P with the dialog of the columns open, then once Escape has closed it. */
+async function pressBehindDialog(window: Page): Promise<void> {
+  const { pane } = drawnIn(window);
+  const palettes = () => Promise.all([page, window].map((one) => one.locator('.prompt').count()));
+  await pane.getByRole('button', { name: 'Columns' }).click();
+  await expect(pane.getByRole('dialog')).toBeVisible();
+  await window.keyboard.press('ControlOrMeta+p');
+  await window.waitForTimeout(300);
+  expect(await palettes()).toEqual([0, 0]);
+  await window.keyboard.press('Escape');
+  await expect(pane.getByRole('dialog')).toBeHidden();
+  await window.keyboard.press('ControlOrMeta+p');
+  await expect.poll(async () => (await palettes()).some((count) => count > 0)).toBe(true);
+  for (const one of [page, window]) if (await one.locator('.prompt').count()) await one.keyboard.press('Escape');
+  await expect.poll(palettes).toEqual([0, 0]);
 }
 
 /** Picks a card up and holds it over a column, until the mouse is let go. */

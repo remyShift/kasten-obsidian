@@ -58,7 +58,7 @@ beforeEach(() => {
 });
 
 function mountedIn(element: HTMLElement, language: Language) {
-  const opened = { openNote, openPage, openTodaysDaily };
+  const opened = { openNote, openPage, openTodaysDaily, openSettings: () => {}, followDialog: () => () => {} };
   const hasFile = (path: string) => vault.files().includes(path);
   return mountPane(element, { css: CSS, liveIndex, language, vault: vaultAccess(vault), hasFile, ...opened });
 }

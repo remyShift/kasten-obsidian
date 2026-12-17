@@ -9,6 +9,7 @@ import {
   Notice,
   Plugin,
   PluginSettingTab,
+  Scope,
   TFile,
   type App,
   type Vault,
@@ -69,6 +70,8 @@ export default class KastenPlugin extends Plugin {
       hasFile: (path) => this.app.vault.getFileByPath(path) !== null,
       openNote: (path, event) => void this.openNote(path, event),
       openTodaysDaily: (event) => this.openTodaysDaily(event),
+      openSettings: () => this.openSettings(),
+      followDialog: () => this.silenceShortcuts(),
     };
     const comeBack = () => void liveIndex.followSettings();
     this.registerView(VIEW_TYPE, (leaf) => new KastenView(leaf, { pane, name: messages.name, comeBack }));
@@ -123,6 +126,21 @@ export default class KastenPlugin extends Plugin {
     await this.openNote(path.normalize('NFC'), event);
   }
 
+  /** Obsidian's public API opens no settings: without this way of its own, a message says where they are (docs/adr/0012). */
+  private openSettings() {
+    const { setting } = this.app as AppWithSettings;
+    if (!setting?.open || !setting.openTabById) return void new Notice(this.messages.settingsElsewhere);
+    setting.open();
+    setting.openTabById(this.manifest.id);
+  }
+
+  /** Keeps Obsidian's shortcuts from acting behind a dialog of the pane, until what it gives back is called. */
+  private silenceShortcuts() {
+    const scope = new Scope();
+    this.app.keymap.pushScope(scope);
+    return () => this.app.keymap.popScope(scope);
+  }
+
   private follow(record: (event: VaultEvent) => void) {
     const { vault } = this.app;
     const written = (file: unknown) => {
@@ -154,6 +172,8 @@ export default class KastenPlugin extends Plugin {
     await workspace.revealLeaf(leaf);
   }
 }
+
+type AppWithSettings = App & { setting?: { open?: () => void; openTabById?: (id: string) => void } };
 
 /** What every tab draws with; each opens its pages itself. */
 type TabProps = Omit<PaneProps, 'openPage'>;

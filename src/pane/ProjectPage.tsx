@@ -19,7 +19,8 @@ interface ProjectPageProps extends ProjectsPageProps {
 }
 
 /** A project's board or timeline. Going from one to the other works nothing out again. */
-export function ProjectPage({ project, index, liveIndex, vault, hasFile, openPage, language }: ProjectPageProps) {
+export function ProjectPage({ project, language, index, hasFile, ...given }: ProjectPageProps) {
+  const { vault } = given;
   const { name, view } = project;
   const workOut = useCallback(() => {
     const { db, settings } = index;
@@ -29,7 +30,7 @@ export function ProjectPage({ project, index, liveIndex, vault, hasFile, openPag
   if (!shown) return null;
   if (!shown.result) return <MissingProject name={name} language={language} />;
   return (
-    <PluginProjectsHost liveIndex={liveIndex} vault={vault} openPage={openPage} redraw={redraw}>
+    <PluginProjectsHost {...given} redraw={redraw}>
       <View board={shown.result} view={view} dates={index.settings.projects.timeline} />
     </PluginProjectsHost>
   );

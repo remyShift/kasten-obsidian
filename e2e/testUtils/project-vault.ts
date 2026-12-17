@@ -22,6 +22,10 @@ export const ODD_TASK = [
   '',
 ].join('\r\n');
 
+/** A project without a Bases file nor a template, its accents apart from their letters, as some disks and programs write them. */
+export const BARE_PROJECT = 'Été à Séoul';
+const BARE_FOLDER = `Projects/${BARE_PROJECT.normalize('NFD')}`;
+
 const BYTE_ORDER_MARK = '﻿';
 
 /** Adds a project to a copy of the test vault: tasks in each column, on the timeline, and some hard to write into. */
@@ -57,6 +61,7 @@ export function addProject(vaultDir: string, today: Date): void {
     'Room plan': 'Three tables along the [[Card catalogue]].',
   };
   for (const [title, text] of Object.entries(notes)) writeNote(vaultDir, taskPath(title), text);
+  writeNote(vaultDir, `${BARE_FOLDER}/Pack.md`, task(['status: To do']));
   writeNote(vaultDir, 'Projects/Task template.md', task(['status:', 'created: "{{date}}"', 'start:', 'due:']));
   writeNote(vaultDir, 'Templates/Drawer task.md', task(['owner: Ada'], '# {{title}}\n'));
 }

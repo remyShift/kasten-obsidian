@@ -1,20 +1,15 @@
 import { createProject, ProjectExistsError } from '@/authoring/projects';
-import { InvalidNotePathError, NoteExistsError, type VaultAccess } from '@/authoring/vault-access';
+import { InvalidNotePathError, NoteExistsError } from '@/authoring/vault-access';
 import type { ProjectActions } from '@/features/projects/projects-host';
 import { findProjectsFolder, projectsFolderName } from '@/vault-index/projects';
-import type { FilledIndex, LiveIndex } from '../live-index/live-index';
-import { refusalFor } from './refusal';
+import type { FilledIndex } from '../live-index/live-index';
+import { refusalFor, type ProjectsVault } from './answer';
 
 const REFUSALS = [
   [ProjectExistsError, 'exists'],
   [NoteExistsError, 'exists'],
   [InvalidNotePathError, 'invalid'],
 ] as const;
-
-export interface ProjectsVault {
-  liveIndex: Pick<LiveIndex, 'getSnapshot' | 'catchUp'>;
-  vault: VaultAccess;
-}
 
 /**
  * Creates the project's folder with its note and its Bases file, as the site does, in the projects folder or the one a

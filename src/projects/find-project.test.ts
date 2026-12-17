@@ -24,23 +24,28 @@ const NOTES = {
 describe('a project found by its name', () => {
   it('comes with what Kasten writes its tasks from: its folders, its properties and the names taken in it', async () => {
     const project = await found(NOTES, 'Show');
-    expect(project).toMatchObject({
+    expect(project?.ref).toMatchObject({
       name: 'Show',
       folder: 'Projects/Show',
       root: 'Projects',
       properties: { template: '[[Card]]' },
     });
-    expect(project?.notes?.toSorted()).toEqual([
+    expect(project?.ref.notes?.toSorted()).toEqual([
       'Projects/Show/Labels.md',
       'Projects/Show/Papers/Loan.md',
       'Projects/Show/Show.md',
     ]);
   });
 
+  it('comes with its board', async () => {
+    const project = await found(NOTES, 'Show');
+    expect(project?.board.tasks.map(({ title }) => title)).toEqual(['Labels']);
+  });
+
   it("finds a note by a link's target, as the vault's links do", async () => {
     const project = await found(NOTES, 'Show');
-    expect(project?.findNote?.('Card')).toBe('Archive/Card.md');
-    expect(project?.findNote?.('Nowhere')).toBeNull();
+    expect(project?.ref.findNote?.('Card')).toBe('Archive/Card.md');
+    expect(project?.ref.findNote?.('Nowhere')).toBeNull();
   });
 
   it.each(['Gone', '', 'Show/Papers', '.obsidian'])('is none for a name no project has: "%s"', async (name) => {
