@@ -8,10 +8,21 @@ A click on a link goes to its page in the same tab. With Cmd or Ctrl held down, 
 
 "Open the desk", behind the ribbon's icon, and "Open the projects" take the tab already on that page, else the first Kasten tab there is, where Back returns to the page it left. They open a tab only when there is none.
 
+The note open in the panel of a project is part of its page (`peek`, its path). So Back closes the panel or returns to the card before, the note itself opens in the tab and Back returns to the board with its panel, and a tab left with its panel open comes back with it. When only the panel changes, the page stays as far down as it was. A path the project no longer has shows the board alone.
+
+## Changes not saved yet
+
+The panel can hold changes that are not saved. Every way out of the page that is Kasten's asks before it drops them: its links, Escape, the ribbon's icon and the plugin's commands. `TabPanel` (`src/pane/tab-panel.ts`) holds the question, and the view puts it in a window of Obsidian's. Kasten's own `confirm` has to answer at once, which such a window cannot: here it always says yes, and the tab asks where the click arrives. What opens a new tab or the settings leaves nothing, and is not asked about. Obsidian's own ways out, its Back, its file list or the cross of the tab, drop the changes without a word: they are left as Obsidian has them.
+
+Obsidian takes Cmd+S before the pane hears of it. The view has a `Scope` of its own for that key and for Escape, which asks the panel whether the key was for it. Otherwise it goes on its way.
+
+## Opening and waiting
+
 Obsidian opens a view before it says what its state is. The pane waits for it and draws nothing meanwhile: a tab left on the projects would otherwise show the desk for an instant.
 
 ## Considered Options
 
+- **The system's own box for the question (`window.confirm`), which can answer at once:** rejected by the owner. Obsidian's review refuses it, and lets it through only under another spelling.
 - **A kind of tab per page:** rejected. Going from the desk to the projects would replace one view with another, with the index read again by each, and a tab open since 0.1.3 would be the desk's only.
 - **The page kept by the pane, with its own Back button:** rejected. Obsidian's would leave Kasten altogether, and the page would be lost at each start.
 - **The ribbon's icon bringing forward the tab as it is:** rejected. It is named "Open the desk", and would open a project.

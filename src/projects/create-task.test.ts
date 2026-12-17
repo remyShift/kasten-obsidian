@@ -70,6 +70,34 @@ describe('a task created', () => {
   });
 });
 
+describe('a sub-task', () => {
+  const PARENT = 'Projects/Show/Labels.md';
+  const NOTES = { [PARENT]: '---\nstatus: To do\n---\n', 'Projects/Other/Far.md': '---\nstatus: To do\n---\n' };
+  const createUnder = async (parent: string) => {
+    const { files, projects, ...live } = await liveVault(NOTES);
+    ({ liveIndex } = live);
+    const outcome = await createTaskIn(projects, { project: 'Show', status: 'To do', title: 'Print', parent });
+    return { outcome, files };
+  };
+
+  it('names its parent in its note', async () => {
+    const { outcome, files } = await createUnder(PARENT);
+    expect(outcome).toEqual({ ok: true });
+    expect(files.contents['Projects/Show/Tasks/Print.md']).toContain('parent: "[[Projects/Show/Labels|Labels]]"');
+  });
+
+  it.each(['Projects/Show/Gone.md', 'Projects/Other/Far.md'])(
+    'is not created under a note that is not a task of its project: %s',
+    async (parent) => {
+      const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const { outcome, files } = await createUnder(parent);
+      expect(outcome).toEqual({ ok: false, refused: 'failed' });
+      expect(files.contents).toEqual(NOTES);
+      logged.mockRestore();
+    },
+  );
+});
+
 describe('a task refused writes nothing', () => {
   it.each([
     ['another note of the project has its name, whatever its case and its folder', 'PRINT labels'],

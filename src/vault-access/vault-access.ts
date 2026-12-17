@@ -8,7 +8,7 @@ import {
 import { vaultSegments } from '@/shared/vault-path';
 
 /**
- * What reading and writing need of Obsidian, which `src/main.ts` gives. Paths are those Obsidian lists, spelled the
+ * What reading and writing need of Obsidian, which `src/obsidian/` gives. Paths are those Obsidian lists, spelled the
  * same; nothing under a hidden folder is listed.
  */
 export interface VaultFiles {
@@ -24,7 +24,7 @@ export interface VaultFiles {
 
 const BYTE_ORDER_MARK = '\uFEFF';
 /** What Obsidian leaves where the bytes of a file are not UTF-8: writing the text back would damage the note. */
-const UNDECODED = '\uFFFD';
+export const UNDECODED = '\uFFFD';
 
 /** The vault as Kasten's authoring reads and writes it (its ADR 0040), over Obsidian's API (docs/adr/0010). */
 export function vaultAccess(vault: VaultFiles): VaultAccess {

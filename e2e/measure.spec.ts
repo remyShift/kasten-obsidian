@@ -71,6 +71,13 @@ test('the index on a large vault', async () => {
     );
     await report(page, 'a task of the board modified');
 
+    await openBoard(page, { peek: `Projects/Big/Task ${TASKS - 1}.md` });
+    await page.locator('.kasten-host .note-prose').waitFor();
+    await repeat(page, (round) =>
+      app.vault.modify(app.vault.getFileByPath(`Folder 1/Note ${round * 20 + 1}.md`)!, `Then ${round}. [[Note 3]]`),
+    );
+    await report(page, 'a note modified, a panel open');
+
     await page.reload();
     await page.waitForFunction(() => performance.getEntriesByName('kasten:rebuild').length > 0);
     const startup = await page.evaluate(() => performance.getEntriesByName('kasten:rebuild').at(-1)!.duration);
@@ -80,11 +87,11 @@ test('the index on a large vault', async () => {
   }
 });
 
-async function openBoard(page: Page): Promise<void> {
-  await page.evaluate(() =>
-    app.workspace
-      .getLeavesOfType('kasten-desk')[0]!
-      .setViewState({ type: 'kasten-desk', state: { page: 'project', name: 'Big', view: 'board' }, active: true }),
+async function openBoard(page: Page, panel: { peek?: string } = {}): Promise<void> {
+  await page.evaluate(
+    (state) =>
+      app.workspace.getLeavesOfType('kasten-desk')[0]!.setViewState({ type: 'kasten-desk', state, active: true }),
+    { page: 'project', name: 'Big', view: 'board', ...panel },
   );
   await page
     .locator('.kasten-host')

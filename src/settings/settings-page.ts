@@ -24,7 +24,7 @@ export interface TextField {
 }
 
 /**
- * What the settings tab shows, in the shape Obsidian draws by itself (its `getSettingDefinitions`): `src/main.ts` only
+ * What the settings tab shows, in the shape Obsidian draws by itself (its `getSettingDefinitions`): `src/obsidian/settings-tab.ts` only
  * hands it over.
  */
 export function settingsPage(options: SettingsPageOptions) {

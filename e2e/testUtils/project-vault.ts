@@ -66,6 +66,40 @@ export function addProject(vaultDir: string, today: Date): void {
   writeNote(vaultDir, 'Templates/Drawer task.md', task(['owner: Ada'], '# {{title}}\n'));
 }
 
+/** A task with something of all that Obsidian draws, whose text is read in the panel. */
+export const ILLUSTRATED = 'Choose the frames';
+export const ILLUSTRATED_TEXT = [
+  'Two sizes, as for the [[Card catalogue]] and [the lenders](Ask%20the%20lenders.md), not [[A note never written]].',
+  'Prices are on [the site](https://example.com/frames). #frames[^1]',
+  '',
+  '- [x] Measure the wall',
+  '\t- [ ] Both sides of it',
+  '- [ ] Order the glass',
+  '',
+  '| Frame | Price |',
+  '| ----- | ----: |',
+  '| Oak   |  12.5 |',
+  '| Ash   |     9 |',
+  '',
+  '> [!tip] Cheaper by ten',
+  '> The framer takes a tenth off.',
+  '',
+  'The margin is $\\frac{25}{2n}$ on each side.',
+  '',
+  '```js',
+  'const frames = 12;',
+  '```',
+  '',
+  '![[Room plan]]',
+  '',
+  '[^1]: Asked twice.',
+  '',
+].join('\n');
+
+export function addIllustratedTask(vaultDir: string): void {
+  writeNote(vaultDir, taskPath(ILLUSTRATED), `---\nstatus: To do\nowner: Paul\n---\n${ILLUSTRATED_TEXT}`);
+}
+
 function writeNote(vaultDir: string, path: string, text: string | Buffer): void {
   mkdirSync(dirname(join(vaultDir, path)), { recursive: true });
   writeFileSync(join(vaultDir, path), text);

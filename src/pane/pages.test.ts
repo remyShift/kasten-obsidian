@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pageFrom, samePage, type Page } from './pages';
+import { pageFrom, samePage, withoutPanel, type Page } from './pages';
 
 describe('the page a tab was left on', () => {
   it.each<Page>([
@@ -7,6 +7,7 @@ describe('the page a tab was left on', () => {
     { page: 'projects' },
     { page: 'project', name: 'Exhibition', view: 'board' },
     { page: 'project', name: 'Exhibition', view: 'timeline' },
+    { page: 'project', name: 'Exhibition', view: 'board', peek: 'Projects/Exhibition/Labels.md' },
   ])('is the one Obsidian saved: %j', (page) => {
     expect(pageFrom(JSON.parse(JSON.stringify(page)))).toEqual(page);
   });
@@ -22,6 +23,11 @@ describe('the page a tab was left on', () => {
     const state = { page: 'project', name: 'Exhibition', view: 'calendar' };
     expect(pageFrom(state)).toEqual({ page: 'project', name: 'Exhibition', view: 'board' });
   });
+
+  it.each([null, 3, ''])('has no panel open when the note in it is not one: %j', (peek) => {
+    const board: Page = { page: 'project', name: 'Exhibition', view: 'board' };
+    expect(pageFrom({ ...board, peek })).toEqual(board);
+  });
 });
 
 describe('two pages', () => {
@@ -32,5 +38,12 @@ describe('two pages', () => {
     expect(samePage(board, { view: 'board', name: 'Exhibition', page: 'project' })).toBe(true);
     expect(samePage(board, { ...board, name: 'Reading list' })).toBe(false);
     expect(samePage(board, { ...board, view: 'timeline' })).toBe(false);
+    expect(samePage(board, { ...board, peek: 'Projects/Exhibition/Labels.md' })).toBe(false);
   });
+});
+
+it('a page without its panel is the board or the timeline beside it', () => {
+  const board: Page = { page: 'project', name: 'Exhibition', view: 'timeline' };
+  expect(withoutPanel({ ...board, peek: 'Projects/Exhibition/Labels.md' })).toEqual(board);
+  expect(withoutPanel({ page: 'desk' })).toEqual({ page: 'desk' });
 });

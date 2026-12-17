@@ -1,0 +1,167 @@
+import { debounce, getLanguage, Keymap, moment, Notice, Plugin, Scope, TFile, type App } from 'obsidian';
+import { isLanguage, type Language } from '@/shared/i18n/language';
+import { todaysDaily } from '../daily/todays-daily';
+import { LiveIndex } from '../live-index/live-index';
+import type { VaultEvent } from '../live-index/vault-notes';
+import { paneMessagesFor } from '../pane/messages';
+import { DESK, pageFrom, PROJECTS, samePage, type Page } from '../pane/pages';
+import { teachDatesOf } from '../settings/date-locale';
+import { settingsMessagesFor } from '../settings/messages';
+import { SettingsStore } from '../settings/settings-store';
+import { readVaultSettings } from '../settings/vault-settings';
+import { vaultAccess } from '../vault-access/vault-access';
+import { KastenSettingTab } from './settings-tab';
+import { textDrawer } from './text-drawer';
+import { noteAt, vaultFile, vaultFiles } from './vault-files';
+import { ICON, KastenView, tabOn, VIEW_TYPE, type TabProps } from './view';
+
+/** A name being typed changes the settings at each key: the vault is read again once it stops. */
+const TYPING_PAUSE_MS = 500;
+
+/** What the plugin adds to Obsidian, and what the rest of it takes from there (docs/adr/0001). */
+export default class KastenPlugin extends Plugin {
+  private readonly language: Language = languageOfObsidian();
+  private readonly messages = paneMessagesFor(this.language);
+  private readonly liveIndex = new LiveIndex({
+    vault: { list: () => this.app.vault.getMarkdownFiles().map((file) => vaultFile(this.app.vault, file)) },
+    readSettings: () => this.readSettings(),
+  });
+  private readonly vaultAccess = vaultAccess(vaultFiles(this.app));
+  private readonly store = new SettingsStore({
+    messages: settingsMessagesFor(this.language),
+    save: (saved) => this.saveData(saved).catch(() => void new Notice(this.messages.settingsNotSaved)),
+    apply: debounce(() => void this.liveIndex.rebuild(), TYPING_PAUSE_MS, true),
+  });
+  /** Not `settingTab`: Obsidian keeps its own under that name, and empties it when the plugin is turned off. */
+  private readonly settingsOnScreen = new KastenSettingTab(this, this.store, this.language);
+
+  override async onload() {
+    const { liveIndex, messages, language, store } = this;
+    teachDatesOf(moment.locale(), moment.localeData());
+    this.register(() => liveIndex.close());
+    store.load(await this.loadData());
+
+    const pane: TabProps = {
+      liveIndex,
+      language,
+      vault: this.vaultAccess,
+      texts: textDrawer(this.app),
+      hasFile: (path) => this.app.vault.getFileByPath(path) !== null,
+      askToDelete: (path) => this.askToDelete(path),
+      openNote: (path, event) => void this.openNote(path, event),
+      openTodaysDaily: (event) => this.openTodaysDaily(event),
+      openSettings: () => this.openSettings(),
+      followDialog: () => this.silenceShortcuts(),
+    };
+    const comeBack = () => void liveIndex.followSettings();
+    this.registerView(VIEW_TYPE, (leaf) => new KastenView(leaf, { pane, messages, comeBack }));
+    this.addRibbonIcon(ICON, messages.openDesk, () => void this.openTab(DESK));
+    this.addCommand({ id: 'open-desk', name: messages.openDesk, callback: () => void this.openTab(DESK) });
+    this.addCommand({ id: 'open-projects', name: messages.openProjects, callback: () => void this.openTab(PROJECTS) });
+    this.addCommand({
+      id: 'rebuild-index',
+      name: messages.rebuildIndex,
+      callback: () => void liveIndex.rebuild(),
+    });
+    this.addSettingTab(this.settingsOnScreen);
+    // Before the layout is ready, Obsidian sends a `create` for every file it loads.
+    this.app.workspace.onLayoutReady(() => {
+      this.follow((event) => liveIndex.record(event));
+      void liveIndex.rebuild();
+    });
+  }
+
+  /**
+   * The settings file was written from outside, by a sync for example. The rows on screen stand for the settings before:
+   * they are drawn again at once, without waiting for the vault to be read.
+   */
+  override async onExternalSettingsChange() {
+    this.store.load(await this.loadData());
+    this.settingsOnScreen.update();
+    void this.liveIndex.rebuild();
+  }
+
+  private readSettings() {
+    const { vault } = this.app;
+    // Obsidian's own files are hidden from the vault's index: only its adapter reads them.
+    return readVaultSettings((path) => vault.adapter.read(`${vault.configDir}/${path}`), {
+      locale: moment.locale(),
+      own: this.store.settings,
+    });
+  }
+
+  private async openNote(path: string, event: MouseEvent) {
+    // Never by its name alone (`openLinkText`), which creates the note when it is gone.
+    const file = noteAt(this.app.vault, path);
+    if (file) await this.app.workspace.getLeaf(Keymap.isModEvent(event)).openFile(file);
+    else new Notice(this.messages.missingNote);
+  }
+
+  /** The question is Obsidian's own, and the note goes where its settings say. */
+  private async askToDelete(path: string) {
+    const file = noteAt(this.app.vault, path);
+    if (!file) throw new Error(`No note at ${path}`);
+    return this.app.fileManager.promptForDeletion(file);
+  }
+
+  /** Obsidian's own settings are read at the click: they decide what is written, and may have changed since. */
+  private async openTodaysDaily(event: MouseEvent) {
+    const notes = () => this.app.vault.getMarkdownFiles().map(({ path }) => path);
+    const path = await todaysDaily({ ...this.vaultAccess, notes }, await this.readSettings(), new Date());
+    await this.openNote(path.normalize('NFC'), event);
+  }
+
+  /** Obsidian's public API opens no settings: without this way of its own, a message says where they are (docs/adr/0012). */
+  private openSettings() {
+    const { setting } = this.app as AppWithSettings;
+    if (!setting?.open || !setting.openTabById) return void new Notice(this.messages.settingsElsewhere);
+    setting.open();
+    setting.openTabById(this.manifest.id);
+  }
+
+  /** Keeps Obsidian's shortcuts from acting behind a dialog of the pane, until what it gives back is called. */
+  private silenceShortcuts() {
+    const scope = new Scope();
+    this.app.keymap.pushScope(scope);
+    return () => this.app.keymap.popScope(scope);
+  }
+
+  private follow(record: (event: VaultEvent) => void) {
+    const { vault } = this.app;
+    const written = (file: unknown) => {
+      if (file instanceof TFile) record({ kind: 'written', file: vaultFile(vault, file) });
+    };
+    this.registerEvent(vault.on('create', written));
+    this.registerEvent(vault.on('modify', written));
+    // A renamed or deleted folder sends an event for itself, left out here, and one for each file it holds.
+    this.registerEvent(
+      vault.on('rename', (file, from) => {
+        if (file instanceof TFile)
+          record({ kind: 'renamed', from: from.normalize('NFC'), file: vaultFile(vault, file) });
+      }),
+    );
+    this.registerEvent(
+      vault.on('delete', (file) => {
+        if (file instanceof TFile) record({ kind: 'deleted', path: file.path.normalize('NFC') });
+      }),
+    );
+  }
+
+  /** In the tab already on this page, else in the first one there is, whose Back then returns to what it showed. */
+  private async openTab(page: Page) {
+    const { workspace } = this.app;
+    const leaves = workspace.getLeavesOfType(VIEW_TYPE);
+    const showing = leaves.find((leaf) => samePage(pageFrom(leaf.getViewState().state), page));
+    const leaf = showing ?? leaves[0] ?? workspace.getLeaf('tab');
+    if (leaf.view instanceof KastenView && !(await leaf.view.mayLeave())) return;
+    await leaf.setViewState(tabOn(page));
+    await workspace.revealLeaf(leaf);
+  }
+}
+
+type AppWithSettings = App & { setting?: { open?: () => void; openTabById?: (id: string) => void } };
+
+function languageOfObsidian(): Language {
+  const language = getLanguage();
+  return isLanguage(language) ? language : 'en';
+}

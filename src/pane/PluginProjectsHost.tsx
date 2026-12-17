@@ -9,14 +9,20 @@ import type { ProjectsVault } from '../projects/answer';
 import { createGeneralTemplateIn, createObsidianViewIn, createTaskTemplateIn } from '../projects/create-files';
 import { createProjectIn } from '../projects/create-project';
 import { createTaskIn } from '../projects/create-task';
+import { deleteTaskIn, type DeletingVault } from '../projects/delete-task';
 import { moveTaskIn } from '../projects/move-task';
 import { saveColumnsIn } from '../projects/save-columns';
+import { saveNoteIn } from '../projects/save-note';
 import { noteHref, pageHref, pageOf, SETTINGS_HREF, type LinkTargets } from './links';
 import { PROJECTS } from './pages';
 import { PlainLink } from './PlainLink';
 
 export interface PluginProjectsHostProps
-  extends ProjectsVault, Pick<LinkTargets, 'openPage'>, Required<Pick<ProjectsHost, 'followDialog'>> {
+  extends
+    ProjectsVault,
+    DeletingVault,
+    Pick<LinkTargets, 'openPage'>,
+    Required<Pick<ProjectsHost, 'followDialog' | 'followPanel'>> {
   /** Works the page out again, and answers once it is on screen. */
   redraw: () => Promise<void>;
   children: ReactNode;
@@ -24,7 +30,7 @@ export interface PluginProjectsHostProps
 
 /** What the plugin gives Kasten's project pages (its ADR 0041): the tab's own pages, and the vault through Obsidian. */
 export function PluginProjectsHost({ children, ...given }: PluginProjectsHostProps) {
-  const { liveIndex, vault, openPage, followDialog, redraw } = given;
+  const { liveIndex, vault, askToDelete, openPage, followDialog, followPanel, redraw } = given;
   const host = useMemo(
     (): ProjectsHost => ({
       Link: PlainLink,
@@ -33,22 +39,25 @@ export function PluginProjectsHost({ children, ...given }: PluginProjectsHostPro
         const page = pageOf(href);
         if (page) openPage(page, null);
       },
-      actions: actionsOn({ liveIndex, vault }, redraw),
+      actions: actionsOn({ liveIndex, vault, askToDelete }, redraw),
+      // The tab asks, at every way out of the page: its question can wait for an answer, where this one cannot (0011).
+      confirm: () => true,
       followDialog,
-      ...ASKED_BY_THE_PANEL,
+      followPanel,
     }),
-    [liveIndex, vault, openPage, followDialog, redraw],
+    [liveIndex, vault, askToDelete, openPage, followDialog, followPanel, redraw],
   );
   return <ProjectsHostProvider value={host}>{children}</ProjectsHostProvider>;
 }
 
-function actionsOn(projects: ProjectsVault, redraw: () => Promise<void>): ProjectActions {
+function actionsOn(projects: ProjectsVault & DeletingVault, redraw: () => Promise<void>): ProjectActions {
   return {
-    ...OF_THE_PANEL,
     // Its board opens next, in place of the list.
     createProject: (name) => createProjectIn(projects, name),
     moveTask: (move) => onceDrawn(moveTaskIn(projects, move), redraw),
     createTask: (task) => onceDrawn(createTaskIn(projects, task), redraw),
+    saveNote: (save) => onceDrawn(saveNoteIn(projects, save), redraw),
+    deleteTask: ({ path }) => onceDrawn(deleteTaskIn(projects, path), redraw),
     saveColumns: (change) => onceDrawn(saveColumnsIn(projects, change), redraw),
     createObsidianView: (name) => onceDrawn(createObsidianViewIn(projects, name), redraw),
     createTaskTemplate: (name) => onceDrawn(createTaskTemplateIn(projects, name), redraw),
@@ -69,17 +78,5 @@ const LINKS: ProjectLinks = {
   note: noteHref,
   obsidian: noteHref,
   settings: SETTINGS_HREF,
-  // The note itself, until its panel is drawn here.
-  peek: (_name, _view, path) => noteHref(path),
-};
-
-/** Nothing asks for these before the panel is drawn here. */
-const OF_THE_PANEL: Pick<ProjectActions, 'saveNote' | 'deleteTask'> = {
-  saveNote: () => Promise.resolve({ ok: false, refused: 'failed' }),
-  deleteTask: null,
-};
-
-const ASKED_BY_THE_PANEL: Pick<ProjectsHost, 'confirm' | 'followPanel'> = {
-  confirm: () => true,
-  followPanel: () => () => {},
+  peek: (name, view, path) => pageHref({ page: 'project', name, view, peek: path }),
 };

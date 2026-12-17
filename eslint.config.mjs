@@ -84,12 +84,22 @@ const cleanCodeRules = {
   '@eslint-community/eslint-comments/require-description': 'error',
 };
 
-const ONLY_MAIN_TOUCHES_OBSIDIAN = {
+const ONE_FOLDER_TOUCHES_OBSIDIAN = {
   'no-restricted-imports': [
     'error',
     {
-      name: 'obsidian',
-      message: 'Only src/main.ts touches the Obsidian API, so the rest is tested without it (docs/adr/0001).',
+      paths: [
+        {
+          name: 'obsidian',
+          message: 'Only src/obsidian/ touches the Obsidian API, so the rest is tested without it (docs/adr/0001).',
+        },
+      ],
+      patterns: [
+        {
+          regex: '/obsidian/',
+          message: 'What imports src/obsidian/ touches the Obsidian API too: take it as an argument (docs/adr/0001).',
+        },
+      ],
     },
   ],
 };
@@ -104,7 +114,7 @@ export default defineConfig([
     plugins: { sonarjs },
     rules: cleanCodeRules,
   },
-  { files: ['src/**'], ignores: ['src/main.ts'], rules: ONLY_MAIN_TOUCHES_OBSIDIAN },
+  { files: ['src/**'], ignores: ['src/main.ts', 'src/obsidian/**'], rules: ONE_FOLDER_TOUCHES_OBSIDIAN },
   {
     files: TEST_AND_TOOLING_FILES,
     rules: {
