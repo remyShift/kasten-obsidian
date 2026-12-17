@@ -56,6 +56,8 @@ const fr = {
   notADateFormat: (format: string) => `« ${format} » n'est pas un format de date, comme DD-MM-YYYY.`,
   noSuchFolder: (folder: string) => `Le vault n'a pas de dossier « ${folder} ».`,
   noSuchNote: (path: string) => `Le vault n'a pas de note « ${path} ».`,
+  noteAtRoot: (note: string) =>
+    `« ${note} » est à la racine du vault. Range-la dans un dossier : Kasten pourrait prendre une autre note de ce nom.`,
   notAChoice: "Ce choix n'existe pas.",
   columnTwice: (column: string) => `« ${column} » y est deux fois.`,
   tooManyColumns: (most: number) => `${most} colonnes au plus.`,
@@ -122,6 +124,8 @@ const en: SettingsMessages = {
   notADateFormat: (format) => `“${format}” is not a date format, such as DD-MM-YYYY.`,
   noSuchFolder: (folder) => `The vault has no folder “${folder}”.`,
   noSuchNote: (path) => `The vault has no note “${path}”.`,
+  noteAtRoot: (note) =>
+    `“${note}” is at the root of the vault. Move it into a folder: Kasten could take another note of that name.`,
   notAChoice: 'There is no such choice.',
   columnTwice: (column) => `“${column}” is there twice.`,
   tooManyColumns: (most) => `${most} columns at most.`,

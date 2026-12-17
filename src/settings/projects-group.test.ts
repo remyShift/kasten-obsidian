@@ -23,7 +23,7 @@ const group = () =>
     store,
     messages: en,
     folders: () => ['Travail', 'Travail/Projets réels'],
-    notes: () => ['Templates/Task.md', 'Travail/Idées.md'],
+    notes: () => ['Task.md', 'Templates/Task.md', 'Travail/Idées.md'],
   });
 
 /** What Obsidian does with a value typed in the field of this name: it keeps it, or shows the reason it gets. */
@@ -76,6 +76,8 @@ describe('the settings of the projects', () => {
     [en.projectsFolder, '../Other', en.notInVault('../Other')],
     [en.tasksFolder, '.hidden', en.notInVault('.hidden')],
     [en.taskTemplate, 'Templates/Gone.md', en.noSuchNote('Templates/Gone.md')],
+    // Kasten would take the one in Templates: it looks a name without a folder up, as a link.
+    [en.taskTemplate, 'Task.md', en.noteAtRoot('Task.md')],
     [en.columns, 'Open, Closed, Open', en.columnTwice('Open')],
     [en.columns, 'A,B,C,D,E,F,G,H,I,J,K', en.tooManyColumns(10)],
     [en.timelineStart, 'due', en.sameDates],

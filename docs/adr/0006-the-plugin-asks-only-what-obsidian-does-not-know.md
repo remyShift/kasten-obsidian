@@ -22,5 +22,6 @@ Every value goes through the same rules (`src/settings/setting-rules.ts` and `pr
 
 - The vault is read again once a change to the settings has settled, half a second after the last key.
 - With no drawer chosen, there is one per folder at the root of the vault. Choosing one replaces them all.
+- The general template has to be in a folder. Kasten looks a name without one up as a link, in the templates folder and among the projects first, so a note at the root of the vault could be passed over for another of its name. The field says so, until Kasten reads what its config names as a path.
 - A chosen folder renamed afterwards is not followed: its drawer or shelf is empty until it is picked again. For the projects, the field says the vault has no such folder.
 - The next change made in the tab saves the settings in force: the entries refused in the file are then gone from it.

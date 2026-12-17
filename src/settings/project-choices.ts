@@ -1,3 +1,4 @@
+import { isPropertyName } from '@/features/projects/property-types';
 import { TEMPLATE_MODES, type TemplateMode } from '@/settings/config-values';
 import { MAX_COLUMNS } from '@/shared/limits';
 import { vaultSegments } from '@/shared/vault-path';
@@ -9,7 +10,7 @@ export interface ProjectChoices {
   projectsFolder: string;
   /** The folder of each project its new tasks go in; `/` for the project's own. */
   tasksFolder: string;
-  /** The path of the general template. */
+  /** The path of the general template, in a folder. */
   taskTemplate: string;
   templateMode: TemplateMode;
   columns: string[];
@@ -92,9 +93,14 @@ const ONE_DATE = new RefusedSetting((messages) => messages.sameDates);
 const hasOneDate = ({ timelineStart, timelineEnd }: ProjectChoices) =>
   (timelineStart || TIMELINE.start) === (timelineEnd || TIMELINE.end);
 
+/**
+ * Kasten looks a name without a folder up as a link: in the templates folder, then among the projects. A note at the root
+ * of the vault could then be passed over for another of its name.
+ */
 function templateFrom(value: unknown): string {
   const path = textOf(value).normalize('NFC');
   if (path && !vaultSegments(path)) throw new RefusedSetting((messages) => messages.noSuchNote(path));
+  if (path && !path.includes('/')) throw new RefusedSetting((messages) => messages.noteAtRoot(path));
   return path;
 }
 
@@ -113,14 +119,12 @@ function columnsFrom(value: unknown): string[] {
   return columns;
 }
 
-/** As Kasten takes a property's name: YAML has to read it back as it was written. */
-const PROPERTY = /^[\p{L}_](?:[\p{L}\p{N} _.-]{0,98}[\p{L}\p{N}_.-])?$/u;
 /** Those Kasten writes in a task for something else. */
 const NOT_DATES = new Set(['status', 'history', 'parent']);
 
 function datePropertyFrom(value: unknown): string {
   const name = textOf(value);
-  if (name && !PROPERTY.test(name)) throw new RefusedSetting((messages) => messages.notAProperty(name));
+  if (name && !isPropertyName(name)) throw new RefusedSetting((messages) => messages.notAProperty(name));
   if (NOT_DATES.has(name)) throw new RefusedSetting((messages) => messages.notADate(name));
   return name;
 }
