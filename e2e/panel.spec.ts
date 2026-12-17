@@ -13,6 +13,7 @@ import {
 import {
   addIllustratedTask,
   addProject,
+  EMBEDDING,
   ILLUSTRATED,
   ILLUSTRATED_TEXT,
   ODD_TASK,
@@ -134,6 +135,27 @@ test('the text of a note is drawn in the style of the site, formulas included, a
   await page.screenshot({ path: join(CAPTURES, 'panel-dark.png') });
   await page.evaluate(() => app.changeTheme('moonstone'));
   expect(onDisk(ILLUSTRATED)).toContain(ILLUSTRATED_TEXT);
+});
+
+test('an embedded note has the rules of its formulas, and links that start from its own folder', async () => {
+  const { panel } = main();
+  await openCard(EMBEDDING);
+  const signs = panel.locator('mjx-container mjx-c');
+  await expect(signs.first()).toBeVisible();
+  // Each sign has a rule of its own, whose padding is its width: without it, the signs run into each other.
+  const widths = () =>
+    signs.evaluateAll((all) =>
+      all.map((sign) => {
+        const { paddingLeft, paddingRight } = getComputedStyle(sign);
+        return parseFloat(paddingLeft) + parseFloat(paddingRight) > 0;
+      }),
+    );
+  await expect.poll(widths).toEqual([true, true]);
+  await page.screenshot({ path: join(CAPTURES, 'panel-embedded.png') });
+  await panel.getByRole('link', { name: 'thick' }).click();
+  await expect.poll(openFile).toBe('Ideas/Frames/Thickness.md');
+  await goBack();
+  await openCard(ILLUSTRATED);
 });
 
 test('the panel is as tall as the pane and scrolls by itself', async () => {

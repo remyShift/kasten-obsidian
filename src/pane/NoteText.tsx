@@ -13,17 +13,21 @@ export function NoteText({ path, markdown, texts }: NoteTextProps) {
   /** Null until it is known: the formulas are hidden meanwhile, since a fraction without its rules reads as two numbers. */
   const [mathCss, setMathCss] = useState<string | null>(null);
   useEffect(() => {
-    const { element, mathCss: rules, close } = texts.draw({ path, markdown });
-    const makeReady = () => forReading(element, (link) => texts.linkedNote(link, path));
+    const { element, mathCss: readMathCss, close } = texts.draw({ path, markdown });
+    let isClosed = false;
+    const makeReady = () => {
+      forReading(element, { path, linkedNote: texts.linkedNote });
+      // No rule yet, and perhaps a first formula: hidden until its rules are read.
+      setMathCss((known) => known || null);
+      void readMathCss().then((css) => {
+        if (!isClosed) setMathCss(css);
+      });
+    };
     const late = new MutationObserver(makeReady);
     makeReady();
     late.observe(element, { childList: true, subtree: true });
     element.classList.add('note-prose');
     place.current?.replaceChildren(element);
-    let isClosed = false;
-    void rules.then((css) => {
-      if (!isClosed) setMathCss(css);
-    });
     return () => {
       isClosed = true;
       late.disconnect();

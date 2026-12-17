@@ -105,6 +105,8 @@ const settled = () =>
     await liveIndex.idle();
   });
 
+const MATH_CSS = 'mjx-mfrac { display: inline-block }';
+
 /** Obsidian's side of a note's text: the tests write it as the HTML Obsidian would draw. */
 function drawnTexts(linked: Record<string, string>): TextDrawer & { closed: string[] } {
   const closed: string[] = [];
@@ -113,7 +115,8 @@ function drawnTexts(linked: Record<string, string>): TextDrawer & { closed: stri
     draw: ({ markdown }) => {
       const element = document.createElement('div');
       element.innerHTML = markdown;
-      return { element, mathCss: Promise.resolve(''), close: () => void closed.push(markdown) };
+      const mathCss = () => Promise.resolve(element.querySelector('mjx-container') ? MATH_CSS : '');
+      return { element, mathCss, close: () => void closed.push(markdown) };
     },
     linkedNote: (link) => linked[link] ?? null,
   };
@@ -312,6 +315,15 @@ describe('the text of the note', () => {
     const text = panelOf('Labels').getByText(/^Ask/);
     await act(async () => text.insertAdjacentHTML('beforeend', '<input type="checkbox">'));
     expect(text.querySelector('input')?.disabled).toBe(true);
+  });
+
+  it('gives the rules of the formulas to one that comes late, in an embedded note', async () => {
+    await opened(PEEKED);
+    const rules = () => [...(host.shadowRoot?.querySelectorAll('style') ?? [])].map((style) => style.textContent);
+    expect(rules()).not.toContain(MATH_CSS);
+    const text = panelOf('Labels').getByText(/^Ask/);
+    await act(async () => text.insertAdjacentHTML('beforeend', '<mjx-container></mjx-container>'));
+    expect(rules()).toContain(MATH_CSS);
   });
 
   it('is drawn again only when it changed, and closed once it is gone', async () => {

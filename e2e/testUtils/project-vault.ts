@@ -96,7 +96,13 @@ export const ILLUSTRATED_TEXT = [
   '',
 ].join('\n');
 
+/** A task whose text is another note, in another folder: its formula and its links are that note's. */
+export const EMBEDDING = 'Order the glass';
+
 export function addIllustratedTask(vaultDir: string): void {
+  writeNote(vaultDir, taskPath(EMBEDDING), '---\nstatus: To do\n---\n![[Glass]]\n');
+  writeNote(vaultDir, 'Ideas/Frames/Glass.md', 'As [thick](./Thickness.md) as $\\sqrt{\\beta}$.\n');
+  writeNote(vaultDir, 'Ideas/Frames/Thickness.md', 'Two millimetres.');
   writeNote(vaultDir, taskPath(ILLUSTRATED), `---\nstatus: To do\nowner: Paul\n---\n${ILLUSTRATED_TEXT}`);
 }
 

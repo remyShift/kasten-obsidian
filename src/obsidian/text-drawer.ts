@@ -15,7 +15,7 @@ export function textDrawer(app: App): TextDrawer {
       component.load();
       const element = createDiv();
       const drawn = MarkdownRenderer.render(app, markdown, element, spelled(path), component);
-      return { element, mathCss: drawn.then(() => mathCssOf(app, element)), close: () => component.unload() };
+      return { element, mathCss: () => drawn.then(() => mathCssOf(app, element)), close: () => component.unload() };
     },
     linkedNote: (link, from) => {
       const note = app.metadataCache.getFirstLinkpathDest(getLinkpath(link), spelled(from));
