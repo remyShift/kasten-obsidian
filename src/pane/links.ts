@@ -4,6 +4,8 @@ import { pageFrom, type Page } from './pages';
 const MIDDLE_BUTTON = 1;
 /** Never the start of a note's address, whose slashes are encoded. */
 const PAGE_PREFIX = '#/';
+/** Nor is this one's, where a `?` would be encoded too. */
+export const SETTINGS_HREF = '#?settings';
 
 /**
  * Kasten draws plain links, and Obsidian opens notes by their path and pages by the tab's state: the address carries
@@ -23,15 +25,18 @@ export interface LinkTargets {
   openNote: (path: string, event: MouseEvent) => void;
   /** Without an event, the page goes in the tab it is asked from. */
   openPage: (page: Page, event: MouseEvent | null) => void;
+  /** The plugin's own, in Obsidian's settings. */
+  openSettings: () => void;
 }
 
 /** For the clicks of any button on what holds the links: opens what the one clicked leads to. */
-export function followLinks({ openNote, openPage }: LinkTargets) {
+export function followLinks({ openNote, openPage, openSettings }: LinkTargets) {
   return (event: ReactMouseEvent<HTMLElement>) => {
     if (event.type === 'auxclick' && event.button !== MIDDLE_BUTTON) return;
     const href = (event.target as Element).closest('a')?.getAttribute('href');
     if (!href) return;
     event.preventDefault();
+    if (href === SETTINGS_HREF) return openSettings();
     const page = pageOf(href);
     if (page) openPage(page, event.nativeEvent);
     else openNote(decodeURIComponent(href.slice(1)), event.nativeEvent);

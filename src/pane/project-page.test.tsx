@@ -26,6 +26,9 @@ let host: HTMLElement;
 let pane: MountedPane;
 const openNote = vi.fn();
 const openPage = vi.fn<(page: Page, event: MouseEvent | null) => void>();
+const openSettings = vi.fn<() => void>();
+const dialogClosed = vi.fn<() => void>();
+const followDialog = vi.fn(() => dialogClosed);
 
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -41,6 +44,9 @@ beforeEach(() => {
   );
   openNote.mockReset();
   openPage.mockReset();
+  openSettings.mockReset();
+  dialogClosed.mockReset();
+  followDialog.mockClear();
 });
 
 afterEach(() => {
@@ -56,8 +62,9 @@ async function opened(page: Page = BOARD, language: Language = 'en') {
   ({ files, liveIndex } = live);
   host = document.body.appendChild(document.createElement('div'));
   const hasFile = (path: string) => files.files().includes(path);
-  const links = { openNote, openPage, openTodaysDaily: () => Promise.resolve() };
-  pane = mountPane(host, { css: '', language, hasFile, ...live.projects, ...links });
+  const links = { openNote, openPage, openSettings };
+  const asked = { hasFile, followDialog, openTodaysDaily: () => Promise.resolve() };
+  pane = mountPane(host, { css: '', language, ...asked, ...live.projects, ...links });
   await show(page);
 }
 
@@ -187,6 +194,91 @@ describe("a project's timeline", () => {
     fireEvent.click(chart.getByRole('link', { name: /^Labels/ }));
     expect(openNote).toHaveBeenCalledExactlyOnceWith(LABELS, expect.anything());
     expect(chart.getByRole('link', { name: /Lenders/ })).toBeTruthy();
+  });
+});
+
+describe("a project's header", () => {
+  const press = (name: string | RegExp) => act(async () => void fireEvent.click(drawn().getByRole('button', { name })));
+
+  it("creates the project's Bases file, which the index does not hold, and then leads to it", async () => {
+    await opened();
+    await press('Create the Obsidian view');
+    expect(drawn().queryByRole('button', { name: 'Create the Obsidian view' })).toBeNull();
+    fireEvent.click(drawn().getByRole('link', { name: /^Obsidian view/ }));
+    expect(openNote).toHaveBeenCalledExactlyOnceWith('Projects/Show/Show.base', expect.anything());
+  });
+
+  it("creates the project's template, and then leads to it", async () => {
+    await opened();
+    await press('Create a template for this project');
+    fireEvent.click(drawn().getByRole('link', { name: 'Task template - Show' }));
+    expect(openNote).toHaveBeenCalledExactlyOnceWith('Projects/Task template - Show.md', expect.anything());
+  });
+
+  it('creates the general template of a vault without one', async () => {
+    await opened();
+    files.delete('Projects/Task template.md');
+    await settled();
+    await press('Create “Task template” in Projects');
+    expect(drawn().getByRole('link', { name: 'Task template' })).toBeTruthy();
+  });
+
+  it("leads to the plugin's settings", async () => {
+    await opened();
+    expect(fireEvent.click(drawn().getByRole('link', { name: 'change' }))).toBe(false);
+    expect(openSettings).toHaveBeenCalledOnce();
+    expect(openNote).not.toHaveBeenCalled();
+    expect(openPage).not.toHaveBeenCalled();
+  });
+});
+
+describe('the dialog of the columns', () => {
+  // jsdom has no modal dialog.
+  beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function showModal() {
+      this.open = true;
+    };
+    HTMLDialogElement.prototype.close = function close() {
+      this.open = false;
+      this.dispatchEvent(new Event('close'));
+    };
+  });
+
+  const openDialog = async () => {
+    await act(async () => void fireEvent.click(drawn().getByRole('button', { name: 'Columns' })));
+    return within(drawn().getByRole('dialog'));
+  };
+  const rename = (dialog: Awaited<ReturnType<typeof openDialog>>, name: string) =>
+    act(
+      async () => void fireEvent.change(dialog.getByRole('textbox', { name: 'Column 2' }), { target: { value: name } }),
+    );
+  const save = (dialog: Awaited<ReturnType<typeof openDialog>>) =>
+    act(async () => void fireEvent.click(dialog.getByRole('button', { name: 'Save' })));
+
+  it("writes them in the project's note, and closes on the new board", async () => {
+    await opened();
+    const dialog = await openDialog();
+    expect(followDialog).toHaveBeenCalledOnce();
+    expect(dialogClosed).not.toHaveBeenCalled();
+    await rename(dialog, 'Closed');
+    await save(dialog);
+    expect(files.contents['Projects/Show/Show.md']).toBe('---\ncolumns:\n  - To do\n  - Closed\n---\n');
+    expect(drawn().queryByRole('dialog')).toBeNull();
+    expect(dialogClosed).toHaveBeenCalledOnce();
+    expect(drawn().getByRole('region', { name: 'Closed, 0 cards' })).toBeTruthy();
+  });
+
+  it('stays open when they changed meanwhile, says so, and can be saved over what the board now shows', async () => {
+    await opened();
+    const dialog = await openDialog();
+    files.write('Projects/Show/Show.md', '---\ncolumns: [To do, Mine]\n---\n');
+    await rename(dialog, 'Closed');
+    await save(dialog);
+    expect(dialog.getByRole('alert').textContent).toMatch(/changed in Obsidian meanwhile/);
+    expect(files.contents['Projects/Show/Show.md']).toBe('---\ncolumns: [To do, Mine]\n---\n');
+    expect(drawn().getByRole('region', { name: 'Mine, 0 cards' })).toBeTruthy();
+    await save(dialog);
+    expect(files.contents['Projects/Show/Show.md']).toBe('---\ncolumns:\n  - To do\n  - Closed\n---\n');
   });
 });
 

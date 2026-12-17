@@ -1,6 +1,6 @@
 # The plugin writes on a gesture, through Obsidian's API
 
-The plugin wrote one thing in the vault, today's daily (0005). It now shows the projects, and a project is also where its tasks are created and moved: the plugin creates projects and tasks, and changes the notes of the tasks that move. Three rules hold for all it writes. It writes only on a click or a key of the user's, never by itself. It goes through Obsidian's API, so Obsidian and its other plugins see the change like any other. It never writes over a file: what it creates goes through `Vault.create`, which refuses a name already taken.
+The plugin wrote one thing in the vault, today's daily (0005). It now shows the projects, and a project is also where its tasks are created and moved: the plugin creates projects and tasks, and changes the notes of the tasks that move and of the projects whose columns are set. Three rules hold for all it writes. It writes only on a click or a key of the user's, never by itself. It goes through Obsidian's API, so Obsidian and its other plugins see the change like any other. It never writes over a file: what it creates goes through `Vault.create`, which refuses a name already taken.
 
 | Gesture | What is written |
 | --- | --- |
@@ -8,6 +8,10 @@ The plugin wrote one thing in the vault, today's daily (0005). It now shows the 
 | "Create the project" | The project's folder, its empty project note and its Bases file, and the projects folder in a vault without one |
 | A card dropped in another column | The `status` of its note, and a dated line in its `history`; no other byte |
 | "Add", in a column | The task's note, from the templates, and the folder for tasks in a project without one |
+| "Save", in the dialog of the columns | The `columns` and `colors` that changed in the project's note, which is created when there is none |
+| "Create the Obsidian view" | The project's Bases file |
+| "Create a template for this project" | The template's note, and the link to it in the project's note |
+| "Create" the general template | Its note, at the root of the projects folder |
 
 What is written, and what is refused, is decided by Kasten's own authoring (its ADR 0040), the same as on the site. It reaches the vault through a `VaultAccess`, which `src/vault-access/vault-access.ts` makes of a few calls to Obsidian given by `src/main.ts`. The daily goes through it too. It does what Kasten asks of its caller and Obsidian does not do:
 
