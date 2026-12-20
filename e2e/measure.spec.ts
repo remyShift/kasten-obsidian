@@ -59,6 +59,15 @@ test('the index on a large vault', async () => {
     );
     await report(page, 'a folder of 70 notes renamed');
 
+    await page.evaluate(() => app.workspace.getLeaf('tab').openFile(app.vault.getFileByPath('Folder 3/Note 3.md')!));
+    await page.waitForTimeout(ROUND_MS);
+    await measured(page);
+    await repeat(page, (round) =>
+      app.vault.modify(app.vault.getFileByPath(`Folder 1/Note ${round * 20 + 1}.md`)!, `Behind ${round}. [[Note 3]]`),
+    );
+    await report(page, 'a note modified, the desk behind a note');
+    await page.evaluate(() => app.workspace.detachLeavesOfType('markdown'));
+
     await openBoard(page);
     await repeat(page, (round) =>
       app.vault.modify(app.vault.getFileByPath(`Folder 1/Note ${round * 20 + 1}.md`)!, `Again ${round}. [[Note 3]]`),

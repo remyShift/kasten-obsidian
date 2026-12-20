@@ -141,6 +141,28 @@ test('a click with Cmd held down opens the note in a new tab, beside the desk', 
   await expect.poll(viewType).toBe('kasten-desk');
 });
 
+test('the desk behind another tab is worked out again only once it is in sight', async () => {
+  const lastMeasure = (name: string) =>
+    page.evaluate((of) => performance.getEntriesByName(of).at(-1)?.startTime ?? 0, name);
+  await card('MOST CITED')
+    .getByRole('link', { name: 'Mundaneum' })
+    .click({ modifiers: ['ControlOrMeta'] });
+  await expect.poll(openFile).toBe('Knowledge/Mundaneum.md');
+  const [deskBefore, updateBefore] = [await lastMeasure('kasten:desk'), await lastMeasure('kasten:update')];
+  await page.evaluate(async () => void (await app.vault.create('Behind.md', '')));
+  await expect.poll(() => lastMeasure('kasten:update')).toBeGreaterThan(updateBefore);
+  expect(await lastMeasure('kasten:desk')).toBe(deskBefore);
+
+  await page.evaluate(() => app.workspace.setActiveLeaf(app.workspace.getLeavesOfType('kasten-desk')[0]!));
+  await expect(pile().first()).toContainText('Behind');
+  expect(await lastMeasure('kasten:desk')).toBeGreaterThan(deskBefore);
+  await page.evaluate(async () => {
+    app.workspace.detachLeavesOfType('markdown');
+    await app.vault.delete(app.vault.getFileByPath('Behind.md')!);
+  });
+  await expect(pile().first()).not.toContainText('Behind');
+});
+
 test('the tabs go from the desk to the projects, and Back and Forward follow', async () => {
   await expect(tab('The desk')).toHaveAttribute('aria-current', 'page');
   await tab('The projects').click();
