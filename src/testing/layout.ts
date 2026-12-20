@@ -5,25 +5,24 @@ export interface Layout {
   resize: (width: number, height: number) => void;
 }
 
-/** jsdom lays nothing out: its observers hear of a size only when the test gives one. */
-export function layOutByHand(): Layout {
+/** jsdom lays nothing out: its observers hear of a size only when the test gives one. Those of `win` only, if given. */
+export function layOutByHand(win?: Window): Layout {
   const observers = new Set<{ callback: ResizeObserverCallback; elements: Set<Element> }>();
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      private readonly own: { callback: ResizeObserverCallback; elements: Set<Element> };
-      constructor(callback: ResizeObserverCallback) {
-        this.own = { callback, elements: new Set() };
-        observers.add(this.own);
-      }
-      observe(element: Element) {
-        this.own.elements.add(element);
-      }
-      disconnect() {
-        observers.delete(this.own);
-      }
-    },
-  );
+  const ByHand = class {
+    private readonly own: { callback: ResizeObserverCallback; elements: Set<Element> };
+    constructor(callback: ResizeObserverCallback) {
+      this.own = { callback, elements: new Set() };
+      observers.add(this.own);
+    }
+    observe(element: Element) {
+      this.own.elements.add(element);
+    }
+    disconnect() {
+      observers.delete(this.own);
+    }
+  };
+  if (win) Object.assign(win, { ResizeObserver: ByHand });
+  else vi.stubGlobal('ResizeObserver', ByHand);
   return {
     resize: (width, height) => {
       for (const { callback, elements } of observers) {

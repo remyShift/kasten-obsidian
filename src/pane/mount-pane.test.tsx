@@ -149,6 +149,28 @@ describe('the pane', () => {
     expect(drawn().getByText('4 ORPHANS')).toBeTruthy();
   });
 
+  it('in a window of its own, hears of its size from that window, which renders even when the main one does not', async () => {
+    // The main window's pane works out no desk of its own meanwhile.
+    act(() => pane.show(PROJECTS));
+    const frame = document.body.appendChild(document.createElement('iframe'));
+    const ownWindow = frame.contentWindow!;
+    const ownLayout = layOutByHand(ownWindow);
+    const other = ownWindow.document.body.appendChild(ownWindow.document.createElement('div'));
+    const desk = mountedIn(other, 'en');
+    act(() => desk.show(DESK));
+    await rebuild();
+    const lastDesk = () => performance.getEntriesByName('kasten:desk').at(-1);
+    const shownBefore = lastDesk();
+    act(() => ownLayout.resize(0, 0));
+    vault.write('Fresh.md', '');
+    await settled();
+    expect(lastDesk()).toBe(shownBefore);
+    act(() => ownLayout.resize(800, 600));
+    expect(within(other.shadowRoot as unknown as HTMLElement).getByRole('link', { name: /Fresh/ })).toBeTruthy();
+    act(() => desk.unmount());
+    frame.remove();
+  });
+
   it('turns to the next day while it stays open', async () => {
     await rebuild();
     await act(() => vi.advanceTimersByTimeAsync(24 * 60 * 60 * 1000));
