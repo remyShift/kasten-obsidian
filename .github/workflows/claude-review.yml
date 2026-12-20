@@ -8,6 +8,10 @@ name: Claude review
 # failure when it finds an `important` issue or does not finish, success
 # otherwise. `main` requires that status, so only a reviewed head can merge:
 # after a push, add the label again. A skipped run leaves the status alone.
+#
+# The action skips a pull request that changes this file, whose status then
+# fails: keep such a change in a pull request of its own, which the owner
+# merges another way.
 on:
   pull_request:
     types: [opened, reopened, ready_for_review, labeled]
@@ -53,9 +57,9 @@ jobs:
             Review this pull request. The PR branch is checked out in the working directory.
 
             Look for correctness bugs and for breaks of the rules in CLAUDE.md and the ADRs in
-            docs/adr/. Lint, formatting, types, unit tests and the build already run in CI: do
-            not report what they catch. The specs in e2e/ need Obsidian and run on the author's
-            machine only.
+            docs/adr/. Lint, formatting, types, unit tests and the build already run in CI, and
+            so do the specs in e2e/, in Obsidian for Linux (docs/adr/0014): do not report what
+            they catch.
 
             Read `gh pr view` and `gh pr diff` first. Then go through the change file by file:
             read each changed file in full, not only its hunks, follow each changed function
