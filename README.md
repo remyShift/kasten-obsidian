@@ -1,6 +1,6 @@
 # Kasten
 
-[Kasten](https://github.com/remyShift/kasten) shows an Obsidian vault as an old library card catalogue. This plugin brings its desk into an Obsidian tab, with no server to run.
+[Kasten](https://github.com/remyShift/kasten) shows an Obsidian vault as an old library card catalogue. This plugin brings its desk and its project boards into an Obsidian tab, with no server to run.
 
 ![The desk in an Obsidian tab: today's daily, three orphans to file, the notes created each month, the last changed notes, the most cited ones, and a note from six months ago](docs/images/desk.png)
 
@@ -18,9 +18,33 @@ The desk follows the vault as you write. A click opens a note in the desk's own 
 
 Open it from the ribbon, or with the command **Kasten: Open the desk**. The command **Kasten: Read the whole vault again** starts its index afresh.
 
+## Projects
+
+![A project's board in an Obsidian tab: its tasks as cards in three columns, To do, In progress and Done](docs/images/board.png)
+
+A project is a folder, and a task is a note in it with a `status` property. There is no database: what you see is in your notes, and stays there without the plugin.
+
+The second tab of the pane, or the command **Kasten: Open the projects**, lists the subfolders of your projects folder, `Projects` or `Projets` unless you choose another. You can create a project there, the first one included.
+
+- **Board:** a column for each status. Drag a card to another column to change its status, or add a task at the foot of a column. **Columns** names, orders and colours them, ten at most.
+- **Timeline:** each task as a bar, from its `start` to its `due`, by week or by month. Those without a date are listed apart.
+- **Sub-tasks:** a task whose `parent` property links to another one of the project. The parent shows how many of them are done.
+- **Templates:** a new task starts from the general template, completed by the project's own when it has one.
+- **Obsidian view:** a Bases file that shows the same tasks as a board in Obsidian itself.
+
+![The timeline of a project: a bar for each task, from its start to its due date, with its status](docs/images/timeline.png)
+
+### The panel of a task
+
+![A task open in a panel beside the board: its status, its properties, and its text on ruled paper](docs/images/panel.png)
+
+A click on a card or a bar opens the task beside the board; a note of the project opens there too. For a task, you change its status and its properties, add a sub-task, or delete it. Cmd or Ctrl and S saves, and Esc closes the panel.
+
+The text of the note is drawn by Obsidian, formulas, callouts and embedded notes included, and is only read there: **Edit the content** opens the note itself. A change is refused when the property was changed elsewhere meanwhile, and nothing is written.
+
 ## Install
 
-Kasten runs on desktop only, with Obsidian 1.15.1 or later. So far it has been tried on macOS.
+Kasten runs on desktop only, with Obsidian 1.15.1 or later. It has been tried on macOS, and its tests also run on Linux. Windows has not been tried.
 
 In Obsidian, open **Settings → Community plugins → Browse**, look for **Kasten**, then install it and turn it on. Its page in the directory is [community.obsidian.md/plugins/kasten](https://community.obsidian.md/plugins/kasten).
 
@@ -34,18 +58,42 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 
 - **Drawers:** the folders that sort your notes, each with its name, the letter on its cards and a colour given by its order. With none chosen, each folder at the root of the vault is a drawer.
 - **Shelves:** folders whose notes show on the desk. If their names start with a date, give its format to flag those past it.
-- **Excluded folders:** left out of everything the desk shows.
+- **Excluded folders:** left out of everything Kasten shows.
+
+![The settings of the projects: their folder, the folder of their tasks, the templates, the columns, and the two dates of the timeline](docs/images/settings-projects.png)
+
+- **Projects folder:** each of its subfolders is a project.
+- **Tasks folder:** the folder of each project where its new tasks go, `Tasks` or `Tâches` unless you name another; `/` puts them straight into the project's. Tasks are read wherever they are in the project.
+- **Task templates** and **General template:** whether a project's template completes the general one or is left aside, and which note is the general one.
+- **Board columns:** those of every project whose note names none of its own. A task in the last one is done.
+- **Start** and **End on the timeline:** the two date properties a bar runs between, `start` and `due` unless you name others.
 
 The rest comes from Obsidian: daily notes (Periodic Notes if you use it, else the core plugin), the templates folder, which is left out too, the language and the theme.
 
 ## What it reads, runs and writes
 
-- **Network:** none. The plugin sends nothing and downloads nothing.
+- **Network:** none of its own. The plugin sends nothing and downloads nothing. Obsidian draws the text of a note in the panel as it does when the note is open: an image from the web in that note is loaded when its panel opens, and another plugin that draws in notes does so there too.
 - **Notes:** read through Obsidian, and indexed in memory only. The index is gone when Obsidian closes.
 - **Obsidian's settings:** read through Obsidian too, in your vault's configuration folder (`.obsidian`, or the name you gave it), never written: `app.json`, `core-plugins.json`, `daily-notes.json`, `templates.json`, and the `data.json` of Periodic Notes and of Dataview.
 - **Programs:** none.
 - **Files outside the vault:** none. The plugin opens no file by itself: Obsidian reads and writes them all.
-- **Writing:** today's daily, when you press its button and it does not exist yet, and the plugin's own settings, in its `data.json`. It never writes over a note.
+- **Writing:** only on a click or a key of yours, listed below, and the plugin's own settings, in its `data.json`.
+
+| What you do | What is written |
+| --- | --- |
+| Press **Today's daily** | Today's daily note, if there is none yet |
+| **Create the project** | Its folder, with an empty note of the same name and its Bases file. The projects folder too, in a vault without one |
+| Drop a card in another column | The `status` of its note, and a dated line in its `history` |
+| **+ task**, then **Add** | The task's note, filled from the templates. The tasks folder too, in a project without one |
+| **Save**, or Cmd or Ctrl and S, in the panel of a task | The properties you changed, and a dated line in `history` when the status is one of them |
+| **+ sub-task**, in the panel of a task | The sub-task's note, filled from the templates, with its `parent` |
+| **Delete the task**, in its panel | Its note is deleted, after Obsidian's own question, unless you told Obsidian not to ask. It goes where Obsidian's **Deleted files** setting sends it: the system's trash, the vault's, or nowhere. A task that still has sub-tasks is not deleted |
+| **Columns**, then **Save** | `columns` and `colors` in the project's note, created if there is none |
+| **Create the Obsidian view** | The project's Bases file |
+| **Create a template for this project** | The template's note, and a link to it in the project's note |
+| **Create** the general template | Its note, in the projects folder |
+
+Creating never writes over a file that is there. Changing a note touches only the lines of these properties, and leaves the rest as you wrote it.
 
 ## Working on it
 
@@ -65,7 +113,7 @@ pnpm e2e:window    # the same, in the Obsidian of this machine
 pnpm measure       # how long the index holds Obsidian's thread, on 1,400 generated notes
 ```
 
-`pnpm e2e` opens no window. It needs Docker, and what follows it goes to Playwright (`pnpm e2e panel.spec.ts`). The first run downloads Obsidian from its own releases. GitHub runs the same on each pull request.
+`pnpm e2e` opens no window. It needs Docker, and what follows it goes to Playwright (`pnpm e2e panel.spec.ts`). The first run downloads Obsidian from its own releases. GitHub runs the same on each pull request, which cannot merge without it.
 
 The two others open an Obsidian window, which comes to the front: for less than a minute, or over two for `measure`. They use a throwaway profile and a copy of a test vault. Your own Obsidian, its settings and your vaults are not touched. They look for Obsidian in macOS's `/Applications`, or where `OBSIDIAN_PATH` says. Captures land in `.cache-e2e/captures/`.
 

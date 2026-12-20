@@ -348,7 +348,7 @@ test('nothing was logged as an error', () => {
   expect(obsidian.errors).toEqual([]);
 });
 
-/** Every column the card is drawn in from now on, frame by frame. The answer stops it. */
+/** Every column the card is drawn in from now on, frame by frame. The answer looks at one more frame, then stops it. */
 async function followCard(window: Page, title: string): Promise<() => Promise<string[]>> {
   await window.evaluate((name) => {
     const seen: string[] = [];
@@ -367,8 +367,10 @@ async function followCard(window: Page, title: string): Promise<() => Promise<st
     look();
   }, title);
   return () =>
-    window.evaluate(() => {
+    window.evaluate(async () => {
       const { kastenFollow } = globalThis as unknown as { kastenFollow: { seen: string[]; isOn: boolean } };
+      // The page can hold the card in its new column before any frame has shown it there.
+      await new Promise(requestAnimationFrame);
       kastenFollow.isOn = false;
       return kastenFollow.seen;
     });
