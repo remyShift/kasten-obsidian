@@ -49,4 +49,4 @@ A new architectural decision gets its own ADR, next number, same shape as the ex
 - A pull request's body follows `.github/PULL_REQUEST_TEMPLATE.md`. Its Visuals come from `.cache-e2e/captures/`, made on the test vault by `pnpm e2e`, never from a real vault: this repository is public.
 - Captures reach the pull request through `gh`'s `--attach`: reference each one in the body as `![what it shows](./wide.png)`, alone in its paragraph, and pass `--attach <path>` once per file.
 - Never push a tag unless the owner asks for it: it drafts a release (0007).
-- `main` takes pull requests only, squashed, with `checks` and `claude-review` green. The review runs when the pull request opens; after a push, the `claude-review` label asks for a new pass.
+- `main` takes pull requests only, squashed, with `checks`, `obsidian` and `claude-review` green. The review runs when the pull request opens; after a push, the `claude-review` label asks for a new pass.

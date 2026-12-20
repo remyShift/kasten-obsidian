@@ -16,5 +16,5 @@ What only Obsidian can answer is checked in Obsidian: `pnpm e2e` opens the built
 ## Consequences
 
 - `src/obsidian/` has no unit test. It stays thin: a decision worth testing belongs in another folder.
-- The tests CI requires do not prove the plugin loads. `pnpm e2e` has to pass before a pull request that changes `src` or the build.
+- The unit tests do not prove the plugin loads. The `obsidian` check does, on each pull request (0014).
 - The specs drive a few parts of Obsidian outside its public API (turning a plugin on, changing the theme). An Obsidian update can break them without breaking the plugin.

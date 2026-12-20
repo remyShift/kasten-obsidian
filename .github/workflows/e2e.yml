@@ -1,7 +1,7 @@
 name: Obsidian specs
 
-# The built plugin in Obsidian itself, in the container `pnpm e2e` runs everywhere (docs/adr/0014). Not required to
-# merge: it downloads Obsidian and drives a window, so it can fail for reasons that are not the plugin's.
+# The built plugin in Obsidian itself, in the container `pnpm e2e` runs everywhere (docs/adr/0014). `main` requires its
+# job, `obsidian`: when the download of Obsidian or its window is what failed, run the job again.
 on:
   pull_request:
   push:
