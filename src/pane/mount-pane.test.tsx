@@ -149,6 +149,18 @@ describe('the pane', () => {
     expect(drawn().getByText('4 ORPHANS')).toBeTruthy();
   });
 
+  it('is drawn up to date by the time the browser paints, which follows the observer at once', async () => {
+    await rebuild();
+    act(() => layout.resize(0, 0));
+    vault.write('Fresh.md', '');
+    await settled();
+    // As the browser does: the observer, then the paint, with no task of React's in between.
+    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: false });
+    layout.resize(800, 600);
+    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+    expect(drawn().getByRole('link', { name: /Fresh/ })).toBeTruthy();
+  });
+
   it('in a window of its own, hears of its size from that window, which renders even when the main one does not', async () => {
     // The main window's pane works out no desk of its own meanwhile.
     act(() => pane.show(PROJECTS));

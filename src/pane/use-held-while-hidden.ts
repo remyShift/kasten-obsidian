@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 
 /**
  * The value as it was when the element was last in sight. Obsidian hides a tab behind another, or in a collapsed
@@ -31,7 +32,8 @@ function useShown(element: RefObject<Element | null>): boolean {
     watch.current?.observer.disconnect();
     const observer = new ownWindow.ResizeObserver((entries) => {
       const { width, height } = entries.at(-1)?.contentRect ?? { width: 1, height: 1 };
-      setShown(width > 0 || height > 0);
+      // The observer speaks between layout and paint: drawn now, the desk is up to date in the first frame it shows.
+      flushSync(() => setShown(width > 0 || height > 0));
     });
     observer.observe(observed);
     watch.current = { observer, window: ownWindow };
