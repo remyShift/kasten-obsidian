@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { Desk } from '@/features/desk/Desk';
 import type { Language } from '@/shared/i18n/language';
 import type { FilledIndex } from '../live-index/live-index';
@@ -6,6 +6,7 @@ import { noteHref } from './links';
 import { deskMessagesFor, paneMessagesFor } from './messages';
 import { DailyContext, TodaysDailyButton } from './TodaysDailyButton';
 import { useDesk } from './use-desk';
+import { useHeldWhileHidden } from './use-held-while-hidden';
 
 interface DeskPageProps {
   index: FilledIndex;
@@ -14,7 +15,8 @@ interface DeskPageProps {
 }
 
 export function DeskPage({ index, language, openTodaysDaily }: DeskPageProps) {
-  const { desk, today } = useDesk(index);
+  const page = useRef<HTMLDivElement>(null);
+  const { desk, today } = useDesk(useHeldWhileHidden(index, page));
   const isThere = desk.daily?.exists ?? false;
   const daily = useMemo(
     () => ({
@@ -25,15 +27,17 @@ export function DeskPage({ index, language, openTodaysDaily }: DeskPageProps) {
     [openTodaysDaily, isThere, language],
   );
   return (
-    <DailyContext value={daily}>
-      <Desk
-        desk={desk}
-        today={today}
-        messages={deskMessagesFor(language, desk.daily)}
-        noteHref={noteHref}
-        obsidianHref={noteHref}
-        DailyButton={TodaysDailyButton}
-      />
-    </DailyContext>
+    <div ref={page}>
+      <DailyContext value={daily}>
+        <Desk
+          desk={desk}
+          today={today}
+          messages={deskMessagesFor(language, desk.daily)}
+          noteHref={noteHref}
+          obsidianHref={noteHref}
+          DailyButton={TodaysDailyButton}
+        />
+      </DailyContext>
+    </div>
   );
 }

@@ -9,6 +9,7 @@ import { BATCH_DELAY_MS, LiveIndex } from '../live-index/live-index';
 import { NO_OWN_SETTINGS, type OwnSettings } from '../settings/own-settings';
 import { readVaultSettings } from '../settings/vault-settings';
 import { FakeVault } from '../testing/fake-vault';
+import { layOutByHand, type Layout } from '../testing/layout';
 import { NO_TEXTS } from '../testing/no-texts';
 import { vaultAccess } from '../vault-access/vault-access';
 import { mountPane, type MountedPane } from './mount-pane';
@@ -33,6 +34,7 @@ let liveIndex: LiveIndex;
 let host: HTMLElement;
 let pane: MountedPane;
 let own: OwnSettings;
+let layout: Layout;
 const openNote = vi.fn();
 const openPage = vi.fn<(page: Page, event: MouseEvent | null) => void>();
 const openTodaysDaily = vi.fn<() => Promise<void>>();
@@ -44,6 +46,7 @@ beforeEach(() => {
   openPage.mockReset();
   openTodaysDaily.mockReset().mockResolvedValue();
   own = NO_OWN_SETTINGS;
+  layout = layOutByHand();
   const configFiles = new Map([['daily-notes.json', JSON.stringify({ folder: 'Journal' })]]);
   const readConfigFile = (path: string) => Promise.resolve(configFiles.get(path) ?? null);
   vault = new FakeVault(NOTES);
@@ -129,6 +132,43 @@ describe('the pane', () => {
     await settled();
     expect(drawn().getByRole('link', { name: /Fresh/ })).toBeTruthy();
     expect(drawn().getByText('4 ORPHANS')).toBeTruthy();
+  });
+
+  it('is worked out again only once it is shown, when the vault changed behind another tab', async () => {
+    await rebuild();
+    const desk = () => performance.getEntriesByName('kasten:desk').at(-1);
+    const shownBefore = desk();
+    act(() => layout.resize(0, 0));
+    vault.write('Fresh.md', '');
+    await settled();
+    expect(desk()).toBe(shownBefore);
+    expect(drawn().queryByRole('link', { name: /Fresh/ })).toBeNull();
+    act(() => layout.resize(800, 600));
+    expect(desk()).not.toBe(shownBefore);
+    expect(drawn().getByRole('link', { name: /Fresh/ })).toBeTruthy();
+    expect(drawn().getByText('4 ORPHANS')).toBeTruthy();
+  });
+
+  it('in a window of its own, hears of its size from that window, which renders even when the main one does not', async () => {
+    // The main window's pane works out no desk of its own meanwhile.
+    act(() => pane.show(PROJECTS));
+    const frame = document.body.appendChild(document.createElement('iframe'));
+    const ownWindow = frame.contentWindow!;
+    const ownLayout = layOutByHand(ownWindow);
+    const other = ownWindow.document.body.appendChild(ownWindow.document.createElement('div'));
+    const desk = mountedIn(other, 'en');
+    act(() => desk.show(DESK));
+    await rebuild();
+    const lastDesk = () => performance.getEntriesByName('kasten:desk').at(-1);
+    const shownBefore = lastDesk();
+    act(() => ownLayout.resize(0, 0));
+    vault.write('Fresh.md', '');
+    await settled();
+    expect(lastDesk()).toBe(shownBefore);
+    act(() => ownLayout.resize(800, 600));
+    expect(within(other.shadowRoot as unknown as HTMLElement).getByRole('link', { name: /Fresh/ })).toBeTruthy();
+    act(() => desk.unmount());
+    frame.remove();
   });
 
   it('turns to the next day while it stays open', async () => {

@@ -10,7 +10,7 @@ Updates and rebuilds run one after another. An update that fails changes nothing
 
 Obsidian's settings decide what the index leaves out and what the daily card says, and no public event tells that they changed. They are looked at again when the user comes back to the desk: when the window the desk is in takes the focus, as it does when Obsidian's settings close, and when the desk's tab becomes the active one. The vault is read again only if they changed. Before that, the card asked to turn daily notes on, and went on asking once they were.
 
-Measured in Obsidian 1.15.1 on an Apple laptop, on 1,400 generated notes holding 9,800 links, with `pnpm measure`. The time is how long the index holds the thread. Two runs, and their difference is the processor's: in the slower one it was left idle between edits, as when someone writes; in the faster one a heartbeat kept it awake. While a desk is open, working out what it shows takes about 8 ms more after each update, in a task of its own.
+Measured in Obsidian 1.15.1 on an Apple laptop, on 1,400 generated notes holding 9,800 links, with `pnpm measure`. The time is how long the index holds the thread. Two runs, and their difference is the processor's: in the slower one it was left idle between edits, as when someone writes; in the faster one a heartbeat kept it awake. While a desk is in sight, working out what it shows takes about 10 ms more after each update. A desk out of sight, behind another tab or in a collapsed sidebar, keeps what it showed and is worked out once, when it is shown again: Obsidian hides it with `display: none`, which leaves it no size, and a `ResizeObserver` tells it.
 
 | What happens | Thread held, median |
 | --- | --- |
@@ -29,7 +29,8 @@ With the board of a project of 100 tasks open instead of the desk, on the same 1
 - **Waiting for the events to stop:** rejected. A sync that keeps writing would hold the index back for as long as it runs.
 - **Stopping the index at a note that cannot be read:** tried first, and rejected. It kept the desk from showing a vault with a note missing and saying nothing; naming the note does that without holding back the others.
 - **Keeping the last content of a note that can no longer be read:** rejected. The index would hold something no rebuild gives, and the desk would show a text that is not the note's any more.
-- **Working the desk out only while its tab is in sight:** possible later. At 8 ms per update on 1,400 notes nobody feels it; the time grows with the vault.
+- **Working the desk out after each update, in sight or not:** done until 0.2.0. A note modified then held the thread for 15 ms on 1,400 notes, over the 14 ms aimed at, even when the desk was behind the note being written.
+- **Knowing the tab is hidden from Obsidian's events (`active-leaf-change`, `layout-change`):** rejected. A tab is also hidden by a sidebar that collapses or a split that is closed, each with its own event or none, where its size says it in every case.
 - **Following the files of Obsidian's settings with Node's `fs.watch`, or with the vault's `raw` event:** rejected. The first is one more thing to keep alive and close, on a folder Obsidian writes to at every move between tabs. The second is not in the public API.
 - **Skipping symbolic links, as Kasten's scan does:** rejected. Notes the reader sees in Obsidian would be missing from the desk. Kasten skips links because they could point outside the vault, and its guard on writes relies on that (its ADR 0012); the plugin only shows what Obsidian already opens, and Obsidian's documentation says it ignores a link to a folder of the same vault.
 
