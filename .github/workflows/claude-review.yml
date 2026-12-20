@@ -53,9 +53,9 @@ jobs:
             Review this pull request. The PR branch is checked out in the working directory.
 
             Look for correctness bugs and for breaks of the rules in CLAUDE.md and the ADRs in
-            docs/adr/. Lint, formatting, types, unit tests and the build already run in CI, and
-            so do the specs in e2e/, in Obsidian for Linux (docs/adr/0014): do not report what
-            they catch.
+            docs/adr/. Lint, formatting, types, unit tests and the build already run in CI: do
+            not report what they catch. The specs in e2e/ need Obsidian and run on the author's
+            machine only.
 
             Read `gh pr view` and `gh pr diff` first. Then go through the change file by file:
             read each changed file in full, not only its hunks, follow each changed function
