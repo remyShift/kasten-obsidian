@@ -4,15 +4,16 @@
  */
 
 .note-prose {
+  /* A border, not an underline: Obsidian's review warns on any text-decoration but a single keyword. */
   & a[href] {
+    border-bottom: 2px solid currentcolor;
     color: var(--color-accent-text);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
+    text-decoration: none;
   }
 
   & a.is-unresolved {
+    border-bottom: 1px dashed currentcolor;
     color: var(--color-muted);
-    text-decoration: underline dashed;
   }
 
   & a.tag {
@@ -41,7 +42,7 @@
   }
 
   /* Kasten strikes a done task through by a wrapper Obsidian does not write. */
-  & :is(li.task-list-item, li.task-list-item > p):has(> input:checked) {
+  & li.task-list-item.is-checked {
     color: var(--color-muted);
     text-decoration: line-through;
   }
@@ -87,6 +88,6 @@
 }
 
 /* Their rules come a moment after the text. */
-[data-formulas='awaited'] mjx-container {
+[data-formulas='awaited'] .math {
   visibility: hidden;
 }
