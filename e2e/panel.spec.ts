@@ -119,6 +119,10 @@ test('the text of a note is drawn in the style of the site, formulas included, a
   await expect(text.getByText('Three tables along the')).toBeVisible();
   for (const box of await text.getByRole('checkbox').all()) await expect(box).toBeDisabled();
   await expect(text.getByText('12.5')).toHaveCSS('text-align', 'right');
+  await expect(text.getByText('Measure the wall')).toHaveCSS('text-decoration-line', 'line-through');
+  await expect(text.getByRole('link', { name: 'Card catalogue' }).first()).toHaveCSS('border-bottom-style', 'solid');
+  await expect(text.getByRole('link', { name: 'A note never written' })).toHaveCSS('border-bottom-style', 'dashed');
+  await expect(text.locator('.math mjx-container')).toBeVisible();
   // Without MathJax's own rules, a fraction reads as two numbers side by side.
   const fraction = text.locator('mjx-mfrac');
   await expect(fraction).toBeVisible();
