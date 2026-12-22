@@ -23,6 +23,8 @@ The first index is ready about 120 ms after the plugin is turned on.
 
 With the board of a project of 100 tasks open instead of the desk, on the same 1,400 notes, a modified note holds the thread for 7 ms, board included, whether it is one of its tasks or not, and 11 at the longest. When the board changes, the browser then paints it and collects memory, in pieces of their own.
 
+With the whole vault on the corkboard, the same 1,400 notes, a modified note holds the thread for 16 ms, 10 of them for the board, and 22 at the longest. This was measured in the container of the specs (0014), on the same laptop, where the project board above takes 9 ms instead of 7. Laying the board out is in pieces (0016): the longest hold is 48 ms, when 1,400 cards are drawn around another centre.
+
 ## Considered Options
 
 - **A database file beside the vault, kept between sessions:** rejected. It would have to be checked against the vault at every start, which costs the reading it saves, and a vault synced between machines would carry it along.
@@ -39,5 +41,5 @@ With the board of a project of 100 tasks open instead of the desk, on the same 1
 - Permissions given back to a note send no event: it returns with the next change in the vault, or with the button.
 - In a vault with a linked folder, the pane counts notes that Kasten's site does not show. The plugin writes into them as Obsidian does (0010).
 - Obsidian's settings are read at each rebuild, and when the daily button is pressed. A change made while the desk stays in sight, by a sync for example, waits for the user to leave it and come back.
-- Each update and rebuild leaves a measure in DevTools' performance timeline, `kasten:update` and `kasten:rebuild`, and the desk leaves `kasten:desk`.
+- Each update and rebuild leaves a measure in DevTools' performance timeline, `kasten:update` and `kasten:rebuild`, the desk leaves `kasten:desk`, the corkboard `kasten:corkboard`, and a small board laid out at once `kasten:layout`.
 - `node:sqlite` has to exist in Obsidian's Electron. Obsidian updates itself without replacing Electron, so someone who installed it long ago may have to run its installer again.

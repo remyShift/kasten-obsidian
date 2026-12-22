@@ -87,6 +87,8 @@ test('the index on a large vault', async () => {
     );
     await report(page, 'a note modified, a panel open');
 
+    await measureCorkboard(page);
+
     await page.reload();
     await page.waitForFunction(() => performance.getEntriesByName('kasten:rebuild').length > 0);
     const startup = await page.evaluate(() => performance.getEntriesByName('kasten:rebuild').at(-1)!.duration);
@@ -95,6 +97,47 @@ test('the index on a large vault', async () => {
     await obsidian.close();
   }
 });
+
+/** The whole vault on the corkboard: laid out piece by piece, then followed. */
+async function measureCorkboard(page: Page): Promise<void> {
+  const show = (centre: string, reach: object) =>
+    page.evaluate(
+      (state) =>
+        app.workspace.getLeavesOfType('kasten-desk')[0]!.setViewState({ type: 'kasten-desk', state, active: true }),
+      { page: 'corkboard', centre, ...reach },
+    );
+  const pane = page.locator('.kasten-host');
+  await show('Folder 1/Note 1.md', { by: 'links', depth: 1 });
+  await pane.getByRole('heading', { name: 'Note 1', exact: true }).waitFor();
+  await page.waitForTimeout(ROUND_MS);
+  await holds(page);
+
+  const asked = Date.now();
+  await show('Folder 1/Note 1.md', { by: 'folders', depth: 'all' });
+  await pane.getByText('The whole vault').waitFor();
+  const waited = Date.now() - asked;
+  await page.waitForTimeout(ROUND_MS);
+  console.log(
+    `the whole vault pinned (${NOTES} notes): after ${ms(waited)}; longest holds ${await longestHolds(page)}`,
+  );
+
+  await show('Folder 3/Note 3.md', { by: 'folders', depth: 'all' });
+  await pane.getByRole('heading', { name: 'Note 3', exact: true }).waitFor();
+  await page.waitForTimeout(ROUND_MS);
+  console.log(`the whole vault centred on another note: longest holds ${await longestHolds(page)}`);
+
+  await measured(page);
+  await repeat(page, (round) =>
+    app.vault.process(app.vault.getFileByPath(`Folder 5/Note ${round * 20 + 5}.md`)!, (text) => `${text}\n${round}`),
+  );
+  await report(page, 'a note modified, the whole vault pinned');
+  console.log(`its longest holds ${await longestHolds(page)}`);
+  await repeat(page, (round) =>
+    app.vault.process(app.vault.getFileByPath(`Folder 5/Note ${round * 20 + 5}.md`)!, (text) => `${text} [[Note 8]]`),
+  );
+  await report(page, 'a link added, the whole vault pinned');
+  console.log(`its longest holds ${await longestHolds(page)}`);
+}
 
 async function openBoard(page: Page, panel: { peek?: string } = {}): Promise<void> {
   await page.evaluate(
@@ -133,7 +176,7 @@ async function observe(page: Page): Promise<void> {
   await page.evaluate((aftermath) => {
     const measures: Measure[] = [];
     const gaps: { start: number; end: number }[] = [];
-    Object.assign(globalThis, { kastenMeasures: measures });
+    Object.assign(globalThis, { kastenMeasures: measures, kastenGaps: gaps });
     const heart = new MessageChannel();
     let lastBeat = performance.now();
     heart.port1.onmessage = () => {
@@ -162,18 +205,36 @@ function measured(page: Page): Promise<Measure[]> {
   return page.evaluate(() => (globalThis as unknown as { kastenMeasures: Measure[] }).kastenMeasures.splice(0));
 }
 
+/** How long Obsidian answered nothing, each time since the last call. */
+function holds(page: Page): Promise<number[]> {
+  return page.evaluate(() => {
+    const { kastenGaps } = globalThis as unknown as { kastenGaps: { start: number; end: number }[] };
+    return kastenGaps.splice(0).map(({ start, end }) => end - start);
+  });
+}
+
+async function longestHolds(page: Page): Promise<string> {
+  const longest = (await holds(page)).toSorted((first, second) => second - first).slice(0, 5);
+  return longest.map(ms).join(', ');
+}
+
 async function report(page: Page, label: string, name = 'kasten:update'): Promise<void> {
   const measures = await measured(page);
-  const spread = (of: string, key: 'duration' | 'held' | 'heldInAll') => {
+  const spread = (what: string, of: string, key: 'duration' | 'held' | 'heldInAll') => {
     const unsorted = measures.filter((measure) => measure.name === of).map((measure) => measure[key]);
     const sorted = unsorted.toSorted((first, second) => first - second);
-    return `median ${ms(sorted[Math.floor(sorted.length / 2)] ?? NaN)}, longest ${ms(sorted.at(-1) ?? NaN)}`;
+    if (sorted.length === 0) return [];
+    return [`${what} median ${ms(sorted[Math.floor(sorted.length / 2)]!)}, longest ${ms(sorted.at(-1)!)}`];
   };
   const times = measures.filter((measure) => measure.name === name).length;
-  console.log(
-    `${label} (${times}): index ${spread(name, 'duration')}; desk ${spread('kasten:desk', 'duration')}; ` +
-      `thread held ${spread(name, 'held')}; in all ${spread(name, 'heldInAll')}`,
-  );
+  const spreads = [
+    ...spread('index', name, 'duration'),
+    ...spread('desk', 'kasten:desk', 'duration'),
+    ...spread('corkboard', 'kasten:corkboard', 'duration'),
+    ...spread('thread held', name, 'held'),
+    ...spread('in all', name, 'heldInAll'),
+  ];
+  console.log(`${label} (${times}): ${spreads.join('; ')}`);
 }
 
 const ms = (duration: number) => `${duration.toFixed(1)} ms`;

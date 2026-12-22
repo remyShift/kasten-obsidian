@@ -16,7 +16,7 @@ interface DeskPageProps {
 
 export function DeskPage({ index, language, openTodaysDaily }: DeskPageProps) {
   const page = useRef<HTMLDivElement>(null);
-  const { desk, today } = useDesk(useHeldWhileHidden(index, page));
+  const { desk, today } = useDesk(useHeldWhileHidden(index, page).held);
   const isThere = desk.daily?.exists ?? false;
   const daily = useMemo(
     () => ({

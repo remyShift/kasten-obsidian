@@ -6,7 +6,7 @@ They now run in a container: the official Obsidian for Linux, on a screen held i
 
 The image downloads the version of Obsidian `manifest.json` asks for at least, from Obsidian's own releases, and checks its sum. It is built where it is used and never published: Obsidian's licence lets anyone run it, and no one hand it on. The repository is only read in the container, whose copies of the test vault go with it. The captures come out, in `.cache-e2e/captures/`, with the state of the window when a spec fails.
 
-`pnpm e2e:window` runs the same specs in the Obsidian of the machine, window included. It is for what only macOS can tell, and is run before a release, or when a change touches windows, keys or the focus. `pnpm measure` stays there too: on a shared machine its figures would mean nothing.
+`pnpm e2e:window` runs the same specs in the Obsidian of the machine, window included. It is for what only macOS can tell, and is run before a release, or when a change touches windows, keys or the focus. `pnpm measure` stays there too: on a shared machine its figures would mean nothing. `pnpm e2e --project measure` runs it in the container after the specs, a quarter slower, without taking the screen.
 
 ## Considered Options
 

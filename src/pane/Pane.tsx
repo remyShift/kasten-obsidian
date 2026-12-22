@@ -19,7 +19,11 @@ export interface PaneProps extends LinkTargets, Omit<ProjectPageProps, 'index' |
   openTodaysDaily: (event: MouseEvent) => Promise<void>;
 }
 
-type ShownPaneProps = PaneProps & { page: Page };
+interface ShownPaneProps extends PaneProps {
+  page: Page;
+  /** How many times the tab went from a window to another. */
+  moves: number;
+}
 
 export function Pane(props: ShownPaneProps) {
   const { page, liveIndex, language } = props;
@@ -53,12 +57,13 @@ function withCentre(page: Page, { db }: FilledIndex): Page {
 }
 
 /** Only the page shown is worked out. */
-function PageOfVault({ page, ...props }: ShownPaneProps & { index: FilledIndex }) {
+function PageOfVault({ page, moves, ...props }: ShownPaneProps & { index: FilledIndex }) {
   const { index, language, openTodaysDaily, texts, ...projects } = props;
   if (page.page === 'desk') return <DeskPage {...{ index, language, openTodaysDaily }} />;
   if (page.page === 'corkboard') {
     const { openNote, openPage } = props;
-    return <CorkboardPage place={page} {...{ index, language, openNote, openPage }} />;
+    // The board is measured by the window it was first drawn in: in another one it is drawn anew.
+    return <CorkboardPage key={moves} place={page} {...{ index, language, openNote, openPage }} />;
   }
   if (page.page === 'projects') return <ProjectsPage index={index} {...projects} />;
   // Keyed by its name: Back can go from one project to another, whose board is not the first one's.
