@@ -12,7 +12,7 @@ A card is a plain link like the others, but a click on it waits: a second one wi
 
 The board is as tall as what the pane has left under the header, or 320 pixels in a low one. What it needs around it is written in pixels in `CorkboardPage.tsx`, once for a wide pane and once for a narrow one, where what steers the board is above it.
 
-The view is worked out at each update of the index while the page is in sight, like the desk (0002). When it equals the last one the pane keeps that one, and nothing is drawn again.
+The view is worked out at each update of the index while the page is in sight, like the desk (0002). When it equals the last one the pane keeps that one, and nothing is drawn again. Laying the cards out is most of that work, up to 0.4 s for a whole vault, and depends only on the notes and the links between them: the last eight layouts are kept, for all the tabs, and a note changed elsewhere finds the one in sight again.
 
 d3-force lays the cards out. It and the three libraries it brings are under the ISC licence, where all the others were under MIT: `scripts/licences.ts` carries both texts, and still stops the build at any other.
 

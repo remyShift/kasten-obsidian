@@ -37,6 +37,12 @@ describe('the bundle', () => {
     expect(bundled().filter((path) => /node_modules\/zod\/|\/settings\/user-config\.ts$/.test(path))).toEqual([]);
   });
 
+  it('takes the reader of YAML without its writer, which nothing asks for', () => {
+    const taken = bundled().filter((path) => path.includes('/node_modules/js-yaml/'));
+    expect(taken.some((path) => path.endsWith('/lib/loader.js'))).toBe(true);
+    expect(taken.filter((path) => path.endsWith('/lib/dumper.js'))).toEqual([]);
+  });
+
   it("leaves Next and Kasten's write side out", () => {
     expect(bundled().filter((path) => /node_modules\/next\/|\/authoring\/writer\.ts$/.test(path))).toEqual([]);
   });
