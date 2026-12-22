@@ -5,11 +5,14 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
  * sidebar, with `display: none`, which leaves it no size: what depends on the value then waits to be shown again
  * (docs/adr/0002).
  */
-export function useHeldWhileHidden<Value>(value: Value, element: RefObject<Element | null>): Value {
-  const shown = useShown(element);
+export function useHeldWhileHidden<Value>(
+  value: Value,
+  element: RefObject<Element | null>,
+): { held: Value; isShown: boolean } {
+  const isShown = useShown(element);
   const [held, setHeld] = useState(value);
-  if (shown && held !== value) setHeld(value);
-  return shown ? value : held;
+  if (isShown && held !== value) setHeld(value);
+  return { held: isShown ? value : held, isShown };
 }
 
 interface Watch {

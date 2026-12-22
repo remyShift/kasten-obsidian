@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -15,6 +15,8 @@ test.describe.configure({ mode: 'serial' });
 
 /** Past the time a click waits for a second one. */
 const CLICK_SETTLED_MS = 700;
+/** Enough notes for the message to be seen while they are pinned. */
+const CROWD = 1_200;
 
 let obsidian: OpenedObsidian;
 let page: Page;
@@ -182,6 +184,42 @@ test('the board follows the vault, keeps its place in sight, and says when its n
   expect(existsSync(join(obsidian.vaultDir, 'Inbox.md'))).toBe(false);
 });
 
+test('a large board says it is being pinned over the last one, then stays while it changes', async () => {
+  const { pane, centre, board, sight } = main();
+  const crowd = join(obsidian.vaultDir, 'Crowd');
+  mkdirSync(crowd);
+  for (let note = 0; note < CROWD; note += 1) {
+    writeFileSync(join(crowd, `Pin ${note}.md`), `[[Pin ${Math.floor(note / 8)}]] [[Pin ${(note * 7) % CROWD}]]`);
+  }
+  // The index hears of the last notes a little later than Obsidian: the plate counts those it holds.
+  await expect
+    .poll(async () => cardsFiled(await pane.locator('.kasten-page').innerText()), { timeout: 30_000 })
+    .toBeGreaterThan(CROWD);
+  const pinning = pane.getByRole('status').filter({ hasText: 'Pinning' });
+  const state = { page: 'corkboard', centre: 'Crowd/Pin 0.md', by: 'folders', depth: 1 };
+  await page.evaluate(
+    (crowded) => app.workspace.getLeavesOfType('kasten-desk')[0]!.setViewState({ type: 'kasten-desk', state: crowded }),
+    state,
+  );
+  await expect(pinning).toHaveText(`Pinning ${CROWD.toLocaleString('en')} cards…`);
+  await expect(centre).toHaveText('Card catalogue');
+  await expect(pinning).toHaveCSS('opacity', '1');
+  await page.screenshot({ path: join(CAPTURES, 'corkboard-pinning.png') });
+  await expect(centre).toHaveText('Pin 0');
+  await expect(pinning).toHaveCount(0);
+  await page.screenshot({ path: join(CAPTURES, 'corkboard-large.png') });
+
+  await board.focus();
+  await page.keyboard.press('+');
+  const [left, top, width] = await sight();
+  const strings = await board.innerHTML();
+  await page.evaluate(() => app.vault.modify(app.vault.getFileByPath('Crowd/Pin 900.md')!, 'No link any more.'));
+  await expect.poll(() => board.innerHTML()).not.toBe(strings);
+  expect((await sight()).slice(0, 3)).toEqual([left, top, width]);
+  await command('app:go-back');
+  await expect(centre).toHaveText('Card catalogue');
+});
+
 test('the board works the same in a window of its own', async () => {
   const opened = page.context().waitForEvent('page');
   await page.evaluate(() => {
@@ -189,9 +227,17 @@ test('the board works the same in a window of its own', async () => {
     app.workspace.moveLeafToPopout(app.workspace.getLeavesOfType('kasten-desk')[0]!);
   });
   const popout = await opened;
-  const { centre, card } = drawnIn(popout);
+  const { centre, card, board } = drawnIn(popout);
   await expect(card('Mundaneum')).toBeVisible();
   await steer(popout);
+  // A window of its own opens at one size or another.
+  const height = async () => (await board.boundingBox())!.height;
+  await popout.setViewportSize({ width: 1300, height: 900 });
+  await expect.poll(height).toBeGreaterThan(500);
+  await fillsItsFrame(popout);
+  await popout.setViewportSize({ width: 1300, height: 600 });
+  await expect.poll(height).toBeLessThan(400);
+  await fillsItsFrame(popout);
   await card('Mundaneum').click();
   await expect(centre).toHaveText('Mundaneum');
   const closed = popout.waitForEvent('close');
@@ -203,9 +249,24 @@ test('nothing was logged as an error', () => {
   expect(obsidian.errors).toEqual([]);
 });
 
+const cardsFiled = (text: string) => Number(/([\d,]+) cards, filed/.exec(text)?.[1]?.replace(',', '') ?? 0);
+
+/** The board is measured a moment after it is drawn, and each time its window is resized. */
+async function fillsItsFrame(window: Page): Promise<void> {
+  const { board, sight } = drawnIn(window);
+  await expect
+    .poll(async () => {
+      const [, , width = 0, height = 0] = await sight();
+      const frame = (await board.boundingBox())!;
+      return width / height / (frame.width / frame.height);
+    })
+    .toBeCloseTo(1, 1);
+}
+
 /** Each way to move the board, from a board fitted to the pane and back to it. */
 async function steer(window: Page): Promise<void> {
   const { pane, board, sight } = drawnIn(window);
+  await fillsItsFrame(window);
   const fitted = await sight();
   const { x, y, width, height } = (await board.boundingBox())!;
   const moved = async () => (await sight()).join(' ') !== fitted.join(' ');

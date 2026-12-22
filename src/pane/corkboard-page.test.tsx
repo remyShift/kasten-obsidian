@@ -159,6 +159,48 @@ describe('the corkboard', () => {
     expect(cards().toSorted()).toEqual(['Hub, 2 backlinks', 'Rim, 1 backlink', 'Spoke, 1 backlink']);
   });
 
+  it('says it is pinning a large board, over the one before it, until it is there', async () => {
+    const crowd = Array.from({ length: 1_200 }, (_, at) => [`Crowd/Note ${at}.md`, '[[Hub]]']);
+    await opened(corkboardOn('Work/Rim.md'), { ...NOTES, ...Object.fromEntries(crowd) });
+    expect(drawn().queryByRole('status')).toBeNull();
+    show({ ...corkboardOn(HUB), depth: 'all' });
+    expect(drawn().getByRole('status').textContent).toBe('Pinning 1,205 cards…');
+    expect(drawn().getByRole('heading', { name: 'Rim' })).toBeTruthy();
+    show(corkboardOn(HUB));
+    expect(drawn().getByRole('status').textContent).toBe('Pinning 1,203 cards…');
+    await wait(60_000);
+    expect(drawn().queryByRole('status')).toBeNull();
+    expect(drawn().getByRole('heading', { name: 'Hub' })).toBeTruthy();
+  });
+
+  it('stays where it was moved to when a note joins it', async () => {
+    await opened(corkboardOn(HUB));
+    act(() => layout.resize(1000, 500));
+    const fitted = board().getAttribute('viewBox');
+    act(() => void fireEvent.click(drawn().getByRole('button', { name: 'Zoom in' })));
+    expect(board().getAttribute('viewBox')).not.toBe(fitted);
+    const [left, top, width] = board().getAttribute('viewBox')!.split(' ').map(Number);
+    files.write('Work/New.md', '[[Hub]]');
+    await settled();
+    expect(card('New')).toBeTruthy();
+    const [leftNow, topNow, widthNow] = board().getAttribute('viewBox')!.split(' ').map(Number);
+    expect([leftNow, topNow, widthNow]).toEqual([left, top, width]);
+  });
+
+  it('is measured by the window its tab moves to', async () => {
+    await opened(corkboardOn(HUB));
+    act(() => layout.resize(1000, 500));
+    const frame = document.body.appendChild(document.createElement('iframe'));
+    const ownLayout = layOutByHand(frame.contentWindow!);
+    frame.contentWindow!.document.body.appendChild(host);
+    act(() => pane.moved());
+    act(() => ownLayout.resize(400, 800));
+    const [, , width = 0, height = 0] = board().getAttribute('viewBox')!.split(' ').map(Number);
+    expect(width / height).toBeCloseTo(400 / 800);
+    document.body.appendChild(host);
+    frame.remove();
+  });
+
   it('opens the note in its middle from its ticket', async () => {
     await opened(corkboardOn(HUB));
     fireEvent.click(drawn().getByRole('link', { name: 'Open the card →' }));

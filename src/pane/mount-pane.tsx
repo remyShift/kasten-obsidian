@@ -8,6 +8,8 @@ export interface MountedPane {
   /** Nothing is drawn before the first page: Obsidian opens the view, then says where the tab was. */
   show: (page: Page) => void;
   setTheme: (theme: 'light' | 'dark') => void;
+  /** Obsidian moved the tab to another window, as it does without telling what is drawn in it. */
+  moved: () => void;
   unmount: () => void;
 }
 
@@ -18,16 +20,28 @@ export interface MountedPane {
  */
 export function mountPane(host: HTMLElement, { css, ...props }: PaneProps & { css: string }): MountedPane {
   const root = createRoot(host.attachShadow({ mode: 'open' }));
+  let shown: Page | null = null;
+  let moves = 0;
+  const draw = () => {
+    if (!shown) return;
+    root.render(
+      <>
+        <style>{css}</style>
+        <Scroller page={shown}>
+          <Pane {...props} page={shown} moves={moves} />
+        </Scroller>
+      </>,
+    );
+  };
   return {
-    show: (page) =>
-      root.render(
-        <>
-          <style>{css}</style>
-          <Scroller page={page}>
-            <Pane {...props} page={page} />
-          </Scroller>
-        </>,
-      ),
+    show: (page) => {
+      shown = page;
+      draw();
+    },
+    moved: () => {
+      moves += 1;
+      draw();
+    },
     setTheme: (theme) => host.setAttribute('data-theme', theme),
     unmount: () => root.unmount(),
   };

@@ -22,17 +22,33 @@ const SteadyCorkboard = memo(Corkboard);
 
 export function CorkboardPage({ place, index, language, openNote, openPage }: CorkboardPageProps) {
   const page = useRef<HTMLDivElement>(null);
-  const view = useCorkboard(useHeldWhileHidden(index, page), place);
+  const { held, isShown } = useHeldWhileHidden(index, page);
+  const { view, placing } = useCorkboard(held, { place, isShown });
   const open = useCallback((href: string) => openHref(href, { openNote, openPage }, null), [openNote, openPage]);
   return (
-    <div ref={page}>
+    <div ref={page} className="relative">
+      {placing > 0 && <Placing count={placing} language={language} />}
       {view && (
         <main className="mx-auto max-w-page px-gutter pt-5 pb-4.5 [--board-height:max(320px,calc(100cqh-190px))] max-lg:[--board-height:max(320px,calc(100cqh-350px))]">
           <SteadyCorkboard view={view} Link={PlainLink} open={open} />
         </main>
       )}
-      {!view && (place.centre ? <MissingCentre path={place.centre} language={language} /> : <NoLinks />)}
+      {!view &&
+        placing === 0 &&
+        (place.centre ? <MissingCentre path={place.centre} language={language} /> : <NoLinks />)}
     </div>
+  );
+}
+
+/** Over the board before it, if there is one. It fades in, so that a board placed in no time shows none of it. */
+function Placing({ count, language }: { count: number; language: Language }) {
+  return (
+    <p
+      role="status"
+      className="kraft absolute top-12 left-1/2 z-10 -translate-x-1/2 px-5 py-3 text-15 transition-opacity delay-150 starting:opacity-0"
+    >
+      {paneMessagesFor(language).placing(count)}
+    </p>
   );
 }
 

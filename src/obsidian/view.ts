@@ -81,6 +81,7 @@ export class KastenView extends ItemView {
     const followTheme = () => pane.setTheme(body.hasClass('theme-dark') ? 'dark' : 'light');
     followTheme();
     this.registerEvent(this.app.workspace.on('css-change', followTheme));
+    this.register(this.contentEl.onWindowMigrated(() => pane.moved()));
     this.pane = pane;
     this.tellComingBack();
     return Promise.resolve();
