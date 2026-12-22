@@ -191,17 +191,17 @@ test('a large board says it is being pinned over the last one, then stays while 
   for (let note = 0; note < CROWD; note += 1) {
     writeFileSync(join(crowd, `Pin ${note}.md`), `[[Pin ${Math.floor(note / 8)}]] [[Pin ${(note * 7) % CROWD}]]`);
   }
-  await expect.poll(() => page.evaluate(() => app.vault.getFolderByPath('Crowd')?.children.length)).toBe(CROWD);
+  // The index hears of the last notes a little later than Obsidian: the plate counts those it holds.
+  await expect
+    .poll(async () => cardsFiled(await pane.locator('.kasten-page').innerText()), { timeout: 30_000 })
+    .toBeGreaterThan(CROWD);
   const pinning = pane.getByRole('status').filter({ hasText: 'Pinning' });
-  const crowded = { page: 'corkboard', centre: 'Crowd/Pin 0.md', by: 'folders', depth: 1 };
-  // The index hears of the last notes a little later than Obsidian: until then this one is not there.
-  await expect(async () => {
-    await page.evaluate(
-      (state) => app.workspace.getLeavesOfType('kasten-desk')[0]!.setViewState({ type: 'kasten-desk', state }),
-      crowded,
-    );
-    await expect(pinning).toHaveText(`Pinning ${CROWD.toLocaleString('en')} cards…`, { timeout: 2_000 });
-  }).toPass();
+  const state = { page: 'corkboard', centre: 'Crowd/Pin 0.md', by: 'folders', depth: 1 };
+  await page.evaluate(
+    (crowded) => app.workspace.getLeavesOfType('kasten-desk')[0]!.setViewState({ type: 'kasten-desk', state: crowded }),
+    state,
+  );
+  await expect(pinning).toHaveText(`Pinning ${CROWD.toLocaleString('en')} cards…`);
   await expect(centre).toHaveText('Card catalogue');
   await expect(pinning).toHaveCSS('opacity', '1');
   await page.screenshot({ path: join(CAPTURES, 'corkboard-pinning.png') });
@@ -216,8 +216,7 @@ test('a large board says it is being pinned over the last one, then stays while 
   await page.evaluate(() => app.vault.modify(app.vault.getFileByPath('Crowd/Pin 900.md')!, 'No link any more.'));
   await expect.poll(() => board.innerHTML()).not.toBe(strings);
   expect((await sight()).slice(0, 3)).toEqual([left, top, width]);
-  await page.evaluate(() => app.vault.delete(app.vault.getFolderByPath('Crowd')!, true));
-  await pane.getByRole('link', { name: 'See the most cited note' }).click();
+  await command('app:go-back');
   await expect(centre).toHaveText('Card catalogue');
 });
 
@@ -231,9 +230,13 @@ test('the board works the same in a window of its own', async () => {
   const { centre, card, board } = drawnIn(popout);
   await expect(card('Mundaneum')).toBeVisible();
   await steer(popout);
-  const { height } = (await board.boundingBox())!;
+  // A window of its own opens at one size or another.
+  const height = async () => (await board.boundingBox())!.height;
+  await popout.setViewportSize({ width: 1300, height: 900 });
+  await expect.poll(height).toBeGreaterThan(500);
+  await fillsItsFrame(popout);
   await popout.setViewportSize({ width: 1300, height: 600 });
-  await expect.poll(async () => (await board.boundingBox())!.height).toBeLessThan(height);
+  await expect.poll(height).toBeLessThan(400);
   await fillsItsFrame(popout);
   await card('Mundaneum').click();
   await expect(centre).toHaveText('Mundaneum');
@@ -245,6 +248,8 @@ test('the board works the same in a window of its own', async () => {
 test('nothing was logged as an error', () => {
   expect(obsidian.errors).toEqual([]);
 });
+
+const cardsFiled = (text: string) => Number(/([\d,]+) cards, filed/.exec(text)?.[1]?.replace(',', '') ?? 0);
 
 /** The board is measured a moment after it is drawn, and each time its window is resized. */
 async function fillsItsFrame(window: Page): Promise<void> {

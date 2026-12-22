@@ -134,6 +134,16 @@ describe('a large board', () => {
     expect(result.current).toEqual({ view: small, placing: CROWD + 2 });
   });
 
+  it('does not bring back a board that left the screen for a page without one', async () => {
+    await vaultOf(CROWD);
+    const { result, rerender } = drawnOn(corkboardOn('Far.md'));
+    expect(result.current.view).not.toBeNull();
+    rerender({ place: corkboardOn('Gone.md'), isShown: true });
+    expect(result.current).toEqual({ view: null, placing: 0 });
+    rerender({ place: WHOLE, isShown: true });
+    expect(result.current).toEqual({ view: null, placing: CROWD + 2 });
+  });
+
   it('is dropped when the page goes elsewhere, or is closed', async () => {
     await vaultOf(CROWD);
     const { result, rerender, unmount } = drawnOn(WHOLE);

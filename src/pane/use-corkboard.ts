@@ -39,6 +39,7 @@ export function useCorkboard(
   }, [index, centre, by, depth, placed, keep]);
 
   if (view && (last?.view !== view || !samePage(last.place, place))) setLast({ view, place });
+  if (!view && !unplaced && last) setLast(null);
   useEffect(() => {
     if (!unplaced || !isShown) return undefined;
     return layInPieces(unplaced, (board) => {
