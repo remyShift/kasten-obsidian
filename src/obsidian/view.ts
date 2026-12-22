@@ -59,6 +59,8 @@ export class KastenView extends ItemView {
       Object.assign(result, { history: this.page !== null });
       this.page = page;
       this.pane?.show(page);
+      // Obsidian saves its layout when tabs come and go, not when one of them changes its state.
+      this.app.workspace.requestSaveLayout();
     }
     await super.setState(state, result);
   }
@@ -96,7 +98,7 @@ export class KastenView extends ItemView {
     if (await this.panel.mayLeave()) await this.leaf.setViewState(tabOn(page));
   }
 
-  private async openNote(path: string, event: MouseEvent) {
+  private async openNote(path: string, event: MouseEvent | null) {
     if (Keymap.isModEvent(event) || (await this.panel.mayLeave())) this.content.pane.openNote(path, event);
   }
 

@@ -6,6 +6,7 @@ import { bundlePlugin } from './bundle.ts';
 import { licenceNotices } from './licences.ts';
 
 const MIT_TEXT = 'Permission is hereby granted, free of charge';
+const ISC_TEXT = 'Permission to use, copy, modify, and/or distribute this software';
 
 function packageUnder(licence: string): string {
   const folder = join(mkdtempSync(join(tmpdir(), 'kasten-licences-')), 'node_modules', 'some-library');
@@ -42,8 +43,20 @@ describe('the licence notices at the top of main.js', () => {
     expect(head).not.toMatch(/^(esbuild|postcss|vitest|zod|argparse) /m);
   });
 
-  it('give the text of the licence once', () => {
-    expect(head.split(MIT_TEXT)).toHaveLength(2);
+  it.each([
+    ['d3-force', 'Mike Bostock'],
+    ['d3-quadtree', 'Mike Bostock'],
+    ['d3-dispatch', 'Mike Bostock'],
+    ['d3-timer', 'Mike Bostock'],
+  ])('name %s among those under the ISC licence, after those under the MIT one', (name, holder) => {
+    const underIsc = head.slice(head.indexOf(MIT_TEXT));
+    const notice = underIsc.split('\n').find((line) => line.startsWith(`${name} `));
+    expect(notice).toContain('Copyright');
+    expect(notice).toContain(holder);
+  });
+
+  it.each([MIT_TEXT, ISC_TEXT])('give the text of each licence once: %s', (text) => {
+    expect(head.split(text)).toHaveLength(2);
   });
 });
 

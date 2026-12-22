@@ -1,10 +1,10 @@
-import { debounce, getLanguage, Keymap, moment, Notice, Plugin, Scope, TFile, type App } from 'obsidian';
+import { debounce, FileView, getLanguage, Keymap, moment, Notice, Plugin, Scope, TFile, type App } from 'obsidian';
 import { isLanguage, type Language } from '@/shared/i18n/language';
 import { todaysDaily } from '../daily/todays-daily';
 import { LiveIndex } from '../live-index/live-index';
 import type { VaultEvent } from '../live-index/vault-notes';
 import { paneMessagesFor } from '../pane/messages';
-import { DESK, pageFrom, PROJECTS, samePage, type Page } from '../pane/pages';
+import { corkboardOn, DESK, pageFrom, PROJECTS, samePage, type Page } from '../pane/pages';
 import { teachDatesOf } from '../settings/date-locale';
 import { settingsMessagesFor } from '../settings/messages';
 import { SettingsStore } from '../settings/settings-store';
@@ -56,18 +56,32 @@ export default class KastenPlugin extends Plugin {
     const comeBack = () => void liveIndex.followSettings();
     this.registerView(VIEW_TYPE, (leaf) => new KastenView(leaf, { pane, messages, comeBack }));
     this.addRibbonIcon(ICON, messages.openDesk, () => void this.openTab(DESK));
-    this.addCommand({ id: 'open-desk', name: messages.openDesk, callback: () => void this.openTab(DESK) });
-    this.addCommand({ id: 'open-projects', name: messages.openProjects, callback: () => void this.openTab(PROJECTS) });
-    this.addCommand({
-      id: 'rebuild-index',
-      name: messages.rebuildIndex,
-      callback: () => void liveIndex.rebuild(),
-    });
+    this.addCommands();
     this.addSettingTab(this.settingsOnScreen);
     // Before the layout is ready, Obsidian sends a `create` for every file it loads.
     this.app.workspace.onLayoutReady(() => {
       this.follow((event) => liveIndex.record(event));
       void liveIndex.rebuild();
+    });
+  }
+
+  private addCommands() {
+    const { liveIndex, messages } = this;
+    this.addCommand({ id: 'open-desk', name: messages.openDesk, callback: () => void this.openTab(DESK) });
+    this.addCommand({ id: 'open-projects', name: messages.openProjects, callback: () => void this.openTab(PROJECTS) });
+    this.addCommand({
+      id: 'show-on-corkboard',
+      name: messages.showOnCorkboard,
+      checkCallback: (checking) => {
+        const path = this.noteInFront();
+        if (path !== null && !checking) void this.openTab(corkboardOn(path));
+        return path !== null;
+      },
+    });
+    this.addCommand({
+      id: 'rebuild-index',
+      name: messages.rebuildIndex,
+      callback: () => void liveIndex.rebuild(),
     });
   }
 
@@ -90,11 +104,17 @@ export default class KastenPlugin extends Plugin {
     });
   }
 
-  private async openNote(path: string, event: MouseEvent) {
+  private async openNote(path: string, event: MouseEvent | null) {
     // Never by its name alone (`openLinkText`), which creates the note when it is gone.
     const file = noteAt(this.app.vault, path);
     if (file) await this.app.workspace.getLeaf(Keymap.isModEvent(event)).openFile(file);
     else new Notice(this.messages.missingNote);
+  }
+
+  /** Not the last note that was open, which Obsidian names while another kind of tab is in front. */
+  private noteInFront(): string | null {
+    const path = this.app.workspace.getActiveViewOfType(FileView)?.file?.path.normalize('NFC');
+    return path !== undefined && this.liveIndex.holds(path) ? path : null;
   }
 
   /** The question is Obsidian's own, and the note goes where its settings say. */

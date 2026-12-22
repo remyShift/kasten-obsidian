@@ -3,12 +3,12 @@ import { ProjectBoard } from '@/features/projects/ProjectBoard';
 import { ProjectTimeline } from '@/features/projects/ProjectTimeline';
 import { boardView, type BoardView } from '@/features/projects/projects-data';
 import type { Language } from '@/shared/i18n/language';
-import { useMessages } from '@/shared/i18n/I18nProvider';
+import { useSharedMessages } from '@/shared/i18n/I18nProvider';
 import { pageHref } from './links';
 import { paneMessagesFor } from './messages';
 import type { TextDrawer } from './note-text';
+import { MissingPage } from './MissingPage';
 import { PROJECTS, type ProjectPlace } from './pages';
-import { PlainLink } from './PlainLink';
 import { PluginProjectsHost } from './PluginProjectsHost';
 import type { ProjectsPageProps } from './ProjectsPage';
 import { useOpenedNote, type PanelNote } from './use-opened-note';
@@ -55,16 +55,7 @@ function View({ board, view, panel, dates }: ViewProps) {
 
 /** A tab can come back to a project that was renamed or deleted since. */
 function MissingProject({ name, language }: { name: string; language: Language }) {
-  const copy = useMessages().projects;
-  return (
-    <main className="mx-auto max-w-page px-gutter pt-5 pb-16">
-      <PlainLink href={pageHref(PROJECTS)} className="text-14">
-        {copy.allProjects}
-      </PlainLink>
-      <h1 className="mt-2 font-grotesk text-32 font-bold tracking-tight">{name}</h1>
-      <p role="alert" className="kraft mt-5 px-3.5 py-2.5 text-14">
-        {paneMessagesFor(language).missingProject}
-      </p>
-    </main>
-  );
+  const copy = useSharedMessages().projects;
+  const back = { href: pageHref(PROJECTS), label: copy.allProjects };
+  return <MissingPage name={name} message={paneMessagesFor(language).missingProject} instead={back} />;
 }

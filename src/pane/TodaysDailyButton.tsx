@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import type { DailyButtonProps } from '@/features/desk/DailyCard';
-import type { Messages } from '@/shared/i18n/fr';
+import type { SharedMessages } from '@/shared/i18n/shared-messages';
 import { UnusableDailyError } from '../daily/todays-daily';
 import type { PaneMessages } from './messages';
 
@@ -8,7 +8,7 @@ interface DailyActions {
   /** Opens today's daily, created if it is missing; fails with the reason it could not. */
   open: (event: MouseEvent) => Promise<void>;
   isThere: boolean;
-  messages: { pane: PaneMessages; desk: Messages['desk'] };
+  messages: { pane: PaneMessages; desk: SharedMessages['desk'] };
 }
 
 /** `Desk` gives its daily button no more than a class: the rest reaches it from the pane this way. */
