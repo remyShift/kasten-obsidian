@@ -183,7 +183,7 @@ test('the timeline has a bar for each dated task, around today, and the others i
   expect(await scroller.evaluate((element) => element.scrollLeft)).toBe(before + 200);
   await chart.getByRole('button', { name: 'Month' }).click();
   await expect(chart.getByRole('link', { name: /^Ask the lenders/ })).toBeInViewport();
-  await pane.getByRole('link', { name: 'Board' }).click();
+  await pane.getByRole('link', { name: 'Board', exact: true }).click();
   await expect(main().column('To do')).toBeVisible();
 });
 

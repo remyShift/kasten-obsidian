@@ -1,5 +1,6 @@
 import { realpathSync } from 'node:fs';
 import { isBuiltin } from 'node:module';
+import { dirname } from 'node:path';
 import { build, type Metafile, type Plugin } from 'esbuild';
 import { licenceNotices } from './licences.ts';
 import { ROOT } from './paths.ts';
@@ -7,6 +8,11 @@ import { ROOT } from './paths.ts';
 const BROWSER_TARGET = 'es2022';
 /** Marks a path already sent through `build.resolve`, which asks every plugin again. */
 const RESOLVING = { resolving: true };
+const YAML_READER = `
+  export { load } from './lib/loader.js';
+  export { default as DEFAULT_SCHEMA } from './lib/schema/default.js';
+  export { default as Type } from './lib/type.js';
+`;
 
 export interface Bundle {
   code: string;
@@ -30,7 +36,7 @@ export async function bundlePlugin(paneCss: string): Promise<Bundle> {
     jsx: 'automatic',
     define: { 'process.env.NODE_ENV': '"production"' },
     external: ['obsidian'],
-    plugins: [nodeModules(), kastenSources(), oneReact(), paneStylesheet(paneCss)],
+    plugins: [nodeModules(), kastenSources(), oneReact(), yamlReader(), paneStylesheet(paneCss)],
   });
   const [output] = Object.values(metafile.outputs);
   return { code: `${licenceNotices(output?.inputs ?? {})}\n${outputFiles[0]?.text ?? ''}`, metafile };
@@ -84,6 +90,22 @@ function oneReact(): Plugin {
       onResolve({ filter: /^react(-dom)?(\/|$)/ }, ({ path, kind, pluginData }) =>
         pluginData === RESOLVING ? undefined : resolve(path, { kind, resolveDir: ROOT, pluginData: RESOLVING }),
       );
+    },
+  };
+}
+
+/**
+ * js-yaml comes as one module that reads and writes, of which nothing can be left out. Kasten only reads YAML, so what
+ * it asks for is taken from the parts js-yaml is made of. A name missing here stops the build.
+ */
+function yamlReader(): Plugin {
+  return {
+    name: 'yaml-reader',
+    setup({ onLoad }) {
+      onLoad({ filter: /\/js-yaml\/dist\/js-yaml\.mjs$/ }, ({ path }) => ({
+        contents: YAML_READER,
+        resolveDir: dirname(dirname(path)),
+      }));
     },
   };
 }

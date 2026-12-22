@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { pageFrom, samePage, withoutPanel, type Page } from './pages';
+import { CORKBOARD, corkboardOn, pageFrom, samePage, withoutPanel, type Page } from './pages';
 
 describe('the page a tab was left on', () => {
   it.each<Page>([
     { page: 'desk' },
     { page: 'projects' },
+    { page: 'corkboard', by: 'links', depth: 1 },
+    { page: 'corkboard', centre: 'Knowledge/Memex.md', by: 'folders', depth: 2 },
+    { page: 'corkboard', centre: 'Knowledge/Memex.md', by: 'links', depth: 'all' },
     { page: 'project', name: 'Exhibition', view: 'board' },
     { page: 'project', name: 'Exhibition', view: 'timeline' },
     { page: 'project', name: 'Exhibition', view: 'board', peek: 'Projects/Exhibition/Labels.md' },
@@ -12,7 +15,7 @@ describe('the page a tab was left on', () => {
     expect(pageFrom(JSON.parse(JSON.stringify(page)))).toEqual(page);
   });
 
-  it.each([{}, undefined, null, 'projects', { page: 'corkboard' }, { page: 'project' }, { page: 'project', name: '' }])(
+  it.each([{}, undefined, null, 'projects', { page: 'archivist' }, { page: 'project' }, { page: 'project', name: '' }])(
     'is the desk for a tab of an earlier version, or of one to come: %j',
     (state) => {
       expect(pageFrom(state)).toEqual({ page: 'desk' });
@@ -22,6 +25,17 @@ describe('the page a tab was left on', () => {
   it('is the board of a project whose view is not known', () => {
     const state = { page: 'project', name: 'Exhibition', view: 'calendar' };
     expect(pageFrom(state)).toEqual({ page: 'project', name: 'Exhibition', view: 'board' });
+  });
+
+  it.each([{}, { by: 'tags', depth: 0 }, { by: 3, depth: 'far' }, { depth: 1.5 }, { depth: null }])(
+    'is the direct links of a note when how far the corkboard reaches is not known: %j',
+    (reach) => {
+      expect(pageFrom({ page: 'corkboard', centre: 'Memex.md', ...reach })).toEqual(corkboardOn('Memex.md'));
+    },
+  );
+
+  it.each([null, 3, ''])('has no note in the middle of the corkboard when it is not one: %j', (centre) => {
+    expect(pageFrom({ ...CORKBOARD, centre })).toEqual(CORKBOARD);
   });
 
   it.each([null, 3, ''])('has no panel open when the note in it is not one: %j', (peek) => {
@@ -39,6 +53,16 @@ describe('two pages', () => {
     expect(samePage(board, { ...board, name: 'Reading list' })).toBe(false);
     expect(samePage(board, { ...board, view: 'timeline' })).toBe(false);
     expect(samePage(board, { ...board, peek: 'Projects/Exhibition/Labels.md' })).toBe(false);
+  });
+
+  it('are the same corkboard when they have the same centre, the same mode and the same reach', () => {
+    const board = corkboardOn('Memex.md');
+    expect(samePage(board, { depth: 1, by: 'links', centre: 'Memex.md', page: 'corkboard' })).toBe(true);
+    expect(samePage(board, CORKBOARD)).toBe(false);
+    expect(samePage(board, corkboardOn('Mundaneum.md'))).toBe(false);
+    expect(samePage(board, { ...board, by: 'folders' })).toBe(false);
+    expect(samePage(board, { ...board, depth: 'all' })).toBe(false);
+    expect(samePage(board, { page: 'desk' })).toBe(false);
   });
 });
 

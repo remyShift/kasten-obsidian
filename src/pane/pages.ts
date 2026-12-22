@@ -1,8 +1,15 @@
+import { parseScope, type Scope } from '@/features/corkboard/corkboard-data';
 import type { ProjectView } from '@/features/projects/projects-host';
 import { isRecord } from '../settings/setting-rules';
 
 /** What the Kasten tab shows. Obsidian keeps it as the tab's state, in its history and from one session to the next. */
-export type Page = { page: 'desk' } | { page: 'projects' } | ProjectPlace;
+export type Page = { page: 'desk' } | CorkboardPlace | { page: 'projects' } | ProjectPlace;
+
+export interface CorkboardPlace extends Scope {
+  page: 'corkboard';
+  /** The path of the note in the middle. The most cited one without it, as when the vault was not read yet. */
+  centre?: string;
+}
 
 export interface ProjectPlace {
   page: 'project';
@@ -15,11 +22,15 @@ export interface ProjectPlace {
 
 export const DESK: Page = { page: 'desk' };
 export const PROJECTS: Page = { page: 'projects' };
+export const CORKBOARD: CorkboardPlace = { page: 'corkboard', by: 'links', depth: 1 };
+
+export const corkboardOn = (centre: string): CorkboardPlace => ({ ...CORKBOARD, centre });
 
 /** The page of a saved state, the desk when it names none: up to 0.1.3, a tab had no page. */
 export function pageFrom(state: unknown): Page {
   if (!isRecord(state)) return DESK;
   if (state.page === 'projects') return PROJECTS;
+  if (state.page === 'corkboard') return corkboardFrom(state);
   if (state.page !== 'project' || typeof state.name !== 'string' || !state.name) return DESK;
   const place: ProjectPlace = { page: 'project', name: state.name, view: 'board' };
   if (state.view === 'timeline') place.view = 'timeline';
@@ -27,9 +38,22 @@ export function pageFrom(state: unknown): Page {
   return place;
 }
 
+function corkboardFrom(state: Record<string, unknown>): CorkboardPlace {
+  const { by, depth, centre } = state;
+  const place: CorkboardPlace = { page: 'corkboard', ...parseScope(textOf(by), textOf(depth)) };
+  if (typeof centre === 'string' && centre) place.centre = centre;
+  return place;
+}
+
+/** As the site reads it in an address, where everything is text. */
+const textOf = (value: unknown) => (typeof value === 'string' || typeof value === 'number' ? String(value) : undefined);
+
 export function samePage(one: Page, other: Page): boolean {
-  if (one.page !== 'project' || other.page !== 'project') return one.page === other.page;
-  return one.name === other.name && one.view === other.view && one.peek === other.peek;
+  if (one.page === 'project' && other.page === 'project')
+    return one.name === other.name && one.view === other.view && one.peek === other.peek;
+  if (one.page === 'corkboard' && other.page === 'corkboard')
+    return one.centre === other.centre && one.by === other.by && one.depth === other.depth;
+  return one.page === other.page;
 }
 
 /** What the panel opens beside: it stays as far down as it was when a note opens there, or closes. */

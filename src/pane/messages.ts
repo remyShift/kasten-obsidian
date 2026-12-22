@@ -1,13 +1,13 @@
 import type { DeskData } from '@/features/desk/desk-data';
-import type { Messages } from '@/shared/i18n/fr';
 import type { Language } from '@/shared/i18n/language';
-import { messagesFor } from '@/shared/i18n/messages';
+import { sharedMessagesFor, type SharedMessages } from '@/shared/i18n/shared-messages';
 import type { DailyTrouble } from '../daily/todays-daily';
 
 const fr = {
   name: 'Kasten',
   openDesk: 'Ouvrir le bureau',
   openProjects: 'Ouvrir les projets',
+  showOnCorkboard: 'Voir la note sur le liège',
   rebuildIndex: 'Relire tout le vault',
   reading: 'Lecture du vault…',
   unreadable: "Le vault n'a pas pu être lu.",
@@ -18,8 +18,9 @@ const fr = {
       : 'Une note illisible manque dans Kasten.',
   andMore: (count: number) => `et ${count.toLocaleString('fr')} de plus`,
   missingNote: "Cette note n'est plus dans le vault.",
+  mostCited: 'Voir la note la plus citée',
   missingProject: "Ce projet n'est plus dans le vault.",
-  leaveUnsaved: messagesFor('fr').projects.leaveUnsaved,
+  leaveUnsaved: sharedMessagesFor('fr').projects.leaveUnsaved,
   stay: 'Continuer la modification',
   leave: 'Abandonner',
   settingsElsewhere: 'Ces réglages sont dans Réglages → Kasten.',
@@ -38,6 +39,7 @@ const en: PaneMessages = {
   name: 'Kasten',
   openDesk: 'Open the desk',
   openProjects: 'Open the projects',
+  showOnCorkboard: 'See the note on the corkboard',
   rebuildIndex: 'Read the whole vault again',
   reading: 'Reading the vault…',
   unreadable: 'The vault could not be read.',
@@ -48,8 +50,9 @@ const en: PaneMessages = {
       : `${count.toLocaleString('en')} notes that cannot be read are missing from Kasten.`,
   andMore: (count) => `and ${count.toLocaleString('en')} more`,
   missingNote: 'This note is no longer in the vault.',
+  mostCited: 'See the most cited note',
   missingProject: 'This project is no longer in the vault.',
-  leaveUnsaved: messagesFor('en').projects.leaveUnsaved,
+  leaveUnsaved: sharedMessagesFor('en').projects.leaveUnsaved,
   stay: 'Keep editing',
   leave: 'Drop them',
   settingsElsewhere: 'These settings are in Settings → Kasten.',
@@ -72,8 +75,8 @@ export function paneMessagesFor(language: Language): PaneMessages {
  * Kasten's strings for the desk, but one: the daily card's link is named for the site, which opens Obsidian. Here it
  * leads to today's daily once there is one, and to the last one before that.
  */
-export function deskMessagesFor(language: Language, daily: DeskData['daily']): Messages {
-  const messages = messagesFor(language);
+export function deskMessagesFor(language: Language, daily: DeskData['daily']): SharedMessages {
+  const messages = sharedMessagesFor(language);
   const dailyOpen = daily?.exists ? messages.desk.dailyToday : MESSAGES[language].openLastDaily;
   return { ...messages, desk: { ...messages.desk, dailyOpen } };
 }

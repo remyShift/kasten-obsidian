@@ -68,6 +68,12 @@ export class LiveIndex {
     return () => this.#listeners.delete(listener);
   };
 
+  /** Whether a note is in the index: not before the vault is read, nor when the settings leave it out. */
+  holds(path: string): boolean {
+    if (!this.#snapshot.index) return false;
+    return this.#db.prepare('SELECT 1 FROM notes WHERE path = ?').get(path) !== undefined;
+  }
+
   /** Reads the whole vault again, after the work under way. */
   readonly rebuild = (): Promise<void> => this.#queue(() => this.#rebuild());
 

@@ -107,7 +107,7 @@ test('a bar of the timeline opens it too', async () => {
   await expect(pane.getByRole('region', { name: `Timeline of the ${PROJECT} project` })).toBeVisible();
   await closePanel();
   await expect(panel).toHaveCount(0);
-  await pane.getByRole('link', { name: 'Board' }).click();
+  await pane.getByRole('link', { name: 'Board', exact: true }).click();
   await expect(main().board).toBeVisible();
 });
 

@@ -1,0 +1,236 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test, type Page } from '@playwright/test';
+import {
+  backToPane,
+  CAPTURES,
+  copyVault,
+  installPlugin,
+  openObsidian,
+  TEST_VAULT,
+  type OpenedObsidian,
+} from './testUtils/obsidian';
+
+test.describe.configure({ mode: 'serial' });
+
+/** Past the time a click waits for a second one. */
+const CLICK_SETTLED_MS = 700;
+
+let obsidian: OpenedObsidian;
+let page: Page;
+
+test.beforeAll(async () => {
+  obsidian = await openObsidian(copyVault(TEST_VAULT, 'corkboard'));
+  ({ page } = obsidian);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await installPlugin(obsidian);
+  await command('kasten:open-desk');
+});
+
+test.afterAll(async () => {
+  await obsidian?.close();
+});
+
+/** What the pane draws, in Obsidian's main window or in one of its own. */
+const drawnIn = (window: Page) => {
+  const pane = window.locator('.kasten-host');
+  const board = pane.getByRole('group', { name: /^Corkboard centered on/ });
+  return {
+    pane,
+    board,
+    centre: pane.getByRole('heading', { level: 1 }),
+    card: (title: string) => board.getByRole('link', { name: new RegExp(`^${title},`) }),
+    /** The part of the board in sight. */
+    sight: async () => (await board.getAttribute('viewBox'))!.split(' ').map(Number),
+  };
+};
+const main = () => drawnIn(page);
+const command = (id: string) => page.evaluate((name) => app.commands.executeCommandById(name), id);
+const openFile = () => page.evaluate(() => app.workspace.getActiveFile()?.path ?? null);
+const tabStates = () =>
+  page.evaluate(() => app.workspace.getLeavesOfType('kasten-desk').map((leaf) => leaf.getViewState().state));
+/** As the command palette asks each command whether to list it. */
+const isOffered = () =>
+  page.evaluate(() => app.commands.commands['kasten:show-on-corkboard']!.checkCallback!(true) === true);
+const on = (centre: string) => ({ page: 'corkboard', centre, by: 'links', depth: 1 });
+const CATALOGUE = 'Knowledge/Card catalogue.md';
+const MUNDANEUM = 'Knowledge/Mundaneum.md';
+
+test('the tab opens the corkboard on the most cited note, as tall as the pane', async () => {
+  const { pane, board, centre, card } = main();
+  await pane.getByRole('link', { name: 'The corkboard' }).click();
+  await expect(centre).toHaveText('Card catalogue');
+  await expect(card('Mundaneum')).toBeVisible();
+  await expect.poll(tabStates).toEqual([on(CATALOGUE)]);
+  const leftBelow = await pane.locator('.kasten-scroll').evaluate((node) => node.scrollHeight - node.clientHeight);
+  expect(leftBelow).toBe(0);
+  expect((await board.boundingBox())!.height).toBeGreaterThan(600);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: join(CAPTURES, 'corkboard.png') });
+  await page.evaluate(() => app.changeTheme('obsidian'));
+  await expect(pane.locator('.kasten-page')).toHaveCSS('background-color', 'rgb(40, 42, 54)');
+  await page.screenshot({ path: join(CAPTURES, 'corkboard-dark.png') });
+  await page.evaluate(() => app.changeTheme('moonstone'));
+});
+
+test('in a narrow pane what steers the board is above it, and its drawers under it', async () => {
+  const { pane, board } = main();
+  await page.evaluate(async () => {
+    await app.workspace.getLeaf('split').openFile(app.vault.getFileByPath('Welcome.md')!);
+  });
+  const topOf = async (name: string) => (await pane.getByText(name).first().boundingBox())!.y;
+  await expect.poll(async () => (await topOf('By folders')) < (await board.boundingBox())!.y).toBe(true);
+  const { y, height } = (await board.boundingBox())!;
+  expect(await topOf('Knowledge')).toBeGreaterThan(y + height);
+  await page.screenshot({ path: join(CAPTURES, 'corkboard-narrow.png') });
+  await page.evaluate(() => app.workspace.detachLeavesOfType('markdown'));
+  await expect.poll(async () => (await topOf('By folders')) < (await board.boundingBox())!.y).toBe(false);
+});
+
+test('a click centres a card, and Back and Forward follow the walk', async () => {
+  const { centre, card } = main();
+  await card('Mundaneum').click();
+  await expect(centre).toHaveText('Mundaneum');
+  await card('Paul Otlet').click();
+  await expect(centre).toHaveText('Paul Otlet');
+  await command('app:go-back');
+  await expect(centre).toHaveText('Mundaneum');
+  await command('app:go-back');
+  await expect(centre).toHaveText('Card catalogue');
+  await command('app:go-forward');
+  await expect(centre).toHaveText('Mundaneum');
+  await command('app:go-back');
+  await expect(centre).toHaveText('Card catalogue');
+});
+
+test('a double click opens the note in the tab, without centring it, and Back returns to the board', async () => {
+  const { centre, card } = main();
+  await card('Mundaneum').dblclick();
+  await expect.poll(openFile).toBe(MUNDANEUM);
+  await page.waitForTimeout(CLICK_SETTLED_MS);
+  await backToPane(page);
+  await expect(centre).toHaveText('Card catalogue');
+  expect(await tabStates()).toEqual([on(CATALOGUE)]);
+});
+
+test('Cmd and a click, or the middle button, open the board of a card in a new tab', async () => {
+  for (const options of [{ modifiers: ['ControlOrMeta' as const] }, { button: 'middle' as const }]) {
+    await main().card('Mundaneum').click(options);
+    await expect.poll(tabStates).toEqual([on(CATALOGUE), on(MUNDANEUM)]);
+    await page.evaluate(() => app.workspace.getLeavesOfType('kasten-desk')[1]!.detach());
+    await expect(main().centre).toHaveText('Card catalogue');
+  }
+  await page.waitForTimeout(CLICK_SETTLED_MS);
+  expect(await tabStates()).toEqual([on(CATALOGUE)]);
+});
+
+test('the board is dragged, zoomed and moved by the keys, and a drag centres nothing', async () => {
+  await steer(page);
+  await page.waitForTimeout(CLICK_SETTLED_MS);
+  expect(await tabStates()).toEqual([on(CATALOGUE)]);
+});
+
+test('the mode and the reach are in the tab, which opens again on them', async () => {
+  const { pane, centre } = main();
+  await pane.getByRole('link', { name: 'By folders' }).click();
+  await expect(pane.getByText('The Knowledge folder')).toBeVisible();
+  await pane.getByRole('link', { name: 'Whole vault' }).click();
+  await expect(pane.getByText('The whole vault')).toBeVisible();
+  const state = { ...on(CATALOGUE), by: 'folders', depth: 'all' };
+  await expect.poll(tabStates).toEqual([state]);
+  await page.screenshot({ path: join(CAPTURES, 'corkboard-vault.png') });
+  const layout = join(obsidian.vaultDir, '.obsidian/workspace.json');
+  await expect(() => expect(readFileSync(layout, 'utf8')).toMatch(/"depth": "all"/)).toPass({ timeout: 15_000 });
+  await page.reload();
+  await page.waitForFunction(() => globalThis.app?.workspace?.layoutReady === true);
+  await expect(centre).toHaveText('Card catalogue');
+  await expect(pane.getByText('The whole vault')).toBeVisible();
+  expect(await tabStates()).toEqual([state]);
+});
+
+test('the command shows the note in front, and is not there without one', async () => {
+  expect(await isOffered()).toBe(false);
+  await page.evaluate(() =>
+    app.workspace.getLeaf('tab').openFile(app.vault.getFileByPath('Knowledge/Zettelkasten.md')!),
+  );
+  expect(await isOffered()).toBe(true);
+  await command('kasten:show-on-corkboard');
+  await expect(main().centre).toHaveText('Zettelkasten');
+  await expect.poll(tabStates).toEqual([on('Knowledge/Zettelkasten.md')]);
+  await page.evaluate(() => app.workspace.detachLeavesOfType('markdown'));
+  await command('app:go-back');
+  await expect(main().pane.getByText('The whole vault')).toBeVisible();
+});
+
+test('the board follows the vault, keeps its place in sight, and says when its note is gone', async () => {
+  const { pane, centre, card, board, sight } = main();
+  await page.evaluate(async () => void (await app.vault.create('Inbox.md', '[[Card catalogue]]')));
+  await page.evaluate(() => app.workspace.getLeaf('tab').openFile(app.vault.getFileByPath('Inbox.md')!));
+  await expect.poll(isOffered).toBe(true);
+  await command('kasten:show-on-corkboard');
+  await expect(centre).toHaveText('Inbox');
+  await board.focus();
+  await page.keyboard.press('+');
+  const zoomed = await sight();
+  await page.evaluate(() => app.vault.modify(app.vault.getFileByPath('Inbox.md')!, '[[Card catalogue]] [[Memex]]'));
+  await expect(card('Memex')).toBeVisible();
+  expect((await sight())[2]).toBeCloseTo(zoomed[2]!, 0);
+  await page.evaluate(() => app.vault.delete(app.vault.getFileByPath('Inbox.md')!));
+  await expect(pane.getByRole('alert')).toHaveText('This note is no longer in the vault.');
+  await pane.getByRole('link', { name: 'See the most cited note' }).click();
+  await expect(centre).toHaveText('Card catalogue');
+  expect(existsSync(join(obsidian.vaultDir, 'Inbox.md'))).toBe(false);
+});
+
+test('the board works the same in a window of its own', async () => {
+  const opened = page.context().waitForEvent('page');
+  await page.evaluate(() => {
+    app.workspace.detachLeavesOfType('markdown');
+    app.workspace.moveLeafToPopout(app.workspace.getLeavesOfType('kasten-desk')[0]!);
+  });
+  const popout = await opened;
+  const { centre, card } = drawnIn(popout);
+  await expect(card('Mundaneum')).toBeVisible();
+  await steer(popout);
+  await card('Mundaneum').click();
+  await expect(centre).toHaveText('Mundaneum');
+  const closed = popout.waitForEvent('close');
+  await page.evaluate(() => app.workspace.detachLeavesOfType('kasten-desk'));
+  await closed;
+});
+
+test('nothing was logged as an error', () => {
+  expect(obsidian.errors).toEqual([]);
+});
+
+/** Each way to move the board, from a board fitted to the pane and back to it. */
+async function steer(window: Page): Promise<void> {
+  const { pane, board, sight } = drawnIn(window);
+  const fitted = await sight();
+  const { x, y, width, height } = (await board.boundingBox())!;
+  const moved = async () => (await sight()).join(' ') !== fitted.join(' ');
+  const fit = async () => {
+    await window.keyboard.press('0');
+    await expect.poll(sight).toEqual(fitted);
+  };
+  await board.focus();
+  for (const key of ['+', '-']) {
+    await window.keyboard.press(key);
+    if (key === '+') await expect.poll(async () => (await sight())[2]).toBeLessThan(fitted[2]!);
+  }
+  await window.keyboard.press('+');
+  await window.keyboard.press('ArrowRight');
+  await expect.poll(async () => (await sight())[0]).toBeGreaterThan(fitted[0]!);
+  await fit();
+
+  await window.mouse.move(x + width / 2, y + height / 2);
+  await window.mouse.wheel(0, -300);
+  await expect.poll(async () => (await sight())[2]).toBeLessThan(fitted[2]!);
+  const zoomed = await sight();
+  await window.mouse.down();
+  await window.mouse.move(x + width / 2 - 120, y + height / 2 - 60, { steps: 5 });
+  await window.mouse.up();
+  await expect.poll(async () => (await sight())[0]).toBeGreaterThan(zoomed[0]!);
+  await pane.getByRole('button', { name: 'See the whole board' }).click();
+  await expect.poll(moved).toBe(false);
+}

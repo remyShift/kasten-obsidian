@@ -1,10 +1,12 @@
 import { useSyncExternalStore, type ReactNode } from 'react';
+import { defaultCentre } from '@/features/corkboard/corkboard-data';
 import { I18nProvider } from '@/shared/i18n/I18nProvider';
 import type { FilledIndex, IndexSnapshot, LiveIndex, UnreadNote } from '../live-index/live-index';
+import { CorkboardPage } from './CorkboardPage';
 import { DeskPage } from './DeskPage';
 import { followLinks, type LinkTargets } from './links';
 import { paneMessagesFor, type PaneMessages } from './messages';
-import type { Page } from './pages';
+import { corkboardOn, type Page } from './pages';
 import { PaneHeader } from './PaneHeader';
 import { ProjectPage, type ProjectPageProps } from './ProjectPage';
 import { ProjectsPage } from './ProjectsPage';
@@ -24,7 +26,10 @@ export function Pane(props: ShownPaneProps) {
   const snapshot = useSyncExternalStore(liveIndex.subscribe, liveIndex.getSnapshot);
   const { index, problem } = snapshot;
   const messages = paneMessagesFor(language);
-  const follow = followLinks(props);
+  const follow = followLinks({
+    ...props,
+    openPage: (next, event) => props.openPage(index ? withCentre(next, index) : next, event),
+  });
   return (
     <I18nProvider language={language}>
       <div onClick={follow} onAuxClick={follow}>
@@ -37,10 +42,24 @@ export function Pane(props: ShownPaneProps) {
   );
 }
 
+/**
+ * The tab of the corkboard names no note: the most cited one is looked for at the click, then kept in the tab's state,
+ * so that Back finds the same board, whatever is cited most by then.
+ */
+function withCentre(page: Page, { db }: FilledIndex): Page {
+  if (page.page !== 'corkboard' || page.centre) return page;
+  const centre = defaultCentre(db);
+  return centre ? corkboardOn(centre) : page;
+}
+
 /** Only the page shown is worked out. */
 function PageOfVault({ page, ...props }: ShownPaneProps & { index: FilledIndex }) {
   const { index, language, openTodaysDaily, texts, ...projects } = props;
   if (page.page === 'desk') return <DeskPage {...{ index, language, openTodaysDaily }} />;
+  if (page.page === 'corkboard') {
+    const { openNote, openPage } = props;
+    return <CorkboardPage place={page} {...{ index, language, openNote, openPage }} />;
+  }
   if (page.page === 'projects') return <ProjectsPage index={index} {...projects} />;
   // Keyed by its name: Back can go from one project to another, whose board is not the first one's.
   return <ProjectPage key={page.name} project={page} {...{ index, language, texts }} {...projects} />;

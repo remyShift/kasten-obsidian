@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect, type Browser, type Page } from '@playwright/test';
-import type { App } from 'obsidian';
+import type { App, Command } from 'obsidian';
 
 /** Parts of Obsidian outside its public API, which only these specs use. */
 type DrivenApp = App & {
@@ -14,7 +14,7 @@ type DrivenApp = App & {
     enablePluginAndSave: (id: string) => Promise<boolean>;
     disablePluginAndSave: (id: string) => Promise<void>;
   };
-  commands: { executeCommandById: (id: string) => boolean };
+  commands: { executeCommandById: (id: string) => boolean; commands: Record<string, Command> };
   setting: { open: () => void; openTabById: (id: string) => void };
   changeTheme: (theme: 'obsidian' | 'moonstone') => void;
 };

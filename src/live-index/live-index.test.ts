@@ -57,6 +57,14 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+it('says which notes it holds: none before the vault is read, nor those the settings leave out', async () => {
+  const vault = new FakeVault({ 'A.md': '', 'Templates/Daily.md': '' });
+  const index = new LiveIndex({ vault, readSettings: () => settingsWith(['Templates/**']) });
+  expect(index.holds('A.md')).toBe(false);
+  await index.rebuild();
+  expect(['A.md', 'Templates/Daily.md', 'Gone.md'].map((path) => index.holds(path))).toEqual([true, false, false]);
+});
+
 describe('the index at startup', () => {
   it('holds nothing until the vault is read, then its notes, without the excluded ones', async () => {
     const vault = new FakeVault({ 'A.md': 'See [[B]]', 'Work/B.md': '', 'Templates/Daily.md': '', 'photo.png': '' });
