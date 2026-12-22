@@ -6,7 +6,7 @@ The release stays a draft until the owner has tried its files in a vault: CI ope
 
 `manifest.json` and `package.json` name the same version, held by a test. `minAppVersion` is the version the end-to-end specs ran in. The settings tab needs 1.13 at least, but nothing before 1.15.1 was tried.
 
-`main.js` and `styles.css` each carry, at their top, the notices and the licence of what they embed, since Obsidian installs nothing beside them. The build reads them from the packages whose code is in the bundle, and stops on a library that is not under the MIT licence.
+`main.js` and `styles.css` each carry, at their top, the notices and the licence of what they embed, since Obsidian installs nothing beside them. The build reads them from the packages whose code is in the bundle, and stops on a library that is under neither the MIT nor the ISC licence.
 
 The directory reviews each release, and an error keeps it out. That review runs on Obsidian's site, from the owner's account, and has no documented API. So the owner runs it on the branch before merging a new version. Obsidian's own action, `obsidianmd/obsidian-workflows`, holds a part of it: the manifest, the licence, the dependencies, the build and the scanner's lint rules. `.github/workflows/obsidian-checks.yml` runs it when a pull request changes the manifest. What it finds is a warning, only a build that breaks fails it, and it is not required to merge: its rules move with Obsidian, and it lacks checks of the review, such as the one on script elements that failed 0.1.0.
 

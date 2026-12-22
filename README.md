@@ -1,6 +1,6 @@
 # Kasten
 
-[Kasten](https://github.com/remyShift/kasten) shows an Obsidian vault as an old library card catalogue. This plugin brings its desk and its project boards into an Obsidian tab, with no server to run.
+[Kasten](https://github.com/remyShift/kasten) shows an Obsidian vault as an old library card catalogue. This plugin brings its desk, its corkboard and its project boards into an Obsidian tab, with no server to run.
 
 ![The desk in an Obsidian tab: today's daily, three orphans to file, the notes created each month, the last changed notes, the most cited ones, and a note from six months ago](docs/images/desk.png)
 
@@ -18,13 +18,38 @@ The desk follows the vault as you write. A click opens a note in the desk's own 
 
 Open it from the ribbon, or with the command **Kasten: Open the desk**. The command **Kasten: Read the whole vault again** starts its index afresh.
 
+## The corkboard
+
+![The corkboard in an Obsidian tab: the most cited note pinned in the middle, the notes linked to it as cards around it, red strings between them](docs/images/corkboard.png)
+
+A note is pinned in the middle, and those around it hang from red strings, one for each link. Up to 40 notes are index cards you can read, with the colour of their drawer; more than that are pins, which turn into titles, then cards, as you zoom in.
+
+The second tab of the pane opens it on your most cited note. The command **Kasten: See the note on the corkboard** opens it on the note you are reading.
+
+- **By links:** the notes one link away, then two, then three.
+- **By folders:** the folder of the note, then the one above it.
+- **Whole vault:** every note, up to 2,000.
+
+![A folder of 1,200 notes on the corkboard: pins, and the strings between them](docs/images/corkboard-large.png)
+
+| What you do | What happens |
+| --- | --- |
+| Click a card | It goes to the middle. Back walks the other way |
+| Double-click a card | Its note opens in the tab |
+| Cmd or Ctrl and a click, or the middle button | Its corkboard opens in a new tab |
+| Drag the cork, or press an arrow key | The board slides |
+| Turn the wheel, pinch, or press `+` or `-` | The board zooms |
+| Press `0` | The whole board is back in sight |
+
+The corkboard follows the vault as you write, and writes nothing in it.
+
 ## Projects
 
 ![A project's board in an Obsidian tab: its tasks as cards in three columns, To do, In progress and Done](docs/images/board.png)
 
 A project is a folder, and a task is a note in it with a `status` property. There is no database: what you see is in your notes, and stays there without the plugin.
 
-The second tab of the pane, or the command **Kasten: Open the projects**, lists the subfolders of your projects folder, `Projects` or `Projets` unless you choose another. You can create a project there, the first one included.
+The third tab of the pane, or the command **Kasten: Open the projects**, lists the subfolders of your projects folder, `Projects` or `Projets` unless you choose another. You can create a project there, the first one included.
 
 - **Board:** a column for each status. Drag a card to another column to change its status, or add a task at the foot of a column. **Columns** names, orders and colours them, ten at most.
 - **Timeline:** each task as a bar, from its `start` to its `due`, by week or by month. Those without a date are listed apart.
@@ -117,7 +142,7 @@ pnpm measure       # how long the index holds Obsidian's thread, on 1,400 genera
 
 The two others open an Obsidian window, which comes to the front: for less than a minute, or over two for `measure`. They use a throwaway profile and a copy of a test vault. Your own Obsidian, its settings and your vaults are not touched. They look for Obsidian in macOS's `/Applications`, or where `OBSIDIAN_PATH` says. Captures land in `.cache-e2e/captures/`.
 
-The desk and the index are Kasten's own code, from the `@remyshift/kasten` version `package.json` names. To build from a Kasten on your machine instead:
+The desk, the corkboard, the projects and the index are Kasten's own code, from the `@remyshift/kasten` version `package.json` names. To build from a Kasten on your machine instead:
 
 ```sh
 pnpm kasten local            # ../kasten, or the folder you name after it
@@ -139,4 +164,4 @@ The decisions are in [docs/adr](docs/adr).
 
 ## Licence
 
-[MIT](LICENSE). The libraries built into `main.js` (React, js-yaml, picomatch, Day.js, Tailwind CSS and those they need) are under the MIT licence too. The typefaces in `styles.css` (Courier Prime, Space Grotesk, Source Serif 4, Caveat) are under the SIL Open Font License. Each file starts with the notices and the licence of what it holds.
+[MIT](LICENSE). The libraries built into `main.js` (React, js-yaml, picomatch, Day.js, Tailwind CSS and those they need) are under the MIT licence too, but for d3-force and the three it needs (d3-dispatch, d3-quadtree, d3-timer), which lay out the corkboard and are under the ISC licence. The typefaces in `styles.css` (Courier Prime, Space Grotesk, Source Serif 4, Caveat) are under the SIL Open Font License. Each file starts with the notices and the licence of what it holds.
