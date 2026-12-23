@@ -49,10 +49,11 @@ export async function readVaultSettings(
 }
 
 /** Only what was chosen: Kasten finds or names the rest. */
-function projectsConfig(chosen: ProjectChoices): UserConfig['projects'] {
+function projectsConfig({ pinned, ...chosen }: ProjectChoices & Pick<OwnSettings, 'pinned'>): UserConfig['projects'] {
   const { projectsFolder, tasksFolder, taskTemplate, templateMode, columns, timelineStart, timelineEnd } = chosen;
   return {
     ...DEFAULT_CONFIG.projects,
+    pinned,
     templateMode,
     timeline: { start: timelineStart || TIMELINE.start, end: timelineEnd || TIMELINE.end },
     ...(projectsFolder && { folder: projectsFolder }),

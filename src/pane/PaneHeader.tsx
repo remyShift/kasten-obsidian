@@ -5,7 +5,7 @@ import { useSharedMessages } from '@/shared/i18n/I18nProvider';
 import { noteCount } from '@/vault-index/graph-queries';
 import type { FilledIndex } from '../live-index/live-index';
 import { pageHref } from './links';
-import { CORKBOARD, DESK, drawerOn, PROJECTS, REGISTERS, type Page } from './pages';
+import { CORKBOARD, DESK, drawerOn, pinnedOn, PROJECTS, REGISTERS, type Page } from './pages';
 import { PlainLink } from './PlainLink';
 
 /** The plugin asks nobody's name: the plate reads KASTEN alone. */
@@ -25,17 +25,30 @@ export function PaneHeader({ page, index }: { page: Page; index: FilledIndex | n
       current: page.page === 'projects' || page.page === 'project',
     },
     { href: pageHref(REGISTERS), label: messages.sections.registers, current: page.page === 'registers' },
+    ...pinnedTabs(page, index),
   ];
+  // Not the page alone: a pinned tab is there only once the vault is read.
+  const current = tabs.find((tab) => tab.current)?.href;
   const header = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     if (header.current) showCurrentTab(header.current);
-  }, [page.page]);
+  }, [current]);
   return (
     <header ref={header} className="mx-auto max-w-page px-gutter pt-4.5">
       <NamePlate owner={NO_OWNER} noteCount={count} href={pageHref(DESK)} messages={messages} Link={PlainLink} />
       <TabStrip label={messages.header.sectionsLabel} tabs={tabs} Link={PlainLink} />
     </header>
   );
+}
+
+/** After Kasten's pages, as on the site when its config gives no order. */
+function pinnedTabs(page: Page, index: FilledIndex | null) {
+  const pinned = index?.settings.projects.pinned ?? [];
+  return pinned.map(({ folder, label }) => ({
+    href: pageHref(pinnedOn(folder)),
+    label,
+    current: page.page === 'pinned' && page.tab === folder,
+  }));
 }
 
 /** In a narrow pane the tabs scroll sideways. Without `scrollIntoView`, which moves all that scrolls around them too. */

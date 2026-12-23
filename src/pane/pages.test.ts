@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CORKBOARD, corkboardOn, drawerOn, pageFrom, samePage, withoutPanel, type Page } from './pages';
+import { CORKBOARD, corkboardOn, drawerOn, pageFrom, pinnedOn, samePage, withoutPanel, type Page } from './pages';
 
 describe('the page a tab was left on', () => {
   it.each<Page>([
@@ -8,6 +8,8 @@ describe('the page a tab was left on', () => {
     { page: 'registers' },
     { page: 'drawer', folder: '' },
     { page: 'drawer', folder: 'Projects/Exhibition' },
+    { page: 'pinned', tab: 'Reading', folder: 'Reading' },
+    { page: 'pinned', tab: 'Reading', folder: 'Reading/Later' },
     { page: 'corkboard', by: 'links', depth: 1 },
     { page: 'corkboard', centre: 'Knowledge/Memex.md', by: 'folders', depth: 2 },
     { page: 'corkboard', centre: 'Knowledge/Memex.md', by: 'links', depth: 'all' },
@@ -18,12 +20,13 @@ describe('the page a tab was left on', () => {
     expect(pageFrom(JSON.parse(JSON.stringify(page)))).toEqual(page);
   });
 
-  it.each([{}, undefined, null, 'projects', { page: 'archivist' }, { page: 'project' }, { page: 'project', name: '' }])(
-    'is the desk for a tab of an earlier version, or of one to come: %j',
-    (state) => {
-      expect(pageFrom(state)).toEqual({ page: 'desk' });
-    },
-  );
+  it.each([
+    ...[{}, undefined, null, 'projects', { page: 'archivist' }],
+    ...[{ page: 'project' }, { page: 'project', name: '' }],
+    ...[{ page: 'pinned' }, { page: 'pinned', tab: '', folder: 'Reading' }],
+  ])('is the desk for a tab of an earlier version, or of one to come: %j', (state) => {
+    expect(pageFrom(state)).toEqual({ page: 'desk' });
+  });
 
   it('is the board of a project whose view is not known', () => {
     const state = { page: 'project', name: 'Exhibition', view: 'calendar' };
@@ -43,6 +46,10 @@ describe('the page a tab was left on', () => {
 
   it.each([undefined, null, 3])('is the whole vault when the folder of the drawer is not one: %j', (folder) => {
     expect(pageFrom({ page: 'drawer', folder })).toEqual(drawerOn(''));
+  });
+
+  it.each([undefined, null, 3])("is a pinned tab's own folder when the one it shows is not one: %j", (folder) => {
+    expect(pageFrom({ page: 'pinned', tab: 'Reading', folder })).toEqual(pinnedOn('Reading'));
   });
 
   it.each([null, 3, ''])('has no panel open when the note in it is not one: %j', (peek) => {
@@ -65,6 +72,14 @@ describe('two pages', () => {
   it('are the same drawer when they are open on the same folder', () => {
     expect(samePage(drawerOn('Projects'), { folder: 'Projects', page: 'drawer' })).toBe(true);
     expect(samePage(drawerOn('Projects'), drawerOn('Projects/Exhibition'))).toBe(false);
+  });
+
+  it('are the same pinned tab when it is the same one, open on the same folder', () => {
+    const later = pinnedOn('Reading', 'Reading/Later');
+    expect(samePage(later, { folder: 'Reading/Later', tab: 'Reading', page: 'pinned' })).toBe(true);
+    expect(samePage(later, pinnedOn('Reading'))).toBe(false);
+    expect(samePage(later, pinnedOn('Reading/Later'))).toBe(false);
+    expect(samePage(later, drawerOn('Reading/Later'))).toBe(false);
   });
 
   it('are the same corkboard when they have the same centre, the same mode and the same reach', () => {

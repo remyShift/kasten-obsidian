@@ -7,9 +7,10 @@ import { BATCH_DELAY_MS, type LiveIndex } from '../live-index/live-index';
 import type { FakeVault } from '../testing/fake-vault';
 import { layOutByHand, type Layout } from '../testing/layout';
 import { liveVault } from '../testing/live-vault';
+import type { OwnSettings } from '../settings/own-settings';
 import { NO_TEXTS } from '../testing/no-texts';
 import { mountPane, type MountedPane } from './mount-pane';
-import { DESK, drawerOn, REGISTERS, type Page } from './pages';
+import { DESK, drawerOn, pinnedOn, REGISTERS, type Page } from './pages';
 
 const NOW = new Date('2026-12-16T09:05');
 const NOTES = {
@@ -44,8 +45,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function opened(page: Page, language: Language = 'en') {
-  const live = await liveVault(NOTES, { configFiles: { 'templates.json': JSON.stringify({ folder: 'Templates' }) } });
+async function opened(page: Page, { language = 'en', own }: { language?: Language; own?: Partial<OwnSettings> } = {}) {
+  const configFiles = { 'templates.json': JSON.stringify({ folder: 'Templates' }) };
+  const live = await liveVault(NOTES, { configFiles, ...(own && { own }) });
   ({ files, liveIndex } = live);
   files.createdAt = new Date('2026-12-14T09:00');
   await liveIndex.rebuild();
@@ -137,6 +139,66 @@ describe('the drawer', () => {
   });
 });
 
+describe('a pinned tab', () => {
+  const pinned = [
+    { folder: 'Work', label: 'At work' },
+    { folder: 'Empty', label: 'Nothing yet' },
+  ];
+  const tabs = () => within(drawn().getByRole('navigation', { name: 'Sections' })).getAllByRole('link');
+  const currentTabs = () => tabs().filter((tab) => tab.getAttribute('aria-current') === 'page');
+
+  it('comes after the pages of Kasten, in the order of the settings, and opens its folder', async () => {
+    await opened(DESK, { own: { pinned } });
+    const names = tabs().map((tab) => tab.textContent);
+    expect(names.slice(names.indexOf('The registers'))).toEqual(['The registers', 'At work', 'Nothing yet']);
+    fireEvent.click(drawn().getByRole('link', { name: 'At work' }));
+    expect(openPage).toHaveBeenCalledExactlyOnceWith(pinnedOn('Work'), expect.anything());
+  });
+
+  it('goes down its folder without leaving it, comes back up by the path, and opens a note', async () => {
+    await opened(pinnedOn('Work'), { own: { pinned } });
+    expect(drawn().getByRole('heading', { level: 1, name: 'At work' })).toBeTruthy();
+    fireEvent.click(drawn().getByRole('link', { name: 'Hub' }));
+    expect(openNote).toHaveBeenCalledExactlyOnceWith('Work/Hub.md', expect.anything());
+    fireEvent.click(drawn().getByRole('link', { name: /^Site/ }));
+    expect(openPage).toHaveBeenLastCalledWith(pinnedOn('Work', 'Work/Site'), expect.anything());
+    show(pinnedOn('Work', 'Work/Site'));
+    expect(currentTabs().map((tab) => tab.textContent)).toEqual(['At work']);
+    const path = within(drawn().getByRole('navigation', { name: 'Card path' }));
+    fireEvent.click(path.getByRole('link', { name: 'At work' }));
+    expect(openPage).toHaveBeenLastCalledWith(pinnedOn('Work'), expect.anything());
+  });
+
+  it('says its folder holds no note yet, then shows the first one', async () => {
+    await opened(pinnedOn('Empty'), { own: { pinned } });
+    expect(drawn().getByText('The folder Empty holds no note yet.')).toBeTruthy();
+    files.write('Empty/First.md', '');
+    await settled();
+    expect(drawn().getByRole('link', { name: 'First' })).toBeTruthy();
+  });
+
+  it('says so when a folder under its own left the vault, and leads back to the tab', async () => {
+    await opened(pinnedOn('Work', 'Work/Site'), { own: { pinned } });
+    files.delete('Work/Site/Copy.md');
+    await settled();
+    const page = within(drawn().getByRole('main'));
+    expect(page.getByRole('alert').textContent).toBe("This folder isn't in the drawer.");
+    fireEvent.click(page.getByRole('link', { name: 'At work' }));
+    expect(openPage).toHaveBeenLastCalledWith(pinnedOn('Work'), expect.anything());
+  });
+
+  it('says so once it is no longer pinned, and leads to its folder in the drawer', async () => {
+    const own = { pinned };
+    await opened(pinnedOn('Work', 'Work/Site'), { own });
+    own.pinned = [];
+    await act(() => liveIndex.rebuild());
+    expect(currentTabs()).toEqual([]);
+    expect(drawn().getByRole('alert').textContent).toBe('This folder no longer has a tab of its own.');
+    fireEvent.click(drawn().getByRole('link', { name: 'See it in the drawer' }));
+    expect(openPage).toHaveBeenLastCalledWith(drawerOn('Work/Site'), expect.anything());
+  });
+});
+
 describe('the registers', () => {
   it('count the vault, and lead to its notes and its drawers', async () => {
     await opened(REGISTERS);
@@ -190,7 +252,7 @@ describe('the registers', () => {
   });
 
   it('speak French', async () => {
-    await opened(REGISTERS, 'fr');
+    await opened(REGISTERS, { language: 'fr' });
     expect(drawn().getByRole('heading', { level: 1, name: 'Les registres' })).toBeTruthy();
     expect(region(/LES FICHES CRÉÉES DEPUIS LE/).getByTitle(/: 3 nouvelles fiches$/)).toBeTruthy();
   });

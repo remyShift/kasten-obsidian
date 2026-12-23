@@ -22,6 +22,7 @@ describe('the settings kept in data.json', () => {
         { folder: 'To publish', label: 'Posts', dateFormat: 'DD-MM-YYYY' },
         { folder: 'Ideas', label: 'Ideas' },
       ],
+      pinned: [{ folder: '/Work/Clients/', label: ' Clients ' }],
     };
     expect(read(saved)).toEqual({
       settings: {
@@ -35,6 +36,7 @@ describe('the settings kept in data.json', () => {
           { folder: 'To publish', label: 'Posts', dateFormat: 'DD-MM-YYYY' },
           { folder: 'Ideas', label: 'Ideas' },
         ],
+        pinned: [{ folder: 'Work/Clients', label: 'Clients' }],
       },
       refused: [],
     });
@@ -52,6 +54,7 @@ describe('the settings kept in data.json', () => {
     ],
     ['a hidden folder', { drawers: [{ folder: '.git', label: 'Git' }] }, `drawers, 1: ${en.notInVault('.git')}`],
     ['a drawer without a name', { drawers: [{ folder: 'Work', label: '' }] }, `drawers, 1: ${en.noLabel}`],
+    ['a pinned folder without a name', { pinned: [{ folder: 'Work' }] }, `pinned, 1: ${en.noLabel}`],
     ['a letter of two', { drawers: [{ folder: 'Work', label: 'Work', key: 'Wo' }] }, `drawers, 1: ${en.oneLetter}`],
     [
       'a date format that holds no date',

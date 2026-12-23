@@ -406,7 +406,7 @@ test("the daily follows Obsidian's settings when their folder has another name",
   await page.evaluate(() => app.commands.executeCommandById('kasten:rebuild-index'));
 });
 
-test('the settings give drawers, shelves and excluded folders, refuse a wrong value and keep the desk', async () => {
+test('the settings give drawers, shelves, pinned tabs and excluded folders, refuse a wrong value and keep the desk', async () => {
   const settings = await openSettings();
   const list = (heading: string) => settings.locator('.setting-group').filter({ hasText: heading });
   const add = async (button: string, folder: string) => {
@@ -418,13 +418,16 @@ test('the settings give drawers, shelves and excluded folders, refuse a wrong va
   await add('Add a drawer', 'Knowledge');
   await add('Add a drawer', 'Ideas');
   await add('Add a shelf', 'To publish');
+  await add('Pin a folder', 'Ideas');
   await add('Exclude a folder', 'Recipes');
   await list('Drawers').getByLabel('Name').first().fill('What I know');
   await list('Drawers').getByLabel('Letter on its cards').first().fill('W');
   await list('Shelves').getByLabel('Format of the date').fill('YYYY-MM-DD');
+  await list('Pinned tabs').getByLabel('Name').fill('Loose ends');
   await settings.screenshot({ path: join(CAPTURES, 'settings.png') });
 
   await expect(card('MOST CITED').getByRole('listitem').first()).toContainText('WCard catalogue');
+  await expect(pane().getByRole('navigation', { name: 'Sections' }).getByRole('link').last()).toHaveText('Loose ends');
   await expect(card('TO PUBLISH').getByRole('listitem')).toHaveText([
     '2026-11-03 Why cards',
     '2030-01-15 The last drawer',

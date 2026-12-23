@@ -24,6 +24,10 @@ Open it from the ribbon, or with the command **Kasten: Open the desk**. The comm
 
 Each folder at the top of your vault is a drawer, with its colour and its number of notes. **The drawer** opens on the whole vault: pick a folder, then its subfolders. A click opens a note, and Back goes up the way you came down.
 
+A folder you go to often can have a tab of its own: pin it in the settings and give it a name. Its tab comes after the others, and shows that folder and those under it, nothing above.
+
+![A pinned tab in an Obsidian tab: the folder Knowledge, named What I know, and its notes as cards in columns](docs/images/pinned.png)
+
 ## The corkboard
 
 ![The corkboard in an Obsidian tab: the most cited note pinned in the middle, the notes linked to it as cards around it, red strings between them](docs/images/corkboard.png)
@@ -93,10 +97,11 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 
 ## Settings
 
-![The settings tab: two drawers with their name and letter, a shelf with its date format, and an excluded folder](docs/images/settings.png)
+![The settings tab: two drawers with their name and letter, a shelf with its date format, a pinned tab and an excluded folder](docs/images/settings.png)
 
 - **Drawers:** the folders that sort your notes, each with its name, the letter on its cards and a colour given by its order. With none chosen, each folder at the root of the vault is a drawer.
 - **Shelves:** folders whose notes show on the desk. If their names start with a date, give its format to flag those past it.
+- **Pinned tabs:** folders with a tab of their own, each with its name, in the order of their tabs.
 - **Excluded folders:** left out of everything Kasten shows.
 
 ![The settings of the projects: their folder, the folder of their tasks, the templates, the columns, and the two dates of the timeline](docs/images/settings-projects.png)
