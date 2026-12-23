@@ -1,4 +1,6 @@
-import { dirname } from 'node:path';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ArchivistEvent } from '@/archivist/ask';
@@ -95,6 +97,20 @@ describe('a question to the archivist', () => {
     const { archivist } = await hired(search);
     const events = await eventsOf(archivist.ask({ question: 'vegetables', mode: 'search' }, never()));
     expect(events[0]).toMatchObject({ type: 'sources', sources: [{ path: 'Knowledge/Garden.md' }] });
+  });
+
+  it('leaves the search server open for the next question, until its settings change', async () => {
+    const folder = mkdtempSync(join(tmpdir(), 'kasten-search-'));
+    const pidFile = join(folder, 'pid');
+    const search = { searchCommand: program('fake-search'), searchTool: 'any' };
+    const { archivist, choices } = await hired({ ...search, searchArguments: `Knowledge/Garden.md\n${pidFile}` });
+    await eventsOf(archivist.ask({ question: 'vegetables', mode: 'search' }, never()));
+    const pid = Number(readFileSync(pidFile, 'utf8'));
+    choices.change({ ...choices.choices, instructions: 'Be brief.' });
+    expect(isRunning(pid)).toBe(true);
+    choices.change({ ...choices.choices, searchArguments: 'Knowledge/CQRS.md' });
+    await vi.waitFor(() => expect(isRunning(pid)).toBe(false));
+    rmSync(folder, { recursive: true });
   });
 
   it.each(['the user', 'the plugin'])('stops with %s, the program with it, and is not kept', async (stopper) => {

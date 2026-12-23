@@ -37,9 +37,11 @@ const REFUSALS = [
 export class Archivist {
   readonly #options: ArchivistOptions;
   readonly #closing = new AbortController();
+  readonly #stopFollowing: () => void;
 
   constructor(options: ArchivistOptions) {
     this.#options = options;
+    this.#stopFollowing = this.#closeFormerSearch();
   }
 
   get history(): AnswerHistory {
@@ -90,8 +92,20 @@ export class Archivist {
   }
 
   async close(): Promise<void> {
+    this.#stopFollowing();
     this.#closing.abort();
     await closeMcpClients();
+  }
+
+  /** Kasten keeps a search server open for the next question: once its settings change, no question goes to it. */
+  #closeFormerSearch(): () => void {
+    const current = () => JSON.stringify(this.#settings.semanticSearch);
+    let former = current();
+    return this.#options.choices.subscribe(() => {
+      if (current() === former) return;
+      former = current();
+      void closeMcpClients();
+    });
   }
 
   get #settings() {
