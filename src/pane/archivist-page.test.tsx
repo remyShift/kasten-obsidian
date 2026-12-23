@@ -131,10 +131,20 @@ describe('the page of the archivist', () => {
   it('leads to the notes found, and the tab keeps the answer in place of the question', async () => {
     await opened(ARCHIVIST);
     await askFor('Which reads?');
-    await until(() => expect(keepPage).toHaveBeenCalledOnce());
+    await until(() => expect(archivist.history.latest()).toHaveLength(1));
     expect(region('SOURCES').getByRole('link').getAttribute('href')).toBe(noteHref('Knowledge/CQRS.md'));
     const [kept] = archivist.history.latest();
-    expect(keepPage).toHaveBeenCalledWith(answerOn(kept?.id ?? 0));
+    await until(() => expect(keepPage).toHaveBeenLastCalledWith(answerOn(kept?.id ?? 0)));
+  });
+
+  it('keeps the tab on a question while it is answered, and no longer on the answer before it', async () => {
+    await opened(ARCHIVIST);
+    await askFor('Which reads?');
+    await until(() => expect(keepPage).toHaveBeenCalledTimes(2));
+    answers('Never.', new Promise(() => {}));
+    act(() => void fireEvent.click(drawn().getByRole('radio', { name: 'Local model' })));
+    await askFor('Which writes?');
+    expect(keepPage).toHaveBeenLastCalledWith(questionOn('Which writes?'));
   });
 
   it('draws the answer of a model, whose links lead to its notes', async () => {
@@ -164,7 +174,7 @@ describe('the page of the archivist', () => {
   it('starts afresh each time it is opened, though the tab was kept on an answer', async () => {
     await opened(ARCHIVIST);
     await askFor('Which reads?');
-    await until(() => expect(keepPage).toHaveBeenCalledOnce());
+    await until(() => expect(archivist.history.latest()).toHaveLength(1));
     show(ARCHIVIST);
     expect(field().value).toBe('');
     expect(region('ALREADY ASKED').getByRole('link').textContent).toContain('Which reads?');
@@ -181,7 +191,7 @@ describe('the page of the archivist', () => {
     expect(drawn().getByText('No questions yet.')).toBeTruthy();
     arrival.resolve();
     await until(() => expect(region('ALREADY ASKED').getByRole('link').textContent).toContain('Which reads?'));
-    expect(keepPage).not.toHaveBeenCalled();
+    expect(keepPage).toHaveBeenCalledExactlyOnceWith(questionOn('Which reads?'));
   });
 
   it('files a draft once it was read over', async () => {

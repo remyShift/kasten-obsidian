@@ -9,7 +9,7 @@ import type { Archivist } from '../archivist/archivist';
 import type { FilledIndex } from '../live-index/live-index';
 import { AnswerText } from './AnswerText';
 import { noteHref, pageHref } from './links';
-import { answerOn, type ArchivistPlace, type Page } from './pages';
+import { answerOn, questionOn, type ArchivistPlace, type Page } from './pages';
 import { PlainLink } from './PlainLink';
 
 interface ArchivistPageProps {
@@ -61,7 +61,11 @@ function useHost({ archivist, keepPage, strictLineBreaks }: HostOptions): Archiv
       noteHref,
       answerHref: (id) => pageHref(answerOn(id)),
       AnswerText: (props) => <AnswerText {...props} strictLineBreaks={strictLineBreaks} />,
-      ask: (question, signal) => archivist.ask(question, signal),
+      ask: (asked, signal) => {
+        // Not on the answer before it, which could then not be opened from the list.
+        keepPage(questionOn(asked.question));
+        return archivist.ask(asked, signal);
+      },
       onAnswered: (id) => keepPage(answerOn(id)),
       file: (draft) => archivist.file(draft),
     }),

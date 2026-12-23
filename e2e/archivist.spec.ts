@@ -172,6 +172,18 @@ test('a draft becomes a note where Obsidian puts new ones, once it was read over
   await backToPane(page);
 });
 
+test('an answer opens again from the list while a newer question has none', async () => {
+  await expect(answer()).toContainText('See Mundaneum:');
+  await question().fill('FAKE_SLOW Mundaneum');
+  await ask();
+  await expect.poll(tabState).toMatchObject({ page: 'archivist', question: 'FAKE_SLOW Mundaneum' });
+  await pane().getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(answer()).not.toContainText('See Mundaneum:');
+  await asked().first().click();
+  await expect(question()).toHaveValue('Who made the Mundaneum?');
+  await expect(answer()).toContainText('See Mundaneum:');
+});
+
 test('nothing in an answer runs or loads', async () => {
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));

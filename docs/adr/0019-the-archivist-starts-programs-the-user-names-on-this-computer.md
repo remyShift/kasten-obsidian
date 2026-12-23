@@ -2,7 +2,7 @@
 
 The plugin draws Kasten's archivist (its ADR 0047) as a page, with the question card on the desk. It answers in the ways the site does: with the notes it finds, with a model behind an address, or with `claude -p` on the user's own subscription. The search can go by meaning, through a server that speaks MCP (Kasten's ADR 0046). Two of these start a program, which 0009 ruled out: that rule now has this one exception, and its rule on files stands. `main.js` asks Node for `child_process` too, from two of Kasten's modules, and a test names them.
 
-Nothing starts and nothing is sent until the user has filled a setting in and asked a question. With no setting, the archivist looks for the words of the question in the index. A question typed on the desk is written in the form of the page and waits there: only a click or Enter on that page asks it, so the state of a tab, which a synced layout may bring, asks nothing. What runs stops with the question, and all of it with the plugin.
+Nothing starts and nothing is sent until the user has filled a setting in and asked a question. With no setting, the archivist looks for the words of the question in the index. A question typed on the desk is written in the form of the page and waits there: only a click or Enter on that page asks it, so the state of a tab, which a synced layout may bring, asks nothing. `claude` stops with the question. The search server stays open for the next one, until its settings change. All of it stops with the plugin.
 
 **The settings of the archivist stay on this computer.** They go to the storage Obsidian keeps for a vault in its own profile (`App.saveLocalStorage`), and not to `data.json`: that file is in the vault, which a sync, a repository or a colleague can write, and it would then choose a program to run here, or an address to send notes to. The history of the last fifty answers stays there too: it quotes the notes, and is no note itself. Obsidian shares one small storage between its vaults, so the oldest answers leave first when it is full.
 
@@ -10,7 +10,7 @@ A program is named by its whole path. An app opened from the Dock does not have 
 
 What a model writes is drawn by `AnswerText`, which makes elements of the markdown models write, and never by Obsidian, unlike the text of a note (0013). Obsidian hands each block of code to the plugin that asked for its language: a note could have the model write a `dataviewjs` block, which would then run. An image is only its text, since its address could carry a note out. A link out of the vault is followed by a click alone.
 
-The page is `{ page: 'archivist' }`, with the question to write in the form or the number of an answer (0011). Once a question is answered, the tab is kept on its answer without going to another page, so that Back, a restart and a duplicated tab find it rather than the question. "File it" creates the note where Obsidian's settings put new ones (0010).
+The page is `{ page: 'archivist' }`, with the question to write in the form or the number of an answer (0011). A question being asked is kept in the tab without going to another page, and then its answer in its place, so that Back, a restart and a duplicated tab find the answer once there is one. "File it" creates the note where Obsidian's settings put new ones (0010).
 
 ## Considered Options
 
