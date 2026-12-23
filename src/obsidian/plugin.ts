@@ -23,7 +23,10 @@ export default class KastenPlugin extends Plugin {
   private readonly language: Language = languageOfObsidian();
   private readonly messages = paneMessagesFor(this.language);
   private readonly liveIndex = new LiveIndex({
-    vault: { list: () => this.app.vault.getMarkdownFiles().map((file) => vaultFile(this.app.vault, file)) },
+    vault: {
+      list: () => this.app.vault.getMarkdownFiles().map((file) => vaultFile(this.app.vault, file)),
+      files: () => this.app.vault.getFiles().map(({ path }) => path.normalize('NFC')),
+    },
     readSettings: () => this.readSettings(),
   });
   private readonly vaultAccess = vaultAccess(vaultFiles(this.app));

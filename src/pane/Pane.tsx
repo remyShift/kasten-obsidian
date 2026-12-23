@@ -4,12 +4,14 @@ import { I18nProvider } from '@/shared/i18n/I18nProvider';
 import type { FilledIndex, IndexSnapshot, LiveIndex, UnreadNote } from '../live-index/live-index';
 import { CorkboardPage } from './CorkboardPage';
 import { DeskPage } from './DeskPage';
+import { DrawerPage } from './DrawerPage';
 import { followLinks, type LinkTargets } from './links';
 import { paneMessagesFor, type PaneMessages } from './messages';
 import { corkboardOn, type Page } from './pages';
 import { PaneHeader } from './PaneHeader';
 import { ProjectPage, type ProjectPageProps } from './ProjectPage';
 import { ProjectsPage } from './ProjectsPage';
+import { RegistersPage } from './RegistersPage';
 
 /** More would push the page out of sight. */
 const NOTES_NAMED = 5;
@@ -28,7 +30,7 @@ interface ShownPaneProps extends PaneProps {
 export function Pane(props: ShownPaneProps) {
   const { page, liveIndex, language } = props;
   const snapshot = useSyncExternalStore(liveIndex.subscribe, liveIndex.getSnapshot);
-  const { index, problem } = snapshot;
+  const { index, problem, files } = snapshot;
   const messages = paneMessagesFor(language);
   const follow = followLinks({
     ...props,
@@ -39,7 +41,7 @@ export function Pane(props: ShownPaneProps) {
       <div onClick={follow} onAuxClick={follow}>
         <PaneHeader page={page} index={index} />
         <Trouble snapshot={snapshot} messages={messages} rebuild={() => void liveIndex.rebuild()} />
-        {index && <PageOfVault {...props} index={index} />}
+        {index && <PageOfVault {...props} {...{ index, files }} />}
         {!index && problem === null && <p className="eyebrow mx-auto max-w-page px-gutter pt-7">{messages.reading}</p>}
       </div>
     </I18nProvider>
@@ -57,9 +59,11 @@ function withCentre(page: Page, { db }: FilledIndex): Page {
 }
 
 /** Only the page shown is worked out. */
-function PageOfVault({ page, moves, ...props }: ShownPaneProps & { index: FilledIndex }) {
-  const { index, language, openTodaysDaily, texts, ...projects } = props;
+function PageOfVault({ page, moves, ...props }: ShownPaneProps & { index: FilledIndex; files: string[] }) {
+  const { index, language, openTodaysDaily, files, texts, ...projects } = props;
   if (page.page === 'desk') return <DeskPage {...{ index, language, openTodaysDaily }} />;
+  if (page.page === 'drawer') return <DrawerPage folder={page.folder} {...{ index, language }} />;
+  if (page.page === 'registers') return <RegistersPage {...{ index, language, files }} />;
   if (page.page === 'corkboard') {
     const { openNote, openPage } = props;
     // The board is measured by the window it was first drawn in: in another one it is drawn anew.

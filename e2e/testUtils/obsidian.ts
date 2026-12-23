@@ -92,6 +92,18 @@ export async function installPlugin({ page, vaultDir }: OpenedObsidian): Promise
   });
 }
 
+/** Loads the window again, once Obsidian saved its layout with `tab` in it and its list of plugins: it writes both late. */
+export async function restartOnceSaved({ page, vaultDir }: OpenedObsidian, tab: string): Promise<void> {
+  const saved = (name: string) => {
+    const path = join(vaultDir, '.obsidian', name);
+    return existsSync(path) ? readFileSync(path, 'utf8') : '';
+  };
+  await expect.poll(() => saved('community-plugins.json')).toContain('"kasten"');
+  await expect.poll(() => saved('workspace.json')).toContain(tab);
+  await page.reload();
+  await page.waitForFunction(() => globalThis.app?.workspace?.layoutReady === true);
+}
+
 /**
  * Back, from a note to the page of Kasten it was opened from. Obsidian ignores it while the tab is still opening the
  * note, which the specs are quick enough to meet: it is asked again until the tab is back.

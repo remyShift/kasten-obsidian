@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { CORKBOARD, corkboardOn, pageFrom, samePage, withoutPanel, type Page } from './pages';
+import { CORKBOARD, corkboardOn, drawerOn, pageFrom, samePage, withoutPanel, type Page } from './pages';
 
 describe('the page a tab was left on', () => {
   it.each<Page>([
     { page: 'desk' },
     { page: 'projects' },
+    { page: 'registers' },
+    { page: 'drawer', folder: '' },
+    { page: 'drawer', folder: 'Projects/Exhibition' },
     { page: 'corkboard', by: 'links', depth: 1 },
     { page: 'corkboard', centre: 'Knowledge/Memex.md', by: 'folders', depth: 2 },
     { page: 'corkboard', centre: 'Knowledge/Memex.md', by: 'links', depth: 'all' },
@@ -38,6 +41,10 @@ describe('the page a tab was left on', () => {
     expect(pageFrom({ ...CORKBOARD, centre })).toEqual(CORKBOARD);
   });
 
+  it.each([undefined, null, 3])('is the whole vault when the folder of the drawer is not one: %j', (folder) => {
+    expect(pageFrom({ page: 'drawer', folder })).toEqual(drawerOn(''));
+  });
+
   it.each([null, 3, ''])('has no panel open when the note in it is not one: %j', (peek) => {
     const board: Page = { page: 'project', name: 'Exhibition', view: 'board' };
     expect(pageFrom({ ...board, peek })).toEqual(board);
@@ -53,6 +60,11 @@ describe('two pages', () => {
     expect(samePage(board, { ...board, name: 'Reading list' })).toBe(false);
     expect(samePage(board, { ...board, view: 'timeline' })).toBe(false);
     expect(samePage(board, { ...board, peek: 'Projects/Exhibition/Labels.md' })).toBe(false);
+  });
+
+  it('are the same drawer when they are open on the same folder', () => {
+    expect(samePage(drawerOn('Projects'), { folder: 'Projects', page: 'drawer' })).toBe(true);
+    expect(samePage(drawerOn('Projects'), drawerOn('Projects/Exhibition'))).toBe(false);
   });
 
   it('are the same corkboard when they have the same centre, the same mode and the same reach', () => {

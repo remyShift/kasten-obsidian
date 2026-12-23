@@ -3,7 +3,14 @@ import type { ProjectView } from '@/features/projects/projects-host';
 import { isRecord } from '../settings/setting-rules';
 
 /** What the Kasten tab shows. Obsidian keeps it as the tab's state, in its history and from one session to the next. */
-export type Page = { page: 'desk' } | CorkboardPlace | { page: 'projects' } | ProjectPlace;
+export type Page =
+  { page: 'desk' } | DrawerPlace | CorkboardPlace | { page: 'projects' } | ProjectPlace | { page: 'registers' };
+
+export interface DrawerPlace {
+  page: 'drawer';
+  /** From the vault's root, which is ''. */
+  folder: string;
+}
 
 export interface CorkboardPlace extends Scope {
   page: 'corkboard';
@@ -22,14 +29,18 @@ export interface ProjectPlace {
 
 export const DESK: Page = { page: 'desk' };
 export const PROJECTS: Page = { page: 'projects' };
+export const REGISTERS: Page = { page: 'registers' };
 export const CORKBOARD: CorkboardPlace = { page: 'corkboard', by: 'links', depth: 1 };
 
+export const drawerOn = (folder: string): DrawerPlace => ({ page: 'drawer', folder });
 export const corkboardOn = (centre: string): CorkboardPlace => ({ ...CORKBOARD, centre });
 
 /** The page of a saved state, the desk when it names none: up to 0.1.3, a tab had no page. */
 export function pageFrom(state: unknown): Page {
   if (!isRecord(state)) return DESK;
   if (state.page === 'projects') return PROJECTS;
+  if (state.page === 'registers') return REGISTERS;
+  if (state.page === 'drawer') return drawerOn(typeof state.folder === 'string' ? state.folder : '');
   if (state.page === 'corkboard') return corkboardFrom(state);
   if (state.page !== 'project' || typeof state.name !== 'string' || !state.name) return DESK;
   const place: ProjectPlace = { page: 'project', name: state.name, view: 'board' };
@@ -51,6 +62,7 @@ const textOf = (value: unknown) => (typeof value === 'string' || typeof value ==
 export function samePage(one: Page, other: Page): boolean {
   if (one.page === 'project' && other.page === 'project')
     return one.name === other.name && one.view === other.view && one.peek === other.peek;
+  if (one.page === 'drawer' && other.page === 'drawer') return one.folder === other.folder;
   if (one.page === 'corkboard' && other.page === 'corkboard')
     return one.centre === other.centre && one.by === other.by && one.depth === other.depth;
   return one.page === other.page;
