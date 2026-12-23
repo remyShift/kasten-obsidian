@@ -9,6 +9,8 @@ export interface ProjectsGroupOptions {
   /** Every folder and every note of the vault, as it is now. */
   folders: () => string[];
   notes: () => string[];
+  /** The one the notes show; empty until they are read. */
+  deducedDateFormat: () => string;
 }
 
 type Field = keyof ProjectChoices;
@@ -36,6 +38,7 @@ export function projectsGroup(options: ProjectsGroupOptions) {
       typedRow('text', 'columns', messages.columnsDefault),
       typedRow('text', 'timelineStart', TIMELINE.start),
       typedRow('text', 'timelineEnd', TIMELINE.end),
+      typedRow('text', 'dateFormat', options.deducedDateFormat()),
     ],
   };
 }

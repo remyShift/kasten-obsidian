@@ -93,6 +93,7 @@ describe('the settings of the projects kept in data.json', () => {
       columns: [' To do ', 'Done'],
       timelineStart: 'begins',
       timelineEnd: 'due',
+      dateFormat: ' DD-MM-YYYY ',
     };
     expect(read(saved)).toEqual({
       settings: {
@@ -104,6 +105,7 @@ describe('the settings of the projects kept in data.json', () => {
         columns: ['To do', 'Done'],
         timelineStart: 'begins',
         timelineEnd: 'due',
+        dateFormat: 'DD-MM-YYYY',
       },
       refused: [],
     });
@@ -129,6 +131,7 @@ describe('the settings of the projects kept in data.json', () => {
     ['too many columns', { columns: [...'ABCDEFGHIJK'] }, `columns: ${en.tooManyColumns(10)}`],
     ['a date that is no property', { timelineStart: 'a: b' }, `timelineStart: ${en.notAProperty('a: b')}`],
     ["a date Kasten's own property would take", { timelineEnd: 'status' }, `timelineEnd: ${en.notADate('status')}`],
+    ['a format that writes no whole day', { dateFormat: 'MMMM' }, `dateFormat: ${en.notADayFormat('MMMM')}`],
     ['the same property for both dates', { timelineStart: 'due' }, `timelineStart, timelineEnd: ${en.sameDates}`],
   ])('refuse %s, say why, and keep the rest', (_, saved, reason) => {
     const { settings, refused } = read({ ...saved, excludedFolders: ['Archive'] });

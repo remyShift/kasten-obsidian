@@ -1,8 +1,9 @@
 import { isDeepStrictEqual } from 'node:util';
 import type { VaultSettings } from '@/settings/settings';
+import { deduceDateFormat, type DeducedDateFormat } from '@/vault-index/date-format';
 import { drawersFor, type Drawer } from '@/vault-index/drawers';
 import { buildGraph, type SourceFile } from '@/vault-index/graph-builder';
-import { applyNoteChanges } from '@/vault-index/graph-changes';
+import { applyNoteChanges, type NoteChange } from '@/vault-index/graph-changes';
 import { applyGraphSchema, replaceGraph } from '@/vault-index/graph-store';
 import { openDatabase, selectAll, type Database } from '@/vault-index/sqlite';
 import { indexedNotes } from '../settings/vault-settings';
@@ -20,6 +21,8 @@ export interface FilledIndex {
   settings: VaultSettings;
   /** Their order gives their colour, and changes with the notes they hold. */
   drawers: Drawer[];
+  /** What the notes show, whether the settings name a format or not (docs/adr/0020). */
+  dateFormat: DeducedDateFormat;
 }
 
 export interface IndexSnapshot {
@@ -168,9 +171,16 @@ export class LiveIndex {
       ...failed.map(({ file }) => ({ kind: 'deleted' as const, path: file.path })),
       ...files.map((file) => ({ kind: 'written' as const, file })),
     ];
-    const drawers = timed('kasten:update', () => applyNoteChanges(this.#db, changes, index.settings.drawers));
+    const updated = timed('kasten:update', () => this.#apply(changes, index));
     this.#unread = failed;
-    this.#publish({ index: { ...index, drawers }, problem: null, unread: failed.map(unreadNote), files: listed });
+    this.#publish({ index: updated, problem: null, unread: failed.map(unreadNote), files: listed });
+  }
+
+  /** The format of the dates, once found, waits for a rebuild: looking through every note takes longer than the update. */
+  #apply(changes: NoteChange[], index: FilledIndex): FilledIndex {
+    const { settings, dateFormat } = index;
+    const drawers = applyNoteChanges(this.#db, changes, settings.drawers);
+    return { ...index, drawers, dateFormat: dateFormat.found ? dateFormat : deduceDateFormat(this.#db, settings) };
   }
 
   async #rebuild(): Promise<void> {
@@ -183,10 +193,10 @@ export class LiveIndex {
       if (this.#closed) return;
       // Nothing at all could be read: the trouble is the vault's, and an empty index would hide it.
       if (files.length === 0 && failed[0]) throw new Error(failed[0].reason);
-      const drawers = timed('kasten:rebuild', () => this.#fill(files, settings));
+      const index = timed('kasten:rebuild', () => this.#fill(files, settings));
       this.#unread = failed;
       this.#publish({
-        index: { db: this.#db, settings, drawers },
+        index,
         problem: null,
         unread: failed.map(unreadNote),
         files: this.#listedFiles(),
@@ -196,14 +206,14 @@ export class LiveIndex {
     }
   }
 
-  #fill(files: SourceFile[], settings: VaultSettings): Drawer[] {
+  #fill(files: SourceFile[], settings: VaultSettings): FilledIndex {
     const drawers = drawersFor(
       settings.drawers,
       files.map(({ relativePath }) => relativePath),
     );
     applyGraphSchema(this.#db);
     replaceGraph(this.#db, buildGraph(files, drawers));
-    return drawers;
+    return { db: this.#db, settings, drawers, dateFormat: deduceDateFormat(this.#db, settings) };
   }
 
   #listedFiles(): string[] {

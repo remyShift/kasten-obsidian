@@ -8,6 +8,7 @@ import type { FakeVault } from '../testing/fake-vault';
 import { layNothingOut } from '../testing/layout';
 import { archivistOf } from '../testing/archivist';
 import { liveVault } from '../testing/live-vault';
+import type { OwnSettings } from '../settings/own-settings';
 import { NO_TEXTS } from '../testing/no-texts';
 import { paneMessagesFor } from './messages';
 import { mountPane, type MountedPane } from './mount-pane';
@@ -52,8 +53,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function opened(page: Page = BOARD, language: Language = 'en') {
-  const live = await liveVault(NOTES);
+interface OpenedVault {
+  notes?: Record<string, string>;
+  own?: Partial<OwnSettings>;
+}
+
+async function opened(page: Page = BOARD, language: Language = 'en', { notes = {}, own = {} }: OpenedVault = {}) {
+  const live = await liveVault({ ...NOTES, ...notes }, { own });
   ({ files, liveIndex } = live);
   host = document.body.appendChild(document.createElement('div'));
   const hasFile = (path: string) => files.files().includes(path);
@@ -204,6 +210,27 @@ describe("a project's timeline", () => {
     fireEvent.click(chart.getByRole('link', { name: /^Labels/ }));
     expect(openPage).toHaveBeenCalledExactlyOnceWith({ ...BOARD, view: 'timeline', peek: LABELS }, expect.anything());
     expect(chart.getByRole('link', { name: /Lenders/ })).toBeTruthy();
+  });
+
+  const TIMELINE: ProjectPlace = { ...BOARD, view: 'timeline' };
+  const DAY_FIRST = {
+    'Projects/Show/Hang.md': '---\nstatus: To do\nstart: 15-12-2026\ndue: 04-01-2027\n---\n',
+    'Projects/Show/Paint.md': '---\nstatus: To do\nstart: 05-12-2026\ndue: 20-12-2026\n---\n',
+  };
+  const bar = (name: string) => drawn().queryByRole('link', { name });
+
+  it('reads the dates in the format the notes show, and those of Obsidian too', async () => {
+    await opened(TIMELINE, 'en', { notes: DAY_FIRST });
+    expect(bar('Hang, December 15 to January 4')).toBeTruthy();
+    expect(bar('Paint, December 5 to December 20')).toBeTruthy();
+    expect(bar('Labels, December 14 to December 18')).toBeTruthy();
+  });
+
+  it('reads them in the format chosen in the settings, whatever the notes show', async () => {
+    const notes = { ...DAY_FIRST, 'Projects/Show/Pack.md': '---\nstatus: To do\nstart: 12/05/2026\n---\n' };
+    await opened(TIMELINE, 'en', { notes, own: { dateFormat: 'MM/DD/YYYY' } });
+    expect(bar('Pack, on December 5')).toBeTruthy();
+    expect(bar('Hang, December 15 to January 4')).toBeNull();
   });
 });
 

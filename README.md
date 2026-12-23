@@ -63,7 +63,7 @@ A project is a folder, and a task is a note in it with a `status` property. Ther
 **The projects**, among the tabs of the pane, or the command **Kasten: Open the projects**, lists the subfolders of your projects folder, `Projects` or `Projets` unless you choose another. You can create a project there, the first one included.
 
 - **Board:** a column for each status. Drag a card to another column to change its status, or add a task at the foot of a column. **Columns** names, orders and colours them, ten at most.
-- **Timeline:** each task as a bar, from its `start` to its `due`, by week or by month. Those without a date are listed apart.
+- **Timeline:** each task as a bar, from its `start` to its `due`, by week or by month. Dates are read in the format your notes use, `15-12-2026` as well as `2026-12-15`. Tasks without a date are listed apart.
 - **Sub-tasks:** a task whose `parent` property links to another one of the project. The parent shows how many of them are done.
 - **Templates:** a new task starts from the general template, completed by the project's own when it has one.
 - **Obsidian view:** a Bases file that shows the same tasks as a board in Obsidian itself.
@@ -126,6 +126,7 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 - **Task templates** and **General template:** whether a project's template completes the general one or is left aside, and which note is the general one.
 - **Board columns:** those of every project whose note names none of its own. A task in the last one is done.
 - **Start** and **End on the timeline:** the two date properties a bar runs between, `start` and `due` unless you name others.
+- **Date format:** how your notes write a date in their properties, such as `DD-MM-YYYY`. Left empty, it is deduced from your notes, and shown in grey. `YYYY-MM-DD` is always read too. In the panel of a task, a date you change keeps the format it had, and a new one takes this format.
 
 ![The settings of the archivist: who answers, the program and the model of Claude, the address of a local model, and the program that searches by meaning](docs/images/settings-archivist.png)
 

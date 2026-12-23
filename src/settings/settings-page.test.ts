@@ -23,6 +23,7 @@ const page = () =>
     messages: en,
     folders: () => ['Archive', 'Home', 'Work', 'Work/To publish'],
     notes: () => [],
+    deducedDateFormat: () => 'YYYY-MM-DD',
     pickFolder: (folders, picked) => picked(pick(folders)),
     redraw,
   });
@@ -125,7 +126,7 @@ describe('the settings page', () => {
     { list: en.drawers, field: en.label, value: 'Home', reason: en.labelTaken('Home') },
     { list: en.drawers, field: en.letter, value: 'Wo', reason: en.oneLetter },
     { list: en.pinned, field: en.label, value: 'Home', reason: en.labelTaken('Home') },
-    { list: en.shelves, field: en.dateFormat, value: 'soon', reason: en.notADateFormat('soon') },
+    { list: en.shelves, field: en.shelfDateFormat, value: 'soon', reason: en.notADateFormat('soon') },
   ])('refuses "$value" in $list, says why, and keeps the value before', ({ list, field, value, reason }) => {
     const named = ['Work', 'Home'].map((folder) => ({ folder, label: folder }));
     store.load({ drawers: named, shelves: named, pinned: named });

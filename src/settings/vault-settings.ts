@@ -44,6 +44,7 @@ export async function readVaultSettings(
     exclude: own.excludedFolders.map(everythingIn),
     shelves: own.shelves,
     projects: projectsConfig(own),
+    ...(own.dateFormat && { dateFormat: own.dateFormat }),
   };
   return resolveSettings(config, NO_FOLDER, await obsidianSettingsFrom(readConfigFile));
 }

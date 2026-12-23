@@ -98,6 +98,12 @@ describe('what the user chose in the plugin', () => {
     });
   });
 
+  it('goes to the format of the dates, which is left to the notes otherwise', async () => {
+    const own = { ...NO_OWN_SETTINGS, dateFormat: 'DD-MM-YYYY' };
+    expect((await readVaultSettings(configFiles({}), { ...NOTHING_CHOSEN, own })).dateFormat).toBe('DD-MM-YYYY');
+    expect((await readVaultSettings(configFiles({}), NOTHING_CHOSEN)).dateFormat).toBeNull();
+  });
+
   it('puts the tasks straight into the folder of their project when told to', async () => {
     const own = { ...NO_OWN_SETTINGS, tasksFolder: '/' };
     expect((await readVaultSettings(configFiles({}), { ...NOTHING_CHOSEN, own })).projects.tasksFolder).toBe('');

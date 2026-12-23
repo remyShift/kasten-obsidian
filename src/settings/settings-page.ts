@@ -44,7 +44,7 @@ export function settingsPage(options: SettingsPageOptions) {
     namedList(options, {
       list: 'shelves',
       texts: { heading: messages.shelves, emptyState: messages.shelvesEmpty, add: messages.addShelf },
-      detail: { field: 'dateFormat', name: messages.dateFormat, example: () => messages.dateFormatExample },
+      detail: { field: 'dateFormat', name: messages.shelfDateFormat, example: () => messages.shelfDateFormatExample },
     }),
     namedList(options, {
       list: 'pinned',

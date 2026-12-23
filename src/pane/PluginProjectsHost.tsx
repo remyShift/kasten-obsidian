@@ -5,6 +5,8 @@ import {
   type ProjectLinks,
   type ProjectsHost,
 } from '@/features/projects/projects-host';
+import { vaultDatesOf } from '@/vault-index/date-format';
+import type { FilledIndex } from '../live-index/live-index';
 import type { ProjectsVault } from '../projects/answer';
 import { createGeneralTemplateIn, createObsidianViewIn, createTaskTemplateIn } from '../projects/create-files';
 import { createProjectIn } from '../projects/create-project';
@@ -23,6 +25,7 @@ export interface PluginProjectsHostProps
     DeletingVault,
     Pick<LinkTargets, 'openPage'>,
     Required<Pick<ProjectsHost, 'followDialog' | 'followPanel'>> {
+  index: Pick<FilledIndex, 'settings' | 'dateFormat'>;
   /** Works the page out again, and answers once it is on screen. */
   redraw: () => Promise<void>;
   children: ReactNode;
@@ -30,11 +33,13 @@ export interface PluginProjectsHostProps
 
 /** What the plugin gives Kasten's project pages (its ADR 0041): the tab's own pages, and the vault through Obsidian. */
 export function PluginProjectsHost({ children, ...given }: PluginProjectsHostProps) {
-  const { liveIndex, vault, askToDelete, openPage, followDialog, followPanel, redraw } = given;
+  const { index, liveIndex, vault, askToDelete, openPage, followDialog, followPanel, redraw } = given;
+  const { format, locale } = vaultDatesOf(index.settings, index.dateFormat);
   const host = useMemo(
     (): ProjectsHost => ({
       Link: PlainLink,
       links: LINKS,
+      dateNotation: { format, locale },
       open: (href) => {
         const page = pageOf(href);
         if (page) openPage(page, null);
@@ -45,7 +50,7 @@ export function PluginProjectsHost({ children, ...given }: PluginProjectsHostPro
       followDialog,
       followPanel,
     }),
-    [liveIndex, vault, askToDelete, openPage, followDialog, followPanel, redraw],
+    [format, locale, liveIndex, vault, askToDelete, openPage, followDialog, followPanel, redraw],
   );
   return <ProjectsHostProvider value={host}>{children}</ProjectsHostProvider>;
 }

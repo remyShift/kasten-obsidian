@@ -58,8 +58,8 @@ afterEach(() => {
 });
 
 /** The pane in a tab, which goes to the pages it is asked for as the view does. */
-async function opened(page: Page) {
-  const live = await liveVault(NOTES);
+async function opened(page: Page, notes: Record<string, string> = {}) {
+  const live = await liveVault({ ...NOTES, ...notes });
   ({ files, liveIndex } = live);
   host = document.body.appendChild(document.createElement('div'));
   texts = drawnTexts({ Lenders: 'Projects/Show/Lenders.md' });
@@ -222,6 +222,34 @@ describe('properties saved from the panel', () => {
     panelOf('Labels').getByRole('combobox', { name: 'Status' }).focus();
     await act(async () => void expect(panel.save()).toBe(true));
     expect(files.contents[LABELS]).toContain('status: Done');
+  });
+});
+
+describe('a date in the panel', () => {
+  const type = (name: string, value: string) =>
+    act(async () => void fireEvent.change(panelOf('Labels').getByLabelText(name), { target: { value } }));
+  const field = (name: string) => panelOf('Labels').getByLabelText<HTMLInputElement>(name);
+  const addDate = async (name: string) => {
+    await type('Name', name);
+    await type('Type', 'date');
+    await click(panelOf('Labels').getByRole('button', { name: 'Add', hidden: true }));
+  };
+
+  it('keeps the format it had once changed, and a new one takes the format of the vault', async () => {
+    await opened(PEEKED, {
+      [LABELS]: '---\nstatus: To do\nstart: 2026-12-14\ndue: 18-12-2026\n---\n',
+      'Projects/Show/Hang.md': '---\nstatus: To do\ndue: 24-12-2026\n---\n',
+      'Projects/Show/Pack.md': '---\nstatus: To do\ndue: 28-12-2026\n---\n',
+    });
+    expect([field('start').value, field('due').value]).toEqual(['2026-12-14', '2026-12-18']);
+    await type('start', '2026-12-15');
+    await type('due', '2026-12-21');
+    await addDate('seen');
+    await type('seen', '2026-12-17');
+    await save();
+    expect(files.contents[LABELS]).toBe(
+      '---\nstatus: To do\nstart: 2026-12-15\ndue: 21-12-2026\nseen: 17-12-2026\n---\n',
+    );
   });
 });
 

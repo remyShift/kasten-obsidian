@@ -34,7 +34,7 @@ export function ProjectPage({ project, language, texts, index, hasFile, ...given
   if (!shown) return null;
   if (!shown.result) return <MissingProject name={name} language={language} />;
   return (
-    <PluginProjectsHost {...given} redraw={redraw}>
+    <PluginProjectsHost {...given} index={index} redraw={redraw}>
       <View board={shown.result} view={view} panel={panel} dates={index.settings.projects.timeline} />
     </PluginProjectsHost>
   );
