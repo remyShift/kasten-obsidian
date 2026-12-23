@@ -1,5 +1,15 @@
 import { spawn, type ChildProcess } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +38,7 @@ const CACHE = join(ROOT, '.cache-e2e');
 const OBSIDIAN = process.env.OBSIDIAN_PATH ?? '/Applications/Obsidian.app/Contents/MacOS/Obsidian';
 const STARTUP_MS = 60_000;
 const QUIT_TIMEOUT_MS = 10_000;
+const QUIET_MS = 500;
 
 export const CAPTURES = join(CACHE, 'captures');
 export const TEST_VAULT = join(ROOT, 'e2e/vault');
@@ -94,13 +105,28 @@ export async function installPlugin({ page, vaultDir }: OpenedObsidian): Promise
 }
 
 /** Loads the window again, once Obsidian saved its layout with `tab` in it and its list of plugins: it writes both late. */
-export async function restartOnceSaved({ page, vaultDir }: OpenedObsidian, tab: string): Promise<void> {
+export async function restartOnceSaved(obsidian: OpenedObsidian, tab: string): Promise<void> {
+  const { vaultDir } = obsidian;
   const saved = (name: string) => {
     const path = join(vaultDir, '.obsidian', name);
     return existsSync(path) ? readFileSync(path, 'utf8') : '';
   };
   await expect.poll(() => saved('community-plugins.json')).toContain('"kasten"');
   await expect.poll(() => saved('workspace.json')).toContain(tab);
+  await restart(obsidian);
+}
+
+/**
+ * Loads the window again, once Obsidian has left its own files alone for a moment: one it was writing would stay empty,
+ * and the plugins or the settings it holds with it.
+ */
+export async function restart({ page, vaultDir }: OpenedObsidian): Promise<void> {
+  const config = join(vaultDir, '.obsidian');
+  const lastWriteMs = () =>
+    Math.max(
+      ...readdirSync(config).map((name) => statSync(join(config, name), { throwIfNoEntry: false })?.mtimeMs ?? 0),
+    );
+  await expect.poll(() => Date.now() - lastWriteMs()).toBeGreaterThan(QUIET_MS);
   await page.reload();
   await page.waitForFunction(() => globalThis.app?.workspace?.layoutReady === true);
 }

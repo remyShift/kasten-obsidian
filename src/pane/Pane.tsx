@@ -2,6 +2,8 @@ import { useSyncExternalStore, type ReactNode } from 'react';
 import { defaultCentre } from '@/features/corkboard/corkboard-data';
 import { I18nProvider } from '@/shared/i18n/I18nProvider';
 import type { FilledIndex, IndexSnapshot, LiveIndex, UnreadNote } from '../live-index/live-index';
+import type { Archivist } from '../archivist/archivist';
+import { ArchivistPage } from './ArchivistPage';
 import { CorkboardPage } from './CorkboardPage';
 import { DeskPage } from './DeskPage';
 import { DrawerPage } from './DrawerPage';
@@ -20,12 +22,17 @@ const NOTES_NAMED = 5;
 export interface PaneProps extends LinkTargets, Omit<ProjectPageProps, 'index' | 'project' | 'openPage' | 'liveIndex'> {
   liveIndex: Pick<LiveIndex, 'subscribe' | 'getSnapshot' | 'rebuild' | 'catchUp'>;
   openTodaysDaily: (event: MouseEvent) => Promise<void>;
+  archivist: Archivist;
+  /** What the page shows has become this one, without going to it: the tab comes back to it. */
+  keepPage: (page: Page) => void;
 }
 
 interface ShownPaneProps extends PaneProps {
   page: Page;
   /** How many times the tab went from a window to another. */
   moves: number;
+  /** How many times a page was gone to. */
+  visits: number;
 }
 
 export function Pane(props: ShownPaneProps) {
@@ -60,14 +67,17 @@ function withCentre(page: Page, { db }: FilledIndex): Page {
 }
 
 /** Only the page shown is worked out. */
-function PageOfVault({ page, moves, ...props }: ShownPaneProps & { index: FilledIndex; files: string[] }) {
-  const { index, language, openTodaysDaily, files, texts, ...projects } = props;
-  if (page.page === 'desk') return <DeskPage {...{ index, language, openTodaysDaily }} />;
+function PageOfVault({ page, moves, visits, ...props }: ShownPaneProps & { index: FilledIndex; files: string[] }) {
+  const { index, language, openTodaysDaily, files, texts, archivist, keepPage, ...projects } = props;
+  const { openNote, openPage } = props;
+  if (page.page === 'desk') return <DeskPage {...{ index, language, openTodaysDaily, openPage }} />;
+  // Keyed by the visit: the tab is kept on the answer to a question, while the page it was asked from is still there.
+  if (page.page === 'archivist')
+    return <ArchivistPage key={visits} place={page} {...{ index, language, archivist, keepPage }} />;
   if (page.page === 'drawer') return <DrawerPage folder={page.folder} {...{ index, language }} />;
   if (page.page === 'pinned') return <PinnedTabPage place={page} {...{ index, language }} />;
   if (page.page === 'registers') return <RegistersPage {...{ index, language, files }} />;
   if (page.page === 'corkboard') {
-    const { openNote, openPage } = props;
     // The board is measured by the window it was first drawn in: in another one it is drawn anew.
     return <CorkboardPage key={moves} place={page} {...{ index, language, openNote, openPage }} />;
   }

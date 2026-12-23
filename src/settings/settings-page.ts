@@ -1,10 +1,14 @@
 import type { DrawerInput } from '@/vault-index/drawers';
+import type { ArchivistChoicesStore } from '../archivist/archivist-choices';
+import { archivistGroup } from './archivist-group';
 import type { OwnSettings } from './own-settings';
 import { projectsGroup, type ProjectsGroupOptions } from './projects-group';
 import { drawerFrom, pinnedFrom, RefusedSetting, shelfFrom, valueOrRefusal, type ShelfInput } from './setting-rules';
 import type { SettingsStore } from './settings-store';
 
 export interface SettingsPageOptions extends ProjectsGroupOptions {
+  /** Kept apart from the store: they stay on this computer. */
+  choices: ArchivistChoicesStore;
   /** Asks the user for one of these folders. */
   pickFolder: (folders: string[], picked: (folder: string) => void) => void;
   /** Draws the page again, once its lists have changed. */
@@ -48,6 +52,7 @@ export function settingsPage(options: SettingsPageOptions) {
     }),
     excludedList(options),
     projectsGroup(options),
+    archivistGroup(options),
     { name: messages.fromObsidian, desc: messages.fromObsidianHint },
   ];
 }

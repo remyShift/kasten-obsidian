@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { bundlePlugin, type Bundle } from './bundle.ts';
+import { ROOT } from './paths.ts';
 
-const MAX_SIZE_KB = 600;
+const MAX_SIZE_KB = 650;
 
 let bundle: Bundle;
 let inputs: string[];
@@ -47,9 +50,15 @@ describe('the bundle', () => {
     expect(bundled().filter((path) => /node_modules\/next\/|\/authoring\/writer\.ts$/.test(path))).toEqual([]);
   });
 
-  it('asks for nothing that reads a file or starts a program (docs/adr/0009)', () => {
+  it('asks for nothing that reads a file, and starts programs for the archivist alone (docs/adr/0009, 0019)', () => {
     const asked = new Set([...bundle.code.matchAll(/\brequire\("([^"]+)"\)/g)].map(([, name]) => name));
-    expect([...asked].toSorted()).toEqual(['node:path', 'node:sqlite', 'node:util', 'obsidian']);
+    const allowed = ['node:child_process', 'node:path', 'node:sqlite', 'node:util', 'obsidian'];
+    expect([...asked].toSorted()).toEqual(allowed);
+    const starting = Object.entries(bundle.metafile.inputs).filter(
+      ([path, { imports }]) => bundled().includes(path) && imports.some((asks) => asks.path === 'node:child_process'),
+    );
+    const files = starting.map(([path]) => path.split('/src/').at(-1));
+    expect(files.toSorted()).toEqual(['archivist/claude-answerer.ts', 'archivist/mcp-client.ts']);
   });
 
   it('runs no code made from text (docs/adr/0009)', () => {
@@ -62,6 +71,18 @@ describe('the bundle', () => {
 
   it('carries the pane stylesheet as text', () => {
     expect(bundle.code).toContain('.pane { color: red }');
+  });
+
+  it('loads no page of the web into the pane, but the model the user named (docs/adr/0019)', () => {
+    const calls = bundled().filter((path) => /\bfetch\(/.test(readFileSync(path, 'utf8')));
+    expect(calls.map((path) => path.split('/src/').at(-1))).toEqual(['archivist/local-answerer.ts']);
+  });
+
+  it("has the classes of all it draws of Kasten's in the pane's stylesheet", () => {
+    const styled = readFileSync(join(ROOT, 'scripts/pane-tailwind.pcss'), 'utf8');
+    const drawn = bundled().flatMap((path) => /\/kasten\/src\/(features\/[^/]+)\/[^/]+\.tsx$/.exec(path)?.[1] ?? []);
+    expect(drawn).not.toEqual([]);
+    expect([...new Set(drawn)].filter((folder) => !styled.includes(`/src/${folder}'`))).toEqual([]);
   });
 
   it('stays small', () => {

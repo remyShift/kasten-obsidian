@@ -1,10 +1,13 @@
 import { debounce, FileView, getLanguage, Keymap, moment, Notice, Plugin, Scope, TFile, type App } from 'obsidian';
 import { isLanguage, type Language } from '@/shared/i18n/language';
+import { AnswerHistory } from '../archivist/answer-history';
+import { Archivist } from '../archivist/archivist';
+import { ArchivistChoicesStore } from '../archivist/archivist-choices';
 import { todaysDaily } from '../daily/todays-daily';
 import { LiveIndex } from '../live-index/live-index';
 import type { VaultEvent } from '../live-index/vault-notes';
 import { paneMessagesFor } from '../pane/messages';
-import { corkboardOn, DESK, pageFrom, PROJECTS, samePage, type Page } from '../pane/pages';
+import { ASK, corkboardOn, DESK, pageFrom, PROJECTS, samePage, type Page } from '../pane/pages';
 import { teachDatesOf } from '../settings/date-locale';
 import { settingsMessagesFor } from '../settings/messages';
 import { SettingsStore } from '../settings/settings-store';
@@ -12,7 +15,7 @@ import { readVaultSettings } from '../settings/vault-settings';
 import { vaultAccess } from '../vault-access/vault-access';
 import { KastenSettingTab } from './settings-tab';
 import { textDrawer } from './text-drawer';
-import { noteAt, vaultFile, vaultFiles } from './vault-files';
+import { localDevice, newNoteFolder, noteAt, vaultFile, vaultFiles } from './vault-files';
 import { ICON, KastenView, tabOn, VIEW_TYPE, type TabProps } from './view';
 
 /** A name being typed changes the settings at each key: the vault is read again once it stops. */
@@ -35,19 +38,33 @@ export default class KastenPlugin extends Plugin {
     save: (saved) => this.saveData(saved).catch(() => void new Notice(this.messages.settingsNotSaved)),
     apply: debounce(() => void this.liveIndex.rebuild(), TYPING_PAUSE_MS, true),
   });
+  private readonly archivist = new Archivist({
+    liveIndex: this.liveIndex,
+    vault: this.vaultAccess,
+    choices: new ArchivistChoicesStore(localDevice(this.app)),
+    history: new AnswerHistory(localDevice(this.app)),
+    newNoteFolder: (fileName) => newNoteFolder(this.app, fileName),
+  });
   /** Not `settingTab`: Obsidian keeps its own under that name, and empties it when the plugin is turned off. */
-  private readonly settingsOnScreen = new KastenSettingTab(this, this.store, this.language);
+  private readonly settingsOnScreen = new KastenSettingTab(
+    this,
+    { store: this.store, choices: this.archivist.choices },
+    this.language,
+  );
 
   override async onload() {
-    const { liveIndex, messages, language, store } = this;
+    const { liveIndex, messages, language, store, archivist } = this;
     teachDatesOf(moment.locale(), moment.localeData());
     this.register(() => liveIndex.close());
+    this.register(() => void archivist.close());
+    this.registerEvent(this.app.workspace.on('quit', (tasks) => tasks.add(() => archivist.close())));
     store.load(await this.loadData());
 
     const pane: TabProps = {
       liveIndex,
       language,
       vault: this.vaultAccess,
+      archivist,
       texts: textDrawer(this.app),
       hasFile: (path) => this.app.vault.getFileByPath(path) !== null,
       askToDelete: (path) => this.askToDelete(path),
@@ -72,6 +89,7 @@ export default class KastenPlugin extends Plugin {
     const { liveIndex, messages } = this;
     this.addCommand({ id: 'open-desk', name: messages.openDesk, callback: () => void this.openTab(DESK) });
     this.addCommand({ id: 'open-projects', name: messages.openProjects, callback: () => void this.openTab(PROJECTS) });
+    this.addCommand({ id: 'ask-archivist', name: messages.askArchivist, callback: () => void this.openTab(ASK) });
     this.addCommand({
       id: 'show-on-corkboard',
       name: messages.showOnCorkboard,

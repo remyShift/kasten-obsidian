@@ -11,7 +11,7 @@ export const VIEW_TYPE = 'kasten-desk';
 export const ICON = 'archive';
 
 /** What every tab draws with; each opens its pages and follows its panel itself. */
-export type TabProps = Omit<PaneProps, 'openPage' | 'followPanel'>;
+export type TabProps = Omit<PaneProps, 'openPage' | 'followPanel' | 'keepPage'>;
 
 export const tabOn = (page: Page): ViewState => ({ type: VIEW_TYPE, state: { ...page }, active: true });
 
@@ -74,6 +74,7 @@ export class KastenView extends ItemView {
       followPanel: this.panel.follow,
       openPage: (page, event) => void this.openPage(page, event),
       openNote: (path, event) => void this.openNote(path, event),
+      keepPage: (page) => this.keepPage(page),
     });
     this.listenToKeys();
     // The main window's, even for a tab in one of its own, which Obsidian dresses only after it has told of the change.
@@ -90,6 +91,12 @@ export class KastenView extends ItemView {
   override onClose() {
     this.pane?.unmount();
     return Promise.resolve();
+  }
+
+  /** Obsidian reads it when the tab goes to another page, or when it saves its layout. */
+  private keepPage(page: Page) {
+    this.page = page;
+    this.app.workspace.requestSaveLayout();
   }
 
   private async openPage(page: Page, event: MouseEvent | null) {

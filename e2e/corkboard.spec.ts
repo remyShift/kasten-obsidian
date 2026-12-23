@@ -28,6 +28,8 @@ test.beforeAll(async () => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await installPlugin(obsidian);
   await command('kasten:open-desk');
+  // Before the vault is read, a click on the tab of the corkboard cannot name its note.
+  await page.locator('.kasten-host').getByText('MOST CITED').waitFor();
 });
 
 test.afterAll(async () => {

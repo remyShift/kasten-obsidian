@@ -8,6 +8,7 @@ import { UnusableDailyError } from '../daily/todays-daily';
 import { BATCH_DELAY_MS, LiveIndex } from '../live-index/live-index';
 import { NO_OWN_SETTINGS, type OwnSettings } from '../settings/own-settings';
 import { readVaultSettings } from '../settings/vault-settings';
+import { archivistOf } from '../testing/archivist';
 import { FakeVault } from '../testing/fake-vault';
 import { layOutByHand, type Layout } from '../testing/layout';
 import { NO_TEXTS } from '../testing/no-texts';
@@ -66,11 +67,14 @@ function mountedIn(element: HTMLElement, language: Language) {
   const followed = { followDialog: () => () => {}, followPanel: () => () => {} };
   const ofThePanel = { texts: NO_TEXTS, askToDelete: () => Promise.resolve(false), ...followed };
   const hasFile = (path: string) => vault.files().includes(path);
+  const access = vaultAccess(vault);
   return mountPane(element, {
     css: CSS,
     liveIndex,
     language,
-    vault: vaultAccess(vault),
+    vault: access,
+    archivist: archivistOf({ liveIndex, vault: access }),
+    keepPage: () => {},
     hasFile,
     ...opened,
     ...ofThePanel,
@@ -112,7 +116,7 @@ describe('the pane', () => {
     other.remove();
   });
 
-  it("shows the site's cards once the vault is read, without the question", async () => {
+  it("shows the site's cards once the vault is read, the question among them", async () => {
     own = { ...NO_OWN_SETTINGS, shelves: [{ folder: 'Home', label: 'At home' }] };
     await rebuild();
     for (const card of ['DAILY · 12/16/2026', '3 ORPHANS', 'ON THE PILE', 'MOST CITED', 'AT HOME']) {
@@ -122,7 +126,7 @@ describe('the pane', () => {
     expect(drawn().getByTitle('6 notes created in December 2026')).toBeTruthy();
     expect(drawn().getByText(/ON THIS DAY/)).toBeTruthy();
     expect(drawn().getByText('2 backlinks')).toBeTruthy();
-    expect(drawn().queryByText(/QUESTION CARD/)).toBeNull();
+    expect(drawn().getByText(/QUESTION CARD/)).toBeTruthy();
     expect(drawn().queryByRole('alert')).toBeNull();
   });
 

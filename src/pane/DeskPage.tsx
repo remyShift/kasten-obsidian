@@ -1,9 +1,12 @@
 import { useMemo, useRef } from 'react';
+import { AskCard } from '@/features/desk/AskCard';
 import { Desk } from '@/features/desk/Desk';
 import type { Language } from '@/shared/i18n/language';
 import type { FilledIndex } from '../live-index/live-index';
 import { noteHref } from './links';
+import { AskContext, AskForm } from './AskForm';
 import { deskMessagesFor, paneMessagesFor } from './messages';
+import type { Page } from './pages';
 import { DailyContext, TodaysDailyButton } from './TodaysDailyButton';
 import { useDesk } from './use-desk';
 import { useHeldWhileHidden } from './use-held-while-hidden';
@@ -12,9 +15,10 @@ interface DeskPageProps {
   index: FilledIndex;
   language: Language;
   openTodaysDaily: (event: MouseEvent) => Promise<void>;
+  openPage: (page: Page, event: MouseEvent | null) => void;
 }
 
-export function DeskPage({ index, language, openTodaysDaily }: DeskPageProps) {
+export function DeskPage({ index, language, openTodaysDaily, openPage }: DeskPageProps) {
   const page = useRef<HTMLDivElement>(null);
   const { desk, today } = useDesk(useHeldWhileHidden(index, page).held);
   const isThere = desk.daily?.exists ?? false;
@@ -26,16 +30,22 @@ export function DeskPage({ index, language, openTodaysDaily }: DeskPageProps) {
     }),
     [openTodaysDaily, isThere, language],
   );
+  const messages = deskMessagesFor(language, desk.daily);
   return (
     <div ref={page}>
       <DailyContext value={daily}>
         <Desk
           desk={desk}
           today={today}
-          messages={deskMessagesFor(language, desk.daily)}
+          messages={messages}
           noteHref={noteHref}
           obsidianHref={noteHref}
           DailyButton={TodaysDailyButton}
+          questionCard={
+            <AskContext value={openPage}>
+              <AskCard messages={messages} Form={AskForm} />
+            </AskContext>
+          }
         />
       </DailyContext>
     </div>

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BATCH_DELAY_MS, type LiveIndex } from '../live-index/live-index';
 import type { FakeVault } from '../testing/fake-vault';
 import { layNothingOut } from '../testing/layout';
+import { archivistOf } from '../testing/archivist';
 import { liveVault } from '../testing/live-vault';
 import { mountPane, type MountedPane } from './mount-pane';
 import type { TextDrawer } from './note-text';
@@ -67,6 +68,8 @@ async function opened(page: Page) {
     css: '',
     language: 'en',
     ...live.projects,
+    archivist: archivistOf(live.projects),
+    keepPage: () => {},
     texts,
     askToDelete,
     hasFile: (path) => files.files().includes(path),

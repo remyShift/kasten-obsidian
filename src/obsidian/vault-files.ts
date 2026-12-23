@@ -1,5 +1,6 @@
 import { MarkdownView, type App, type TFile, type Vault } from 'obsidian';
 import { creationTimeMs } from '@/vault-index/vault-files';
+import type { Device } from '../archivist/device';
 import type { VaultFile } from '../live-index/vault-notes';
 import type { VaultFiles } from '../vault-access/vault-access';
 
@@ -47,3 +48,13 @@ export function vaultFile(vault: Vault, file: TFile): VaultFile {
     },
   };
 }
+
+/** What Obsidian keeps in its own profile on this computer, for this vault. */
+export const localDevice = (app: App): Device => ({
+  load: (key) => app.loadLocalStorage(key) as unknown,
+  save: (key, value) => app.saveLocalStorage(key, value),
+});
+
+/** Where Obsidian's settings put a new note. "Beside the current file" is the top of the vault: a Kasten tab has none. */
+export const newNoteFolder = ({ fileManager }: App, fileName: string): string =>
+  fileManager.getNewFileParent('', fileName).path;
