@@ -113,6 +113,7 @@ The rest comes from Obsidian: daily notes (Periodic Notes if you use it, else th
 
 - **Network:** none of its own. The plugin sends nothing and downloads nothing. Obsidian draws the text of a note in the panel as it does when the note is open: an image from the web in that note is loaded when its panel opens, and another plugin that draws in notes does so there too.
 - **Notes:** read through Obsidian, and indexed in memory only. The index is gone when Obsidian closes.
+- **Other files:** only their names, so that the registers do not take a linked image for a note to write.
 - **Obsidian's settings:** read through Obsidian too, in your vault's configuration folder (`.obsidian`, or the name you gave it), never written: `app.json`, `core-plugins.json`, `daily-notes.json`, `templates.json`, and the `data.json` of Periodic Notes and of Dataview.
 - **Programs:** none.
 - **Files outside the vault:** none. The plugin opens no file by itself: Obsidian reads and writes them all.

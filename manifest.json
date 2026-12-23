@@ -1,9 +1,9 @@
 {
   "id": "kasten",
   "name": "Kasten",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "minAppVersion": "1.15.1",
-  "description": "Your vault as an old library card catalogue. A desk: today's daily note, orphans to file, recent and most cited notes. A corkboard: cards pinned around a note, strings for links. Projects: a board and a timeline, whose tasks are notes you edit there.",
+  "description": "Your vault as an old library card catalogue. A desk: today's daily note, orphans, recent and most cited notes. Drawers for your folders. A corkboard: strings for links. Projects: a board and a timeline of notes you edit there. Registers: the figures.",
   "author": "remyShift",
   "authorUrl": "https://github.com/remyShift",
   "isDesktopOnly": true
