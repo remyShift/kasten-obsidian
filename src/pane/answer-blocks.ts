@@ -82,8 +82,8 @@ const withoutClosing = (title: string) =>
 const readRule: Reader = ([first = '']) => (RULE.test(first) ? { block: { kind: 'rule' }, taken: 1 } : null);
 
 const readTable: Reader = (lines) => {
-  const [first = '', second = '', ...under] = lines;
-  if (!first.includes('|') || !second.includes('|') || !TABLE_RULE.test(second)) return null;
+  if (!startsTable(lines[0], lines[1])) return null;
+  const [first = '', , ...under] = lines;
   const end = under.findIndex((line) => !line.includes('|'));
   const table = end === -1 ? under : under.slice(0, end);
   const header = cellsOf(first);
@@ -93,6 +93,7 @@ const readTable: Reader = (lines) => {
   });
   return { block: { kind: 'table', header, rows }, taken: lines.length - under.length + table.length };
 };
+const startsTable = (first = '', second = '') => first.includes('|') && second.includes('|') && TABLE_RULE.test(second);
 const cellsOf = (line: string) =>
   line
     .trim()
@@ -149,7 +150,9 @@ function itemFrom([first = '', ...rest]: string[], depth: number): ListItem {
 }
 
 function paragraph(lines: string[]) {
-  const text = linesUntil(lines, (line) => isBlank(line) || STARTS_ANOTHER.some((start) => start.test(line)));
+  const startsAnother = (line: string, position: number) =>
+    STARTS_ANOTHER.some((start) => start.test(line)) || startsTable(line, lines[position + 1]);
+  const text = linesUntil(lines, (line, position) => isBlank(line) || startsAnother(line, position));
   return { block: { kind: 'paragraph' as const, text: text.join('\n').trim() }, taken: text.length };
 }
 const STARTS_ANOTHER = [FENCE, HEADING, RULE, QUOTE, ITEM];

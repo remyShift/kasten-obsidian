@@ -61,6 +61,13 @@ describe('the text of an answer', () => {
     );
   });
 
+  it('has a table right under a sentence, without the blank line models forget', () => {
+    expect(html('Here it is:\n| a | b |\n|---|---|\n| 1 | 2 |')).toBe(
+      '<p>Here it is:</p><table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>',
+    );
+    expect(html('this | that\nand more')).toBe('<p>this | that\nand more</p>');
+  });
+
   it('leads to the notes it cites, and marks those that do not exist', () => {
     const links = [
       ...drawn('[[CQRS]], [[Weekly review#Friday|that day]], [[CQRS#Reads]], [[Nope]]').children[0]!.children,
