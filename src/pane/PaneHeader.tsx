@@ -5,7 +5,7 @@ import { useSharedMessages } from '@/shared/i18n/I18nProvider';
 import { noteCount } from '@/vault-index/graph-queries';
 import type { FilledIndex } from '../live-index/live-index';
 import { pageHref } from './links';
-import { CORKBOARD, DESK, drawerOn, pinnedOn, PROJECTS, REGISTERS, type Page } from './pages';
+import { ARCHIVIST, CORKBOARD, DESK, drawerOn, pinnedOn, PROJECTS, REGISTERS, type Page } from './pages';
 import { PlainLink } from './PlainLink';
 
 /** The plugin asks nobody's name: the plate reads KASTEN alone. */
@@ -24,6 +24,7 @@ export function PaneHeader({ page, index }: { page: Page; index: FilledIndex | n
       label: messages.sections.projects,
       current: page.page === 'projects' || page.page === 'project',
     },
+    { href: pageHref(ARCHIVIST), label: messages.sections.archivist, current: page.page === 'archivist' },
     { href: pageHref(REGISTERS), label: messages.sections.registers, current: page.page === 'registers' },
     ...pinnedTabs(page, index),
   ];

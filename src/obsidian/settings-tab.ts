@@ -1,5 +1,7 @@
 import { FuzzySuggestModal, PluginSettingTab, type App, type Plugin } from 'obsidian';
 import type { Language } from '@/shared/i18n/language';
+import type { ArchivistChoicesStore } from '../archivist/archivist-choices';
+import { chooseForArchivist, chosenForArchivist } from '../settings/archivist-group';
 import { settingsMessagesFor } from '../settings/messages';
 import { choose, chosen } from '../settings/projects-group';
 import { settingsPage } from '../settings/settings-page';
@@ -10,7 +12,7 @@ import { ICON } from './view';
 export class KastenSettingTab extends PluginSettingTab {
   constructor(
     plugin: Plugin,
-    private readonly store: SettingsStore,
+    private readonly kept: { store: SettingsStore; choices: ArchivistChoicesStore },
     private readonly language: Language,
   ) {
     super(plugin.app, plugin);
@@ -20,7 +22,7 @@ export class KastenSettingTab extends PluginSettingTab {
   override getSettingDefinitions() {
     const messages = settingsMessagesFor(this.language);
     return settingsPage({
-      store: this.store,
+      ...this.kept,
       messages,
       folders: () => this.app.vault.getAllFolders().map(({ path }) => path.normalize('NFC')),
       notes: () => this.app.vault.getMarkdownFiles().map(({ path }) => path.normalize('NFC')),
@@ -30,13 +32,14 @@ export class KastenSettingTab extends PluginSettingTab {
     });
   }
 
-  /** The settings are the store's, where Obsidian would look in a field of the plugin. */
+  /** The settings are in the stores, where Obsidian would look in a field of the plugin. */
   override getControlValue(key: string) {
-    return chosen(this.store, key);
+    return chosen(this.kept.store, key) ?? chosenForArchivist(this.kept.choices, key);
   }
 
   override setControlValue(key: string, value: unknown) {
-    return choose(this.store, key, value);
+    chooseForArchivist(this.kept.choices, key, value);
+    return choose(this.kept.store, key, value);
   }
 }
 

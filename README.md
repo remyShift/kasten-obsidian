@@ -1,11 +1,12 @@
 # Kasten
 
-[Kasten](https://github.com/remyShift/kasten) shows an Obsidian vault as an old library card catalogue. This plugin brings its desk, its drawers, its corkboard, its project boards and its registers into an Obsidian tab, with no server to run.
+[Kasten](https://github.com/remyShift/kasten) shows an Obsidian vault as an old library card catalogue. This plugin brings its desk, its drawers, its corkboard, its project boards, its archivist and its registers into an Obsidian tab, with no server to run.
 
 ![The desk in an Obsidian tab: today's daily, three orphans to file, the notes created each month, the last changed notes, the most cited ones, and a note from six months ago](docs/images/desk.png)
 
 ## What is on the desk
 
+- **Question card:** a question for [the archivist](#the-archivist), which waits on its page for you to ask it.
 - **Daily:** today's daily note, or a button that creates it from your template.
 - **To file:** the orphans, notes that no other note links to and that link to none.
 - **Loan card:** how many notes were created each month, over a year, from the dates of their files. A copy of a vault, such as a `git clone`, can give every file the day it was made.
@@ -77,6 +78,20 @@ A click on a card or a bar opens the task beside the board; a note of the projec
 
 The text of the note is drawn by Obsidian, formulas, callouts and embedded notes included, and is only read there: **Edit the content** opens the note itself. A change is refused when the property was changed elsewhere meanwhile, and nothing is written.
 
+## The archivist
+
+![The archivist in an Obsidian tab: a question, its answer with a link to a note, the notes it comes from, and the questions asked before](docs/images/archivist.png)
+
+**The archivist** answers a question from your notes. Ask it from the card of the desk, from its tab, or with the command **Kasten: Ask the archivist**. Who answers is up to you:
+
+- **Search only:** the notes that hold the words of your question. This is all there is until you set up something else, and nothing is started or sent.
+- **Local model:** a model on your computer, behind a server that speaks OpenAI's API, such as Ollama or llama.cpp.
+- **Claude:** Claude Code's `claude` program, on your own subscription. An account is needed, and a paid plan.
+
+An answer links to the notes it cites, and lists those it was given. **Turn it into a card** opens a draft you read over, then file as a note. The last fifty questions stay in the margin, on this computer.
+
+The search can also go by meaning, for all three, if you have an MCP server that searches your vault.
+
 ## The registers
 
 ![The registers in an Obsidian tab: six figures on the vault, then a calendar where each day with new notes is stamped](docs/images/registers.png)
@@ -112,16 +127,26 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 - **Board columns:** those of every project whose note names none of its own. A task in the last one is done.
 - **Start** and **End on the timeline:** the two date properties a bar runs between, `start` and `due` unless you name others.
 
+![The settings of the archivist: who answers, the program and the model of Claude, the address of a local model, and the program that searches by meaning](docs/images/settings-archivist.png)
+
+The settings of the archivist stay on this computer: they are not in your vault, so a sync does not carry them, and nobody can slip in a program for you to run.
+
+- **Who answers:** the choice offered first, and **Instructions** added to each question to a model.
+- **Claude's program:** the whole path of `claude`, as `which claude` gives it in a terminal. If it holds the version of Node, look for one that does not, or it stops working at the next update: `~/.local/share/mise/shims/claude` with mise, for instance, written in full. **Claude's model** is `sonnet` unless you name another.
+- **Address**, **name** and **options of the local model:** for Ollama, `http://127.0.0.1:11434/v1/chat/completions` and the name of the model. The server has to accept requests from `app://obsidian.md`: Ollama does.
+- **Program that searches by meaning:** the whole path of an MCP server, its arguments, and the tool that searches. When it fails, the search goes by words.
+
 The rest comes from Obsidian: daily notes (Periodic Notes if you use it, else the core plugin), the templates folder, which is left out too, the language and the theme.
 
 ## What it reads, runs and writes
 
-- **Network:** none of its own. The plugin sends nothing and downloads nothing. Obsidian draws the text of a note in the panel as it does when the note is open: an image from the web in that note is loaded when its panel opens, and another plugin that draws in notes does so there too.
+- **Network:** none, unless you set up the archivist. It then sends your question, with excerpts of up to eight notes, to the address of the local model you typed, or to Anthropic through `claude`, each time you ask, and at no other time. Nothing else is sent or downloaded, and there is no telemetry. What a model answers is drawn without its images, and its code is not run. Obsidian draws the text of a note in the panel as it does when the note is open: an image from the web in that note is loaded when its panel opens, and another plugin that draws in notes does so there too.
 - **Notes:** read through Obsidian, and indexed in memory only. The index is gone when Obsidian closes.
 - **Other files:** only their names, so that the registers do not take a linked image for a note to write.
 - **Obsidian's settings:** read through Obsidian too, in your vault's configuration folder (`.obsidian`, or the name you gave it), never written: `app.json`, `core-plugins.json`, `daily-notes.json`, `templates.json`, and the `data.json` of Periodic Notes and of Dataview.
-- **Programs:** none.
-- **Files outside the vault:** none. The plugin opens no file by itself: Obsidian reads and writes them all.
+- **Programs:** none, unless you set up the archivist. It then starts the two you named, and only when you ask a question: `claude`, for one answer, and the server that searches by meaning, which stays until the plugin stops.
+- **On this computer, outside the vault:** the settings of the archivist and its last fifty answers, in Obsidian's own storage. Turning the plugin off leaves them there.
+- **Other files outside the vault:** none. The plugin opens no file by itself: Obsidian reads and writes them all.
 - **Writing:** only on a click or a key of yours, listed below, and the plugin's own settings, in its `data.json`.
 
 | What you do | What is written |
@@ -137,6 +162,7 @@ The rest comes from Obsidian: daily notes (Periodic Notes if you use it, else th
 | **Create the Obsidian view** | The project's Bases file |
 | **Create a template for this project** | The template's note, and a link to it in the project's note |
 | **Create** the general template | Its note, in the projects folder |
+| **File it**, under a draft of the archivist | A note with that title and that text, where Obsidian puts new notes |
 
 Creating never writes over a file that is there. Changing a note touches only the lines of these properties, and leaves the rest as you wrote it.
 

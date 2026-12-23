@@ -9,6 +9,7 @@ import {
   copyVault,
   installPlugin,
   openObsidian,
+  restart,
   TEST_VAULT,
   type OpenedObsidian,
 } from './testUtils/obsidian';
@@ -59,14 +60,14 @@ const tabStates = () =>
   page.evaluate(() => app.workspace.getLeavesOfType('kasten-desk').map((leaf) => leaf.getViewState().state));
 const viewType = () => page.evaluate(() => app.workspace.getMostRecentLeaf()?.view.getViewType());
 
-test("the desk shows the site's cards, without the question", async () => {
+test("the desk shows the site's cards", async () => {
   await expect(card('DAILY ·')).toContainText('Not started yet');
   await expect(card('TO FILE')).toContainText('3 ORPHANS');
   await expect(card('LOAN CARD').getByTitle(/^[1-9]\d* notes? created in/)).toHaveCount(11);
   await expect(pile()).toHaveCount(4);
   await expect(card('MOST CITED').getByRole('listitem').first()).toHaveText('KCard catalogue7 backlinks');
   await expect(card('ON THIS DAY')).toContainText(dated.sixMonthsAgo);
-  await expect(pane().getByText('QUESTION CARD')).toHaveCount(0);
+  await expect(pane().getByText('QUESTION CARD')).toBeVisible();
   await expect(pane().getByRole('alert')).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: join(CAPTURES, 'light.png') });
@@ -107,7 +108,9 @@ test("the pane follows Obsidian's theme", async () => {
 test('the pane follows its own width, not the window', async () => {
   const onOneRow = async () => {
     const tops = await Promise.all(
-      [card('DAILY ·'), card('TO FILE')].map((shown) => shown.evaluate((node) => node.getBoundingClientRect().top)),
+      [pane().locator('form'), card('DAILY ·')].map((shown) =>
+        shown.evaluate((node) => node.getBoundingClientRect().top),
+      ),
     );
     return tops[0] === tops[1];
   };
@@ -245,8 +248,7 @@ test('the tabs open again where they were, and one saved before there were pages
   const states = [{ page: 'projects' }, { page: 'desk' }, { page: 'project', name: 'Reading list', view: 'board' }];
   await expect.poll(tabStates).toEqual(states);
   await expect(() => expect(savedTabStates()).toEqual(states)).toPass();
-  await page.reload();
-  await page.waitForFunction(() => globalThis.app?.workspace?.layoutReady === true);
+  await restart(obsidian);
   await expect(card('MOST CITED')).toBeVisible();
   expect(await tabStates()).toEqual(states);
 
@@ -604,8 +606,7 @@ test('the plugin can be turned off with its pane open, and on again', async () =
 
 test('the desk, its settings and its dates speak French when Obsidian does', async () => {
   await page.evaluate(() => localStorage.setItem('language', 'fr'));
-  await page.reload();
-  await page.waitForFunction(() => globalThis.app?.workspace?.layoutReady === true);
+  await restart(obsidian);
   await page.evaluate(() => app.commands.executeCommandById('kasten:open-desk'));
   await expect(card('LES PLUS CITÉES')).toBeVisible();
   await expect(tab('Les projets')).toBeVisible();

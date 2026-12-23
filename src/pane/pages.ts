@@ -9,6 +9,7 @@ export type Page =
   | CorkboardPlace
   | { page: 'projects' }
   | ProjectPlace
+  | ArchivistPlace
   | { page: 'registers' }
   | PinnedPlace;
 
@@ -32,6 +33,14 @@ export interface CorkboardPlace extends Scope {
   centre?: string;
 }
 
+export interface ArchivistPlace {
+  page: 'archivist';
+  /** Written in the form, for the user to ask. Empty, the form waits for it. */
+  question?: string;
+  /** The number of an answer of the history. */
+  answer?: number;
+}
+
 export interface ProjectPlace {
   page: 'project';
   /** The project's folder, without the path of the projects folder. */
@@ -44,11 +53,15 @@ export interface ProjectPlace {
 export const DESK: Page = { page: 'desk' };
 export const PROJECTS: Page = { page: 'projects' };
 export const REGISTERS: Page = { page: 'registers' };
+export const ARCHIVIST: ArchivistPlace = { page: 'archivist' };
+export const ASK: ArchivistPlace = { page: 'archivist', question: '' };
 export const CORKBOARD: CorkboardPlace = { page: 'corkboard', by: 'links', depth: 1 };
 
 export const drawerOn = (folder: string): DrawerPlace => ({ page: 'drawer', folder });
 export const pinnedOn = (tab: string, folder = tab): PinnedPlace => ({ page: 'pinned', tab, folder });
 export const corkboardOn = (centre: string): CorkboardPlace => ({ ...CORKBOARD, centre });
+export const questionOn = (question: string): ArchivistPlace => ({ page: 'archivist', question });
+export const answerOn = (answer: number): ArchivistPlace => ({ page: 'archivist', answer });
 
 /** The page of a saved state, the desk when it names none: up to 0.1.3, a tab had no page. */
 export function pageFrom(state: unknown): Page {
@@ -58,6 +71,7 @@ export function pageFrom(state: unknown): Page {
   if (state.page === 'drawer') return drawerOn(typeof state.folder === 'string' ? state.folder : '');
   if (state.page === 'pinned') return pinnedFrom(state);
   if (state.page === 'corkboard') return corkboardFrom(state);
+  if (state.page === 'archivist') return archivistFrom(state);
   if (state.page !== 'project' || typeof state.name !== 'string' || !state.name) return DESK;
   const place: ProjectPlace = { page: 'project', name: state.name, view: 'board' };
   if (state.view === 'timeline') place.view = 'timeline';
@@ -68,6 +82,11 @@ export function pageFrom(state: unknown): Page {
 function pinnedFrom({ tab, folder }: Record<string, unknown>): Page {
   if (typeof tab !== 'string' || !tab) return DESK;
   return typeof folder === 'string' ? pinnedOn(tab, folder) : pinnedOn(tab);
+}
+
+function archivistFrom({ question, answer }: Record<string, unknown>): ArchivistPlace {
+  if (typeof answer === 'number') return answerOn(answer);
+  return typeof question === 'string' ? questionOn(question) : ARCHIVIST;
 }
 
 function corkboardFrom(state: Record<string, unknown>): CorkboardPlace {
@@ -87,6 +106,8 @@ export function samePage(one: Page, other: Page): boolean {
   if (one.page === 'pinned' && other.page === 'pinned') return one.tab === other.tab && one.folder === other.folder;
   if (one.page === 'corkboard' && other.page === 'corkboard')
     return one.centre === other.centre && one.by === other.by && one.depth === other.depth;
+  if (one.page === 'archivist' && other.page === 'archivist')
+    return one.question === other.question && one.answer === other.answer;
   return one.page === other.page;
 }
 

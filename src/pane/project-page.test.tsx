@@ -6,6 +6,7 @@ import type { Language } from '@/shared/i18n/language';
 import { BATCH_DELAY_MS, type LiveIndex } from '../live-index/live-index';
 import type { FakeVault } from '../testing/fake-vault';
 import { layNothingOut } from '../testing/layout';
+import { archivistOf } from '../testing/archivist';
 import { liveVault } from '../testing/live-vault';
 import { NO_TEXTS } from '../testing/no-texts';
 import { paneMessagesFor } from './messages';
@@ -63,7 +64,16 @@ async function opened(page: Page = BOARD, language: Language = 'en') {
     askToDelete: () => Promise.resolve(false),
     followPanel: () => () => {},
   };
-  pane = mountPane(host, { css: '', language, ...asked, ...live.projects, ...links, ...ofThePanel });
+  pane = mountPane(host, {
+    css: '',
+    language,
+    ...asked,
+    ...live.projects,
+    ...links,
+    archivist: archivistOf(live.projects),
+    keepPage: () => {},
+    ...ofThePanel,
+  });
   await show(page);
 }
 

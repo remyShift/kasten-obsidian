@@ -1,4 +1,5 @@
 import type { TemplateMode } from '@/settings/config-values';
+import type { ArchivistMode } from '@/settings/user-config';
 import type { Language } from '@/shared/i18n/language';
 
 const fr = {
@@ -40,6 +41,43 @@ const fr = {
   timelineStartHint: 'La propriété de date où une tâche commence.',
   timelineEnd: 'Fin sur la frise',
   timelineEndHint: 'La propriété de date où une tâche finit.',
+  archivist: "L'archiviste",
+  archivistHere: 'Ces réglages restent sur cet ordinateur',
+  archivistHereHint:
+    "Ils ne sont ni dans le vault ni dans le fichier du plugin : une synchronisation ne les emporte pas, et personne ne peut y glisser un programme à lancer. Tant que rien n'est rempli, l'archiviste cherche dans tes notes sans rien lancer ni envoyer.",
+  defaultMode: 'Qui répond',
+  defaultModeHint: "Le choix proposé d'abord. Si celui-ci n'est pas réglé, c'est la recherche seule.",
+  archivistModes: {
+    search: 'Recherche seule',
+    local: 'Modèle local',
+    claude: 'Claude',
+  } satisfies Record<ArchivistMode, string>,
+  instructions: 'Consignes',
+  instructionsHint: 'Ajoutées à chaque question posée à un modèle : le ton, le tutoiement, la longueur des réponses…',
+  claudeCommand: 'Programme de Claude',
+  claudeCommandHint:
+    'Le chemin complet de « claude », comme le donne « which claude » dans un terminal. Il est lancé à chaque question posée à Claude, sur ton abonnement : la question et des extraits des notes trouvées partent chez Anthropic.',
+  claudeCommandExample: '/chemin/vers/claude',
+  claudeModel: 'Modèle de Claude',
+  claudeModelHint: 'Un nom que « claude --model » connaît.',
+  localUrl: 'Adresse du modèle local',
+  localUrlHint:
+    "Celle d'un serveur compatible avec l'API d'OpenAI, comme Ollama ou llama.cpp. La question et des extraits des notes trouvées y sont envoyés.",
+  localModel: 'Nom du modèle local',
+  localModelHint: 'Comme son serveur le nomme. Certains en ont besoin, comme Ollama.',
+  localOptions: 'Options du modèle local',
+  localOptionsHint: 'Un objet JSON ajouté à chaque demande.',
+  searchCommand: 'Programme de recherche par le sens',
+  searchCommandHint:
+    "Le chemin complet d'un serveur MCP qui cherche dans ton vault. Il est lancé à la première question. Vide, ou s'il échoue : la recherche se fait par les mots.",
+  searchArguments: 'Arguments de ce programme',
+  searchArgumentsHint: 'Un par ligne.',
+  searchTool: 'Outil de recherche',
+  searchToolHint: "Le nom de l'outil du serveur qui cherche. Sa réponse doit citer le chemin des notes trouvées.",
+  queryArgument: 'Argument de la question',
+  queryArgumentHint: "Comment l'outil nomme le texte cherché.",
+  limitArgument: 'Argument du nombre de notes',
+  limitArgumentHint: "Comment l'outil nomme le nombre de résultats voulus.",
   pickFolder: 'Choisis un dossier',
   label: 'Nom',
   letter: 'Lettre de ses fiches',
@@ -65,6 +103,9 @@ const fr = {
   notAProperty: (name: string) => `« ${name} » ne peut pas nommer une propriété.`,
   notADate: (name: string) => `Kasten écrit autre chose qu'une date dans « ${name} ».`,
   sameDates: 'Le début et la fin ne peuvent pas être la même propriété.',
+  notAnAddress: "Il faut l'adresse complète, qui commence par http:// ou https://.",
+  notAFullPath: 'Il faut le chemin complet du programme, comme le donne « which » dans un terminal.',
+  notAnObject: 'Il faut un objet JSON, comme { "temperature": 0.5 }.',
 };
 
 export type SettingsMessages = typeof fr;
@@ -109,6 +150,39 @@ const en: SettingsMessages = {
   timelineStartHint: 'The date property where a task begins.',
   timelineEnd: 'End on the timeline',
   timelineEndHint: 'The date property where a task ends.',
+  archivist: 'The archivist',
+  archivistHere: 'These settings stay on this computer',
+  archivistHereHint:
+    "They are neither in the vault nor in the plugin's file: no sync carries them, and nobody can slip in a program to run. As long as nothing is filled in, the archivist searches your notes without running or sending anything.",
+  defaultMode: 'Who answers',
+  defaultModeHint: 'The choice offered first. When it is not set up, it is the search alone.',
+  archivistModes: { search: 'Search only', local: 'Local model', claude: 'Claude' },
+  instructions: 'Instructions',
+  instructionsHint: 'Added to every question to a model: its tone, how long its answers are…',
+  claudeCommand: "Claude's program",
+  claudeCommandHint:
+    'The whole path of “claude”, as “which claude” gives it in a terminal. It runs for each question to Claude, on your subscription: the question and excerpts of the notes found go to Anthropic.',
+  claudeCommandExample: '/path/to/claude',
+  claudeModel: "Claude's model",
+  claudeModelHint: 'A name “claude --model” knows.',
+  localUrl: 'Address of the local model',
+  localUrlHint:
+    "A server that speaks OpenAI's API, such as Ollama or llama.cpp. The question and excerpts of the notes found are sent there.",
+  localModel: 'Name of the local model',
+  localModelHint: 'As its server calls it. Some need it, such as Ollama.',
+  localOptions: 'Options of the local model',
+  localOptionsHint: 'A JSON object added to every request.',
+  searchCommand: 'Program that searches by meaning',
+  searchCommandHint:
+    'The whole path of an MCP server that searches your vault. It starts at the first question. Empty, or when it fails, the search goes by words.',
+  searchArguments: 'Arguments of this program',
+  searchArgumentsHint: 'One per line.',
+  searchTool: 'Search tool',
+  searchToolHint: "The name of the server's tool that searches. Its answer must name the paths of the notes found.",
+  queryArgument: 'Argument for the question',
+  queryArgumentHint: 'What the tool calls the text to look for.',
+  limitArgument: 'Argument for the number of notes',
+  limitArgumentHint: 'What the tool calls the number of results wanted.',
   pickFolder: 'Pick a folder',
   label: 'Name',
   letter: 'Letter on its cards',
@@ -134,6 +208,9 @@ const en: SettingsMessages = {
   notAProperty: (name) => `“${name}” cannot name a property.`,
   notADate: (name) => `Kasten writes something else than a date in “${name}”.`,
   sameDates: 'The start and the end cannot be the same property.',
+  notAnAddress: 'It takes the whole address, starting with http:// or https://.',
+  notAFullPath: 'It takes the whole path of the program, as “which” gives it in a terminal.',
+  notAnObject: 'It takes a JSON object, such as { "temperature": 0.5 }.',
 };
 
 const MESSAGES: Record<Language, SettingsMessages> = { fr, en };

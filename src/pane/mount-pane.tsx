@@ -22,13 +22,14 @@ export function mountPane(host: HTMLElement, { css, ...props }: PaneProps & { cs
   const root = createRoot(host.attachShadow({ mode: 'open' }));
   let shown: Page | null = null;
   let moves = 0;
+  let visits = 0;
   const draw = () => {
     if (!shown) return;
     root.render(
       <>
         <style>{css}</style>
         <Scroller page={shown}>
-          <Pane {...props} page={shown} moves={moves} />
+          <Pane {...props} page={shown} moves={moves} visits={visits} />
         </Scroller>
       </>,
     );
@@ -36,6 +37,7 @@ export function mountPane(host: HTMLElement, { css, ...props }: PaneProps & { cs
   return {
     show: (page) => {
       shown = page;
+      visits += 1;
       draw();
     },
     moved: () => {

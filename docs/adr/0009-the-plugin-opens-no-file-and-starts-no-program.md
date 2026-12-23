@@ -1,5 +1,7 @@
 # The plugin opens no file and starts no program
 
+> Since 0019, the archivist starts the programs the user names. The rest stands.
+
 Obsidian's directory shows, on a plugin's page, what its `main.js` could do. 0.1.2 was listed there as able to read and write any file, to run any command, and to run code made from text. Little of it was used: six settings files were read, `git log` counted the notes created each month, and the library that read the frontmatter could have run JavaScript found in it. A reader cannot tell that from the page, and has no reason to trust it.
 
 Everything now goes through Obsidian's API. The settings of Obsidian are read by its vault's adapter, since `getFileByPath` does not see the configuration folder. Kasten gives the functions this needs (its ADR 0039): one takes the settings from any reader, one counts the notes by the dates of their files, and the frontmatter is read by a YAML library that runs nothing.

@@ -9,6 +9,10 @@ describe('the page a tab was left on', () => {
     { page: 'drawer', folder: '' },
     { page: 'drawer', folder: 'Projects/Exhibition' },
     { page: 'pinned', tab: 'Reading', folder: 'Reading' },
+    { page: 'archivist' },
+    { page: 'archivist', question: '' },
+    { page: 'archivist', question: 'Which reads?' },
+    { page: 'archivist', answer: 1782216000000 },
     { page: 'pinned', tab: 'Reading', folder: 'Reading/Later' },
     { page: 'corkboard', by: 'links', depth: 1 },
     { page: 'corkboard', centre: 'Knowledge/Memex.md', by: 'folders', depth: 2 },
@@ -21,7 +25,7 @@ describe('the page a tab was left on', () => {
   });
 
   it.each([
-    ...[{}, undefined, null, 'projects', { page: 'archivist' }],
+    ...[{}, undefined, null, 'projects', { page: 'almanac' }],
     ...[{ page: 'project' }, { page: 'project', name: '' }],
     ...[{ page: 'pinned' }, { page: 'pinned', tab: '', folder: 'Reading' }],
   ])('is the desk for a tab of an earlier version, or of one to come: %j', (state) => {

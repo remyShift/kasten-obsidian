@@ -13,7 +13,14 @@ export default defineConfig({
   projects: [
     {
       name: 'plugin',
-      testMatch: ['plugin.spec.ts', 'corkboard.spec.ts', 'reading-pages.spec.ts', 'board.spec.ts', 'panel.spec.ts'],
+      testMatch: [
+        'plugin.spec.ts',
+        'corkboard.spec.ts',
+        'reading-pages.spec.ts',
+        'board.spec.ts',
+        'panel.spec.ts',
+        'archivist.spec.ts',
+      ],
     },
     { name: 'measure', testMatch: 'measure.spec.ts' },
   ],

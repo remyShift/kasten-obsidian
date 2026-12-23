@@ -6,6 +6,7 @@ import type { Language } from '@/shared/i18n/language';
 import { BATCH_DELAY_MS, type LiveIndex } from '../live-index/live-index';
 import type { FakeVault } from '../testing/fake-vault';
 import { layOutByHand, type Layout } from '../testing/layout';
+import { archivistOf } from '../testing/archivist';
 import { liveVault } from '../testing/live-vault';
 import type { OwnSettings } from '../settings/own-settings';
 import { NO_TEXTS } from '../testing/no-texts';
@@ -56,6 +57,8 @@ async function opened(page: Page, { language = 'en', own }: { language?: Languag
     css: '',
     language,
     ...live.projects,
+    archivist: archivistOf(live.projects),
+    keepPage: () => {},
     texts: NO_TEXTS,
     followDialog: () => () => {},
     followPanel: () => () => {},
@@ -93,6 +96,7 @@ describe('the tabs of the pane', () => {
       'The drawer',
       'The corkboard',
       'The projects',
+      'The archivist',
       'The registers',
     ]);
   });

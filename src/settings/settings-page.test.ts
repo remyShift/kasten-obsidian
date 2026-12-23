@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ArchivistChoicesStore } from '../archivist/archivist-choices';
+import { FakeDevice } from '../testing/device';
 import { settingsMessagesFor } from './messages';
 import { NO_OWN_SETTINGS } from './own-settings';
 import { SettingsStore } from './settings-store';
@@ -17,6 +19,7 @@ let pick: (folders: string[]) => string;
 const page = () =>
   settingsPage({
     store,
+    choices: new ArchivistChoicesStore(new FakeDevice()),
     messages: en,
     folders: () => ['Archive', 'Home', 'Work', 'Work/To publish'],
     notes: () => [],
