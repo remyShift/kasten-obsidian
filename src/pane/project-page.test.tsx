@@ -57,7 +57,7 @@ async function opened(page: Page = BOARD, language: Language = 'en') {
   host = document.body.appendChild(document.createElement('div'));
   const hasFile = (path: string) => files.files().includes(path);
   const links = { openNote, openPage, openSettings };
-  const asked = { hasFile, files: () => files.files(), followDialog, openTodaysDaily: () => Promise.resolve() };
+  const asked = { hasFile, followDialog, openTodaysDaily: () => Promise.resolve() };
   const ofThePanel = {
     texts: NO_TEXTS,
     askToDelete: () => Promise.resolve(false),

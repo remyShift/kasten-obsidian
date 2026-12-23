@@ -29,6 +29,8 @@ export interface IndexSnapshot {
   problem: string | null;
   /** The notes `index` leaves out because they could not be read. They are tried again with each change. */
   unread: UnreadNote[];
+  /** Every file of the vault, those `index` leaves out too: the same array until one comes or goes. */
+  files: string[];
 }
 
 export interface UnreadNote {
@@ -50,7 +52,7 @@ export class LiveIndex {
   readonly #options: LiveIndexOptions;
   readonly #db = openDatabase(':memory:');
   readonly #listeners = new Set<() => void>();
-  #snapshot: IndexSnapshot = { index: null, problem: null, unread: [] };
+  #snapshot: IndexSnapshot = { index: null, problem: null, unread: [], files: [] };
   #unread: FailedReading[] = [];
   #events: VaultEvent[] = [];
   #timer: number | null = null;
@@ -156,7 +158,11 @@ export class LiveIndex {
     });
     const { files, failed } = await readAll(toRead);
     if (this.#closed) return;
-    if (moves.length + files.length === 0 && samePaths(failed, this.#unread)) return;
+    const listed = this.#listedFiles();
+    if (moves.length + files.length === 0 && samePaths(failed, this.#unread)) {
+      if (listed !== this.#snapshot.files) this.#publish({ ...this.#snapshot, files: listed });
+      return;
+    }
     const changes = [
       ...moves,
       ...failed.map(({ file }) => ({ kind: 'deleted' as const, path: file.path })),
@@ -164,7 +170,7 @@ export class LiveIndex {
     ];
     const drawers = timed('kasten:update', () => applyNoteChanges(this.#db, changes, index.settings.drawers));
     this.#unread = failed;
-    this.#publish({ index: { ...index, drawers }, problem: null, unread: failed.map(unreadNote) });
+    this.#publish({ index: { ...index, drawers }, problem: null, unread: failed.map(unreadNote), files: listed });
   }
 
   async #rebuild(): Promise<void> {
@@ -183,6 +189,7 @@ export class LiveIndex {
         index: { db: this.#db, settings, drawers },
         problem: null,
         unread: failed.map(unreadNote),
+        files: this.#listedFiles(),
       });
     } catch (error) {
       this.#publish({ ...this.#snapshot, problem: reasonOf(error) });
@@ -197,6 +204,12 @@ export class LiveIndex {
     applyGraphSchema(this.#db);
     replaceGraph(this.#db, buildGraph(files, drawers));
     return drawers;
+  }
+
+  #listedFiles(): string[] {
+    const { files: known } = this.#snapshot;
+    const listed = this.#options.vault.files();
+    return isDeepStrictEqual(listed, known) ? known : listed;
   }
 
   #indexedPaths(): string[] {

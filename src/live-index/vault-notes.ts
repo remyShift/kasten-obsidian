@@ -16,5 +16,8 @@ export type VaultEvent =
 
 /** What the index needs from the vault. `src/obsidian/` gives it through the Obsidian API. */
 export interface VaultNotes {
+  /** The notes, those the settings leave out too. */
   list: () => VaultFile[];
+  /** The path of every file, a note or not, in Unicode NFC. */
+  files: () => string[];
 }

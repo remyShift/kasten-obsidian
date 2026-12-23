@@ -13,26 +13,27 @@ import { useToday } from './use-today';
 interface RegistersPageProps {
   index: FilledIndex;
   language: Language;
-  files: () => string[];
+  files: string[];
 }
 
 /** The statistics of the vault. Its days count the notes created: the plugin does not start git (docs/adr/0009). */
 export function RegistersPage({ index, language, files }: RegistersPageProps) {
   const page = useRef<HTMLDivElement>(null);
-  const { held } = useHeldWhileHidden(index, page);
+  const vault = useMemo(() => ({ index, files }), [index, files]);
+  const { held } = useHeldWhileHidden(vault, page);
   const today = useToday();
   const registers = useMemo(() => {
-    const { db, settings, drawers } = held;
+    const { db, settings, drawers } = held.index;
     return timed('kasten:registers', () =>
       getRegistersData(db, settings, {
         ...{ drawers, today },
         activity: creationsByFileDate(db),
-        attachments: files(),
+        attachments: held.files,
         // Among the files already.
         excludedNotes: [],
       }),
     );
-  }, [held, today, files]);
+  }, [held, today]);
   return (
     <div ref={page}>
       <Registers

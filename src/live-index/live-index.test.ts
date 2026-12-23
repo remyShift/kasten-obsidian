@@ -69,7 +69,7 @@ describe('the index at startup', () => {
   it('holds nothing until the vault is read, then its notes, without the excluded ones', async () => {
     const vault = new FakeVault({ 'A.md': 'See [[B]]', 'Work/B.md': '', 'Templates/Daily.md': '', 'photo.png': '' });
     const index = new LiveIndex({ vault, readSettings: () => settingsWith(['Templates/**']) });
-    expect(index.getSnapshot()).toEqual({ index: null, problem: null, unread: [] });
+    expect(index.getSnapshot()).toEqual({ index: null, problem: null, unread: [], files: [] });
     await index.rebuild();
     expect(pathsIn(index)).toEqual(['A.md', 'Work/B.md']);
     expect(outgoing(filled(index).db, 'A.md').map(({ path }) => path)).toEqual(['Work/B.md']);
@@ -80,7 +80,7 @@ describe('the index at startup', () => {
     const vault = new FakeVault({ 'A.md': '' });
     vault.readingError = new Error('disk unplugged');
     const index = await started(vault);
-    expect(index.getSnapshot()).toEqual({ index: null, problem: 'disk unplugged', unread: [] });
+    expect(index.getSnapshot()).toEqual({ index: null, problem: 'disk unplugged', unread: [], files: [] });
     vault.readingError = null;
     await index.rebuild();
     expect(index.getSnapshot().problem).toBeNull();
@@ -139,7 +139,7 @@ describe('the settings looked at again', () => {
     const vault = new FakeVault({ 'A.md': '' });
     const index = new LiveIndex({ vault, readSettings: () => settingsWith() });
     await index.followSettings();
-    expect(index.getSnapshot()).toEqual({ index: null, problem: null, unread: [] });
+    expect(index.getSnapshot()).toEqual({ index: null, problem: null, unread: [], files: [] });
     expect(vault.readings).toBe(0);
   });
 
@@ -201,14 +201,29 @@ describe('the index after a change in the vault', () => {
   });
 
   it('leaves its readers alone when nothing it holds changed', async () => {
-    const vault = new FakeVault({ 'A.md': '' });
+    const vault = new FakeVault({ 'A.md': '', 'photo.png': '', 'Templates/Daily.md': '' });
     const index = await started(vault);
     const told = vi.fn();
     index.subscribe(told);
+    vault.write('photo.png', 'Cropped');
+    vault.write('Templates/Daily.md', 'Typed');
+    await settled(index);
+    expect(told).not.toHaveBeenCalled();
+  });
+
+  it('lists the files it leaves out as they come and go, and stays the same index', async () => {
+    const vault = new FakeVault({ 'A.md': '' });
+    const index = await started(vault);
+    const content = filled(index);
+    expect(index.getSnapshot().files).toEqual(['A.md']);
     vault.write('photo.png', '');
     vault.write('Templates/Daily.md', '');
     await settled(index);
-    expect(told).not.toHaveBeenCalled();
+    expect(index.getSnapshot().files).toEqual(['A.md', 'photo.png', 'Templates/Daily.md']);
+    vault.delete('photo.png');
+    await settled(index);
+    expect(index.getSnapshot().files).toEqual(['A.md', 'Templates/Daily.md']);
+    expect(filled(index)).toBe(content);
   });
 
   it('holds what a rebuild would, whatever happens in the vault', async () => {
@@ -349,12 +364,12 @@ describe('a note that cannot be read', () => {
   });
 
   it('does not wake the readers of the index when it still cannot be read and nothing else changed', async () => {
-    const vault = new FakeVault({ 'A.md': '', 'Locked.md': '' });
+    const vault = new FakeVault({ 'A.md': '', 'Locked.md': '', 'photo.png': '' });
     vault.unreadable.add('Locked.md');
     const index = await started(vault);
     const told = vi.fn();
     index.subscribe(told);
-    vault.write('photo.png', '');
+    vault.write('photo.png', 'Cropped');
     await settled(index);
     expect(told).not.toHaveBeenCalled();
   });
@@ -380,7 +395,7 @@ describe('a closed index', () => {
     const building = index.rebuild();
     index.close();
     await building;
-    expect(index.getSnapshot()).toEqual({ index: null, problem: null, unread: [] });
+    expect(index.getSnapshot()).toEqual({ index: null, problem: null, unread: [], files: [] });
   });
 });
 

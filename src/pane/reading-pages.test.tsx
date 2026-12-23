@@ -57,7 +57,6 @@ async function opened(page: Page, language: Language = 'en') {
     texts: NO_TEXTS,
     followDialog: () => () => {},
     followPanel: () => () => {},
-    files: () => files.files(),
     hasFile: (path) => files.files().includes(path),
     askToDelete: () => Promise.resolve(false),
     openTodaysDaily: () => Promise.resolve(),
@@ -161,6 +160,21 @@ describe('the registers', () => {
     expect(missing.getByText('Never written')).toBeTruthy();
     expect(missing.queryByText('plan.png')).toBeNull();
     expect(missing.queryByText('Left out')).toBeNull();
+  });
+
+  it('stop asking for a file as soon as it is there, even one the index leaves out', async () => {
+    await opened(REGISTERS);
+    files.write('Work/New.md', '[[Weekly]] [[budget.xlsx]]');
+    await settled();
+    expect(region('CARDS TO WRITE').getByText('Weekly')).toBeTruthy();
+    files.write('Templates/Weekly.md', '');
+    files.write('budget.xlsx', '');
+    await settled();
+    expect(region('CARDS TO WRITE').queryByText('Weekly')).toBeNull();
+    expect(region('CARDS TO WRITE').queryByText('budget.xlsx')).toBeNull();
+    files.delete('Templates/Weekly.md');
+    await settled();
+    expect(region('CARDS TO WRITE').getByText('Weekly')).toBeTruthy();
   });
 
   it('are worked out again only once they are shown, when the vault changed behind another tab', async () => {

@@ -72,7 +72,6 @@ function mountedIn(element: HTMLElement, language: Language) {
     language,
     vault: vaultAccess(vault),
     hasFile,
-    files: () => vault.files(),
     ...opened,
     ...ofThePanel,
   });

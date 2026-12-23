@@ -19,8 +19,6 @@ const NOTES_NAMED = 5;
 export interface PaneProps extends LinkTargets, Omit<ProjectPageProps, 'index' | 'project' | 'openPage' | 'liveIndex'> {
   liveIndex: Pick<LiveIndex, 'subscribe' | 'getSnapshot' | 'rebuild' | 'catchUp'>;
   openTodaysDaily: (event: MouseEvent) => Promise<void>;
-  /** Every file of the vault, in Unicode NFC, those the index leaves out too. */
-  files: () => string[];
 }
 
 interface ShownPaneProps extends PaneProps {
@@ -32,7 +30,7 @@ interface ShownPaneProps extends PaneProps {
 export function Pane(props: ShownPaneProps) {
   const { page, liveIndex, language } = props;
   const snapshot = useSyncExternalStore(liveIndex.subscribe, liveIndex.getSnapshot);
-  const { index, problem } = snapshot;
+  const { index, problem, files } = snapshot;
   const messages = paneMessagesFor(language);
   const follow = followLinks({
     ...props,
@@ -43,7 +41,7 @@ export function Pane(props: ShownPaneProps) {
       <div onClick={follow} onAuxClick={follow}>
         <PaneHeader page={page} index={index} />
         <Trouble snapshot={snapshot} messages={messages} rebuild={() => void liveIndex.rebuild()} />
-        {index && <PageOfVault {...props} index={index} />}
+        {index && <PageOfVault {...props} {...{ index, files }} />}
         {!index && problem === null && <p className="eyebrow mx-auto max-w-page px-gutter pt-7">{messages.reading}</p>}
       </div>
     </I18nProvider>
@@ -61,7 +59,7 @@ function withCentre(page: Page, { db }: FilledIndex): Page {
 }
 
 /** Only the page shown is worked out. */
-function PageOfVault({ page, moves, ...props }: ShownPaneProps & { index: FilledIndex }) {
+function PageOfVault({ page, moves, ...props }: ShownPaneProps & { index: FilledIndex; files: string[] }) {
   const { index, language, openTodaysDaily, files, texts, ...projects } = props;
   if (page.page === 'desk') return <DeskPage {...{ index, language, openTodaysDaily }} />;
   if (page.page === 'drawer') return <DrawerPage folder={page.folder} {...{ index, language }} />;

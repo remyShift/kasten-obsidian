@@ -57,7 +57,6 @@ async function opened(page: Page, notes: Record<string, string> = NOTES) {
     ...live.projects,
     ...followed,
     texts: NO_TEXTS,
-    files: () => files.files(),
     hasFile: (path) => files.files().includes(path),
     askToDelete: () => Promise.resolve(false),
     openTodaysDaily: () => Promise.resolve(),

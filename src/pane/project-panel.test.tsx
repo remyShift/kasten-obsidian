@@ -69,7 +69,6 @@ async function opened(page: Page) {
     ...live.projects,
     texts,
     askToDelete,
-    files: () => files.files(),
     hasFile: (path) => files.files().includes(path),
     followDialog: () => () => {},
     followPanel: panel.follow,

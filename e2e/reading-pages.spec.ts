@@ -103,6 +103,8 @@ test('the registers count the vault, stamp the days notes were created, and foll
   await page.evaluate(async () => void (await app.vault.create('Fresh.md', '[[Not written yet]]')));
   await expect(notes).toContainText(String(before + 1));
   await expect(pane().getByRole('region', { name: 'CARDS TO WRITE' }).getByText('Not written yet')).toBeVisible();
+  await page.evaluate(async () => void (await app.vault.create('Templates/Not written yet.md', '')));
+  await expect(pane().getByText('Not written yet'), 'it is there, though left out of the index').toHaveCount(0);
 });
 
 test('both fit a narrow pane, and the dark theme', async () => {

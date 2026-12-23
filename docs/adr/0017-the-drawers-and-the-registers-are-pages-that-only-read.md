@@ -6,7 +6,7 @@ The folder of the drawers is the tab's state (0011), '' being the whole vault. S
 
 The calendar of the registers stamps the days notes were created, by the dates of their files, as the loan card of the desk counts them: the plugin does not start git (0009). On the site it stamps the days notes were worked on. Kasten has texts for both, so the page never speaks of visits it did not count.
 
-The registers list the notes that are linked to and do not exist. The index alone cannot tell them from an image, or from a note the settings leave out. `src/obsidian/` gives the list of every file of the vault, in Unicode NFC as the index has its paths, and what is in it is not missing.
+The registers list the notes that are linked to and do not exist. The index alone cannot tell them from an image, or from a note the settings leave out. `LiveIndex` keeps the list of every file of the vault beside the index, and what is in it is not missing. A file the index leaves out that comes or goes changes that list alone: the registers are worked out again, the other pages are not.
 
 Both follow the index while they are in sight, like the desk (0002). The registers take about 11 ms on 1,400 notes, as much as the desk.
 
