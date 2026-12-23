@@ -87,6 +87,7 @@ test('the index on a large vault', async () => {
     );
     await report(page, 'a note modified, a panel open');
 
+    await measureRegisters(page);
     await measureCorkboard(page);
 
     await page.reload();
@@ -97,6 +98,21 @@ test('the index on a large vault', async () => {
     await obsidian.close();
   }
 });
+
+async function measureRegisters(page: Page): Promise<void> {
+  await page.evaluate(() =>
+    app.workspace
+      .getLeavesOfType('kasten-desk')[0]!
+      .setViewState({ type: 'kasten-desk', state: { page: 'registers' }, active: true }),
+  );
+  await page.locator('.kasten-host').getByRole('heading', { name: 'The registers' }).waitFor();
+  await page.waitForTimeout(ROUND_MS);
+  await measured(page);
+  await repeat(page, (round) =>
+    app.vault.modify(app.vault.getFileByPath(`Folder 1/Note ${round * 20 + 1}.md`)!, `Counted ${round}. [[Note 3]]`),
+  );
+  await report(page, 'a note modified, the registers open');
+}
 
 /** The whole vault on the corkboard: laid out piece by piece, then followed. */
 async function measureCorkboard(page: Page): Promise<void> {
@@ -230,6 +246,7 @@ async function report(page: Page, label: string, name = 'kasten:update'): Promis
   const spreads = [
     ...spread('index', name, 'duration'),
     ...spread('desk', 'kasten:desk', 'duration'),
+    ...spread('registers', 'kasten:registers', 'duration'),
     ...spread('corkboard', 'kasten:corkboard', 'duration'),
     ...spread('thread held', name, 'held'),
     ...spread('in all', name, 'heldInAll'),

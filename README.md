@@ -1,6 +1,6 @@
 # Kasten
 
-[Kasten](https://github.com/remyShift/kasten) shows an Obsidian vault as an old library card catalogue. This plugin brings its desk, its corkboard and its project boards into an Obsidian tab, with no server to run.
+[Kasten](https://github.com/remyShift/kasten) shows an Obsidian vault as an old library card catalogue. This plugin brings its desk, its drawers, its corkboard, its project boards and its registers into an Obsidian tab, with no server to run.
 
 ![The desk in an Obsidian tab: today's daily, three orphans to file, the notes created each month, the last changed notes, the most cited ones, and a note from six months ago](docs/images/desk.png)
 
@@ -18,13 +18,19 @@ The desk follows the vault as you write. A click opens a note in the desk's own 
 
 Open it from the ribbon, or with the command **Kasten: Open the desk**. The command **Kasten: Read the whole vault again** starts its index afresh.
 
+## The drawers
+
+![The drawers in an Obsidian tab: a tab for each folder of the vault, and the notes of the open one as cards in columns](docs/images/drawer.png)
+
+Each folder at the top of your vault is a drawer, with its colour and its number of notes. **The drawer** opens on the whole vault: pick a folder, then its subfolders. A click opens a note, and Back goes up the way you came down.
+
 ## The corkboard
 
 ![The corkboard in an Obsidian tab: the most cited note pinned in the middle, the notes linked to it as cards around it, red strings between them](docs/images/corkboard.png)
 
 A note is pinned in the middle, and those around it hang from red strings, one for each link. Up to 40 notes are index cards you can read, with the colour of their drawer; more than that are pins, which turn into titles, then cards, as you zoom in.
 
-The second tab of the pane opens it on your most cited note. The command **Kasten: See the note on the corkboard** opens it on the note you are reading.
+**The corkboard**, among the tabs of the pane, opens it on your most cited note. The command **Kasten: See the note on the corkboard** opens it on the note you are reading.
 
 - **By links:** the notes one link away, then two, then three.
 - **By folders:** the folder of the note, then the one above it.
@@ -49,7 +55,7 @@ The corkboard follows the vault as you write, and writes nothing in it.
 
 A project is a folder, and a task is a note in it with a `status` property. There is no database: what you see is in your notes, and stays there without the plugin.
 
-The third tab of the pane, or the command **Kasten: Open the projects**, lists the subfolders of your projects folder, `Projects` or `Projets` unless you choose another. You can create a project there, the first one included.
+**The projects**, among the tabs of the pane, or the command **Kasten: Open the projects**, lists the subfolders of your projects folder, `Projects` or `Projets` unless you choose another. You can create a project there, the first one included.
 
 - **Board:** a column for each status. Drag a card to another column to change its status, or add a task at the foot of a column. **Columns** names, orders and colours them, ten at most.
 - **Timeline:** each task as a bar, from its `start` to its `due`, by week or by month. Those without a date are listed apart.
@@ -66,6 +72,14 @@ The third tab of the pane, or the command **Kasten: Open the projects**, lists t
 A click on a card or a bar opens the task beside the board; a note of the project opens there too. For a task, you change its status and its properties, add a sub-task, or delete it. Cmd or Ctrl and S saves, and Esc closes the panel.
 
 The text of the note is drawn by Obsidian, formulas, callouts and embedded notes included, and is only read there: **Edit the content** opens the note itself. A change is refused when the property was changed elsewhere meanwhile, and nothing is written.
+
+## The registers
+
+![The registers in an Obsidian tab: six figures on the vault, then a calendar where each day with new notes is stamped](docs/images/registers.png)
+
+**The registers** count what is in the vault: its notes, words and links, the days notes were created, each drawer, the most cited notes, the state of the links, the records and the daily notes. They also list the notes to write, those a link asks for and that do not exist.
+
+The days come from the dates of the files, as on the loan card of the desk: after a `git clone`, they can all be the same one.
 
 ## Install
 
@@ -142,7 +156,7 @@ pnpm measure       # how long the index holds Obsidian's thread, on 1,400 genera
 
 The two others open an Obsidian window, which comes to the front: for less than a minute, or over two for `measure`. They use a throwaway profile and a copy of a test vault. Your own Obsidian, its settings and your vaults are not touched. They look for Obsidian in macOS's `/Applications`, or where `OBSIDIAN_PATH` says. Captures land in `.cache-e2e/captures/`.
 
-The desk, the corkboard, the projects and the index are Kasten's own code, from the `@remyshift/kasten` version `package.json` names. To build from a Kasten on your machine instead:
+The pages and the index are Kasten's own code, from the `@remyshift/kasten` version `package.json` names. To build from a Kasten on your machine instead:
 
 ```sh
 pnpm kasten local            # ../kasten, or the folder you name after it

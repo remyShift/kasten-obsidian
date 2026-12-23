@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { bundlePlugin, type Bundle } from './bundle.ts';
 
-const MAX_SIZE_KB = 550;
+const MAX_SIZE_KB = 600;
 
 let bundle: Bundle;
 let inputs: string[];

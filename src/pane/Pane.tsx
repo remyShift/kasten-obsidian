@@ -4,12 +4,14 @@ import { I18nProvider } from '@/shared/i18n/I18nProvider';
 import type { FilledIndex, IndexSnapshot, LiveIndex, UnreadNote } from '../live-index/live-index';
 import { CorkboardPage } from './CorkboardPage';
 import { DeskPage } from './DeskPage';
+import { DrawerPage } from './DrawerPage';
 import { followLinks, type LinkTargets } from './links';
 import { paneMessagesFor, type PaneMessages } from './messages';
 import { corkboardOn, type Page } from './pages';
 import { PaneHeader } from './PaneHeader';
 import { ProjectPage, type ProjectPageProps } from './ProjectPage';
 import { ProjectsPage } from './ProjectsPage';
+import { RegistersPage } from './RegistersPage';
 
 /** More would push the page out of sight. */
 const NOTES_NAMED = 5;
@@ -17,6 +19,8 @@ const NOTES_NAMED = 5;
 export interface PaneProps extends LinkTargets, Omit<ProjectPageProps, 'index' | 'project' | 'openPage' | 'liveIndex'> {
   liveIndex: Pick<LiveIndex, 'subscribe' | 'getSnapshot' | 'rebuild' | 'catchUp'>;
   openTodaysDaily: (event: MouseEvent) => Promise<void>;
+  /** Every file of the vault, in Unicode NFC, those the index leaves out too. */
+  files: () => string[];
 }
 
 interface ShownPaneProps extends PaneProps {
@@ -58,8 +62,10 @@ function withCentre(page: Page, { db }: FilledIndex): Page {
 
 /** Only the page shown is worked out. */
 function PageOfVault({ page, moves, ...props }: ShownPaneProps & { index: FilledIndex }) {
-  const { index, language, openTodaysDaily, texts, ...projects } = props;
+  const { index, language, openTodaysDaily, files, texts, ...projects } = props;
   if (page.page === 'desk') return <DeskPage {...{ index, language, openTodaysDaily }} />;
+  if (page.page === 'drawer') return <DrawerPage folder={page.folder} {...{ index, language }} />;
+  if (page.page === 'registers') return <RegistersPage {...{ index, language, files }} />;
   if (page.page === 'corkboard') {
     const { openNote, openPage } = props;
     // The board is measured by the window it was first drawn in: in another one it is drawn anew.

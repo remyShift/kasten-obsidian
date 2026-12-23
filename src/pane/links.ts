@@ -1,5 +1,7 @@
 import type { MouseEvent as ReactMouseEvent } from 'react';
-import { pageFrom, type Page } from './pages';
+import type { VaultLinks } from '@/features/shell/link';
+import { drawerOn, pageFrom, type Page } from './pages';
+import { PlainLink } from './PlainLink';
 
 const MIDDLE_BUTTON = 1;
 /** Never the start of a note's address, whose slashes are encoded. */
@@ -13,6 +15,13 @@ export const SETTINGS_HREF = '#?settings';
  */
 export const noteHref = (path: string) => `#${encodeURIComponent(path)}`;
 export const pageHref = (page: Page) => `${PAGE_PREFIX}${encodeURIComponent(JSON.stringify(page))}`;
+
+/** For the pages that list notes and folders. */
+export const VAULT_LINKS: VaultLinks = {
+  Link: PlainLink,
+  noteHref,
+  folderHref: (folder) => pageHref(drawerOn(folder)),
+};
 
 /** Null for the address of a note. */
 export function pageOf(href: string): Page | null {

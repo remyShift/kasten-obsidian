@@ -57,6 +57,7 @@ async function opened(page: Page, notes: Record<string, string> = NOTES) {
     ...live.projects,
     ...followed,
     texts: NO_TEXTS,
+    files: () => files.files(),
     hasFile: (path) => files.files().includes(path),
     askToDelete: () => Promise.resolve(false),
     openTodaysDaily: () => Promise.resolve(),
@@ -89,10 +90,8 @@ const settled = () =>
 const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
 describe('the corkboard', () => {
-  it('has its tab between the desk and the projects, which opens it on the most cited note', async () => {
+  it('has its tab, which opens it on the most cited note', async () => {
     await opened(DESK);
-    const tabs = within(drawn().getByRole('navigation', { name: 'Sections' })).getAllByRole('link');
-    expect(tabs.map((tab) => tab.textContent)).toEqual(['The desk', 'The corkboard', 'The projects']);
     fireEvent.click(drawn().getByRole('link', { name: 'The corkboard' }));
     expect(openPage).toHaveBeenCalledExactlyOnceWith(corkboardOn(HUB), expect.anything());
     show(corkboardOn(HUB));

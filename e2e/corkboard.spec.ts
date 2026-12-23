@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -7,6 +7,7 @@ import {
   copyVault,
   installPlugin,
   openObsidian,
+  restartOnceSaved,
   TEST_VAULT,
   type OpenedObsidian,
 } from './testUtils/obsidian';
@@ -141,10 +142,7 @@ test('the mode and the reach are in the tab, which opens again on them', async (
   const state = { ...on(CATALOGUE), by: 'folders', depth: 'all' };
   await expect.poll(tabStates).toEqual([state]);
   await page.screenshot({ path: join(CAPTURES, 'corkboard-vault.png') });
-  const layout = join(obsidian.vaultDir, '.obsidian/workspace.json');
-  await expect(() => expect(readFileSync(layout, 'utf8')).toMatch(/"depth": "all"/)).toPass({ timeout: 15_000 });
-  await page.reload();
-  await page.waitForFunction(() => globalThis.app?.workspace?.layoutReady === true);
+  await restartOnceSaved(obsidian, '"depth": "all"');
   await expect(centre).toHaveText('Card catalogue');
   await expect(pane.getByText('The whole vault')).toBeVisible();
   expect(await tabStates()).toEqual([state]);

@@ -1,0 +1,183 @@
+// @vitest-environment jsdom
+import { act } from 'react';
+import { fireEvent, within } from '@testing-library/dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Language } from '@/shared/i18n/language';
+import { BATCH_DELAY_MS, type LiveIndex } from '../live-index/live-index';
+import type { FakeVault } from '../testing/fake-vault';
+import { layOutByHand, type Layout } from '../testing/layout';
+import { liveVault } from '../testing/live-vault';
+import { NO_TEXTS } from '../testing/no-texts';
+import { mountPane, type MountedPane } from './mount-pane';
+import { DESK, drawerOn, REGISTERS, type Page } from './pages';
+
+const NOW = new Date('2026-12-16T09:05');
+const NOTES = {
+  'Work/Hub.md': 'Four words of text',
+  'Work/Site/Copy.md': '[[Hub]] [[Never written]] [[plan.png]] [[Left out]]',
+  'Home/Fan.md': '[[Hub]]',
+  'Templates/Left out.md': '',
+  'plan.png': '',
+};
+
+let files: FakeVault;
+let liveIndex: LiveIndex;
+let host: HTMLElement;
+let pane: MountedPane;
+let layout: Layout;
+const openNote = vi.fn();
+const openPage = vi.fn<(page: Page, event: MouseEvent | null) => void>();
+
+beforeEach(() => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  vi.useFakeTimers({ now: NOW, toFake: ['Date', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+  layout = layOutByHand();
+  openNote.mockReset();
+  openPage.mockReset();
+});
+
+afterEach(() => {
+  act(() => pane.unmount());
+  host.remove();
+  liveIndex.close();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+async function opened(page: Page, language: Language = 'en') {
+  const live = await liveVault(NOTES, { configFiles: { 'templates.json': JSON.stringify({ folder: 'Templates' }) } });
+  ({ files, liveIndex } = live);
+  files.createdAt = new Date('2026-12-14T09:00');
+  await liveIndex.rebuild();
+  host = document.body.appendChild(document.createElement('div'));
+  pane = mountPane(host, {
+    css: '',
+    language,
+    ...live.projects,
+    texts: NO_TEXTS,
+    followDialog: () => () => {},
+    followPanel: () => () => {},
+    files: () => files.files(),
+    hasFile: (path) => files.files().includes(path),
+    askToDelete: () => Promise.resolve(false),
+    openTodaysDaily: () => Promise.resolve(),
+    openSettings: () => {},
+    openNote,
+    openPage,
+  });
+  show(page);
+}
+
+const show = (page: Page) => act(() => pane.show(page));
+
+function drawn() {
+  const page = host.shadowRoot?.querySelector<HTMLElement>('.kasten-page');
+  if (!page) throw new Error('The pane drew nothing');
+  return within(page);
+}
+
+const region = (name: string | RegExp) => within(drawn().getByRole('region', { name }));
+const settled = () =>
+  act(async () => {
+    await vi.advanceTimersByTimeAsync(BATCH_DELAY_MS);
+    await liveIndex.idle();
+  });
+
+describe('the tabs of the pane', () => {
+  it("are the site's, in its order, without what Obsidian already has", async () => {
+    await opened(DESK);
+    const tabs = within(drawn().getByRole('navigation', { name: 'Sections' })).getAllByRole('link');
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      'The desk',
+      'The drawer',
+      'The corkboard',
+      'The projects',
+      'The registers',
+    ]);
+  });
+
+  it.each<[string, Page]>([
+    ['The drawer', drawerOn('')],
+    ['The registers', REGISTERS],
+  ])('open the page they name: %s', async (name, page) => {
+    await opened(DESK);
+    fireEvent.click(drawn().getByRole('link', { name }));
+    expect(openPage).toHaveBeenCalledExactlyOnceWith(page, expect.anything());
+    show(page);
+    expect(drawn().getByRole('link', { name }).getAttribute('aria-current')).toBe('page');
+  });
+});
+
+describe('the drawer', () => {
+  it('goes down the folders, each a page of the tab, and opens a note', async () => {
+    await opened(drawerOn(''));
+    fireEvent.click(within(drawn().getByRole('navigation', { name: 'Drawers' })).getByRole('link', { name: /Work/ }));
+    expect(openPage).toHaveBeenLastCalledWith(drawerOn('Work'), expect.anything());
+    show(drawerOn('Work'));
+    fireEvent.click(drawn().getByRole('link', { name: /^Site/ }));
+    expect(openPage).toHaveBeenLastCalledWith(drawerOn('Work/Site'), expect.anything());
+    fireEvent.click(drawn().getByRole('link', { name: 'Hub' }));
+    expect(openNote).toHaveBeenCalledExactlyOnceWith('Work/Hub.md', expect.anything());
+  });
+
+  it('follows the vault', async () => {
+    await opened(drawerOn('Work'));
+    files.write('Work/New.md', '');
+    await settled();
+    expect(drawn().getByRole('link', { name: 'New' })).toBeTruthy();
+  });
+
+  it('says so when its folder left the vault, and leads back to the whole vault', async () => {
+    await opened(drawerOn('Work/Site'));
+    files.delete('Work/Site/Copy.md');
+    await settled();
+    expect(drawn().getByRole('heading', { name: 'Site' })).toBeTruthy();
+    expect(drawn().getByRole('alert').textContent).toBe("This folder isn't in the drawer.");
+    fireEvent.click(drawn().getByRole('link', { name: 'The whole vault' }));
+    expect(openPage).toHaveBeenLastCalledWith(drawerOn(''), expect.anything());
+  });
+});
+
+describe('the registers', () => {
+  it('count the vault, and lead to its notes and its drawers', async () => {
+    await opened(REGISTERS);
+    expect(drawn().getByRole('group', { name: 'Cards' }).textContent).toContain('3');
+    fireEvent.click(region('Most cited').getByRole('link', { name: 'Hub' }));
+    expect(openNote).toHaveBeenCalledExactlyOnceWith('Work/Hub.md', expect.anything());
+    fireEvent.click(region('Inventory by drawer').getByRole('link', { name: /Work/ }));
+    expect(openPage).toHaveBeenLastCalledWith(drawerOn('Work'), expect.anything());
+  });
+
+  it('stamp the days notes were created, and say so', async () => {
+    await opened(REGISTERS);
+    const calendar = region(/THE CARDS CREATED SINCE DECEMBER 14, 2026|THE CARDS CREATED SINCE 14 DECEMBER 2026/);
+    expect(calendar.getByTitle(/: 3 new cards$/)).toBeTruthy();
+    expect(drawn().queryByText(/visit/)).toBeNull();
+  });
+
+  it('ask for the missing notes only, not for a file that is no note nor for one the settings leave out', async () => {
+    await opened(REGISTERS);
+    const missing = region('CARDS TO WRITE');
+    expect(missing.getByText('Never written')).toBeTruthy();
+    expect(missing.queryByText('plan.png')).toBeNull();
+    expect(missing.queryByText('Left out')).toBeNull();
+  });
+
+  it('are worked out again only once they are shown, when the vault changed behind another tab', async () => {
+    await opened(REGISTERS);
+    act(() => layout.resize(0, 0));
+    performance.clearMeasures('kasten:registers');
+    files.write('Work/New.md', '');
+    await settled();
+    expect(performance.getEntriesByName('kasten:registers')).toEqual([]);
+    act(() => layout.resize(800, 600));
+    expect(performance.getEntriesByName('kasten:registers')).toHaveLength(1);
+    expect(drawn().getByRole('group', { name: 'Cards' }).textContent).toContain('4');
+  });
+
+  it('speak French', async () => {
+    await opened(REGISTERS, 'fr');
+    expect(drawn().getByRole('heading', { level: 1, name: 'Les registres' })).toBeTruthy();
+    expect(region(/LES FICHES CRÉÉES DEPUIS LE/).getByTitle(/: 3 nouvelles fiches$/)).toBeTruthy();
+  });
+});

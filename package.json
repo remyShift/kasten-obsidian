@@ -2,7 +2,7 @@
   "name": "kasten-obsidian",
   "version": "0.3.0",
   "private": true,
-  "description": "The desk, the corkboard and the projects of Kasten, in an Obsidian tab",
+  "description": "The desk, the drawers, the corkboard, the projects and the registers of Kasten, in an Obsidian tab",
   "license": "MIT",
   "author": "remyShift (https://github.com/remyShift)",
   "repository": {
@@ -31,7 +31,7 @@
     "@fontsource/caveat": "5.3.1",
     "@fontsource/courier-prime": "5.3.1",
     "@fontsource/space-grotesk": "5.3.1",
-    "@remyshift/kasten": "0.8.1",
+    "@remyshift/kasten": "0.9.0",
     "dayjs": "1.11.23",
     "picomatch": "^4.0.7",
     "react": "19.3.1",

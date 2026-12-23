@@ -46,6 +46,7 @@ export default class KastenPlugin extends Plugin {
       language,
       vault: this.vaultAccess,
       texts: textDrawer(this.app),
+      files: () => this.app.vault.getFiles().map(({ path }) => path.normalize('NFC')),
       hasFile: (path) => this.app.vault.getFileByPath(path) !== null,
       askToDelete: (path) => this.askToDelete(path),
       openNote: (path, event) => void this.openNote(path, event),
