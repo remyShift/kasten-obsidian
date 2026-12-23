@@ -54,6 +54,15 @@ describe('what the user chose in the plugin', () => {
     expect(settings.daily).toEqual({ folder: '', pathFormat: 'D MMMM', locale: 'fr' });
   });
 
+  it('gives the pinned folders their tabs, in the order chosen', async () => {
+    const pinned = [
+      { folder: 'Work/Clients', label: 'Clients' },
+      { folder: 'Home', label: 'At home' },
+    ];
+    const own = { ...NO_OWN_SETTINGS, pinned };
+    expect((await readVaultSettings(configFiles({}), { ...NOTHING_CHOSEN, own })).projects.pinned).toEqual(pinned);
+  });
+
   it('leaves to Kasten what is not chosen of the projects, named in the language of Obsidian', async () => {
     const { projects } = await readVaultSettings(configFiles({}), { locale: 'fr', own: NO_OWN_SETTINGS });
     expect(projects).toEqual({

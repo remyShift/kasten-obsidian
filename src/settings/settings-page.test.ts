@@ -90,6 +90,15 @@ describe('the settings page', () => {
     expect(store.settings.drawers.map(({ folder }) => folder)).toEqual(['Archive', 'Work']);
   });
 
+  it('pins a folder, which has a name and nothing else to fill in', () => {
+    pick = () => 'Work/To publish';
+    listNamed(en.pinned).addItem.action();
+    const { fields } = rowOf(en.pinned, 0);
+    expect([...fields.keys()]).toEqual([en.label]);
+    fields.get(en.label)?.type('Posts');
+    expect(store.settings.pinned).toEqual([{ folder: 'Work/To publish', label: 'Posts' }]);
+  });
+
   it('excludes a folder, shown by its path', () => {
     pick = () => 'Archive';
     listNamed(en.excluded).addItem.action();
@@ -112,10 +121,11 @@ describe('the settings page', () => {
     { list: en.drawers, field: en.label, value: ' ', reason: en.noLabel },
     { list: en.drawers, field: en.label, value: 'Home', reason: en.labelTaken('Home') },
     { list: en.drawers, field: en.letter, value: 'Wo', reason: en.oneLetter },
+    { list: en.pinned, field: en.label, value: 'Home', reason: en.labelTaken('Home') },
     { list: en.shelves, field: en.dateFormat, value: 'soon', reason: en.notADateFormat('soon') },
   ])('refuses "$value" in $list, says why, and keeps the value before', ({ list, field, value, reason }) => {
     const named = ['Work', 'Home'].map((folder) => ({ folder, label: folder }));
-    store.load({ drawers: named, shelves: named });
+    store.load({ drawers: named, shelves: named, pinned: named });
     const { settings } = store;
     const row = rowOf(list, 0);
     row.fields.get(field)?.type(value);

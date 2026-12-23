@@ -13,7 +13,7 @@ import {
   type OpenedObsidian,
 } from './testUtils/obsidian';
 
-/** The two pages that only read the vault: the drawer and the registers. */
+/** The pages that only read the vault: the drawer, the registers and the pinned tabs. */
 test.describe.configure({ mode: 'serial' });
 
 let obsidian: OpenedObsidian;
@@ -134,6 +134,60 @@ test('both fit a narrow pane, and the dark theme', async () => {
   await pane().getByRole('link', { name: 'The registers' }).click();
   await expect(pane().getByRole('heading', { level: 1, name: 'The registers' })).toBeVisible();
   await capture('registers-dark');
+});
+
+test.describe('a pinned tab', () => {
+  const settingsFile = () => join(obsidian.vaultDir, '.obsidian/plugins/kasten/data.json');
+  const pin = (pinned: { folder: string; label: string }[]) =>
+    writeFileSync(settingsFile(), JSON.stringify({ pinned }));
+  const tab = (name: string) => pane().getByRole('navigation', { name: 'Sections' }).getByRole('link', { name });
+
+  test('opens its folder, goes down it, and Back comes up again', async () => {
+    await page.evaluate(() => app.changeTheme('moonstone'));
+    pin([
+      { folder: 'Projects', label: 'Under way' },
+      { folder: 'Knowledge', label: 'What I know' },
+    ]);
+    await tab('What I know').click();
+    await expect.poll(tabState).toEqual({ page: 'pinned', tab: 'Knowledge', folder: 'Knowledge' });
+    await expect(pane().getByRole('heading', { level: 1, name: 'What I know' })).toBeVisible();
+    await expect(pane().getByRole('link', { name: 'Memex' })).toBeVisible();
+    await capture('pinned');
+    await tab('Under way').click();
+    await pane()
+      .getByRole('link', { name: /^Exhibition/ })
+      .click();
+    await expect(path()).toHaveText('Under way › Exhibition');
+    await capture('pinned-below');
+    await pane().getByRole('link', { name: 'Lenders' }).click();
+    await expect.poll(openFile).toBe('Projects/Exhibition/Lenders.md');
+    await backToPane(page);
+    await expect(path()).toHaveText('Under way › Exhibition');
+    await command('app:go-back');
+    await expect(path()).toHaveCount(0);
+    await expect(pane().getByRole('heading', { level: 1, name: 'Under way' })).toBeVisible();
+  });
+
+  test('is opened again where it was, and is in sight in a narrow pane', async () => {
+    await page.setViewportSize({ width: 760, height: 1000 });
+    await pane()
+      .getByRole('link', { name: /^Exhibition/ })
+      .click();
+    await expect(path()).toHaveText('Under way › Exhibition');
+    await restartOnceSaved(obsidian, '"folder": "Projects/Exhibition"');
+    await expect(path()).toHaveText('Under way › Exhibition');
+    await expect(tab('Under way')).toBeInViewport({ ratio: 0.9 });
+    await capture('pinned-narrow');
+    await page.setViewportSize({ width: 1600, height: 1000 });
+  });
+
+  test('says so once it is no longer pinned, and leads to its folder in the drawer', async () => {
+    pin([]);
+    await expect(pane().getByRole('alert')).toHaveText('This folder no longer has a tab of its own.');
+    await capture('pinned-gone');
+    await pane().getByRole('link', { name: 'See it in the drawer' }).click();
+    await expect(path()).toHaveText('Projects › Exhibition');
+  });
 });
 
 test('nothing was logged as an error', () => {

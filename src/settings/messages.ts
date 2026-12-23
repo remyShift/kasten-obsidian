@@ -11,6 +11,9 @@ const fr = {
   shelves: 'Étagères',
   shelvesEmpty: 'Aucune. Une étagère montre sur le bureau les notes rangées directement dans un dossier.',
   addShelf: 'Ajouter une étagère',
+  pinned: 'Onglets épinglés',
+  pinnedEmpty: 'Aucun. Un dossier épinglé a son propre onglet dans Kasten, après les autres.',
+  addPinned: 'Épingler un dossier',
   projects: 'Projets',
   projectsFolder: 'Dossier des projets',
   projectsFolderHint:
@@ -76,6 +79,9 @@ const en: SettingsMessages = {
   shelves: 'Shelves',
   shelvesEmpty: 'None. A shelf shows on the desk the notes filed directly in a folder.',
   addShelf: 'Add a shelf',
+  pinned: 'Pinned tabs',
+  pinnedEmpty: 'None. A pinned folder has a tab of its own in Kasten, after the others.',
+  addPinned: 'Pin a folder',
   projects: 'Projects',
   projectsFolder: 'Projects folder',
   projectsFolderHint:

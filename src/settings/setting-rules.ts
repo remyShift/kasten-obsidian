@@ -1,5 +1,6 @@
 import { formatDate } from '@/shared/dates';
 import { vaultSegments } from '@/shared/vault-path';
+import type { PinnedProject } from '@/settings/settings';
 import type { DrawerInput } from '@/vault-index/drawers';
 import type { SettingsMessages } from './messages';
 
@@ -39,6 +40,9 @@ export function shelfFrom(entry: unknown, kept: ShelfInput[]): ShelfInput {
   const dateFormat = dateFormatFrom(fields.dateFormat);
   return dateFormat ? { ...named, dateFormat } : named;
 }
+
+export const pinnedFrom = (entry: unknown, kept: PinnedProject[]): PinnedProject =>
+  namedFolderFrom(fieldsOf(entry), kept);
 
 function fieldsOf(entry: unknown): Record<string, unknown> {
   if (!isRecord(entry)) throw new RefusedSetting((messages) => messages.notAnEntry);

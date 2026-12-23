@@ -249,14 +249,17 @@ test('nothing was logged as an error', () => {
 
 const cardsFiled = (text: string) => Number(/([\d,]+) cards, filed/.exec(text)?.[1]?.replace(',', '') ?? 0);
 
-/** The board is measured a moment after it is drawn, and each time its window is resized. */
+/**
+ * The board is measured a moment after it is drawn, and each time its window is resized. In a window that has just
+ * opened, it can have no box yet.
+ */
 async function fillsItsFrame(window: Page): Promise<void> {
   const { board, sight } = drawnIn(window);
   await expect
     .poll(async () => {
       const [, , width = 0, height = 0] = await sight();
-      const frame = (await board.boundingBox())!;
-      return width / height / (frame.width / frame.height);
+      const frame = await board.boundingBox();
+      return frame ? width / height / (frame.width / frame.height) : 0;
     })
     .toBeCloseTo(1, 1);
 }

@@ -1,7 +1,7 @@
 import type { DrawerInput } from '@/vault-index/drawers';
 import type { OwnSettings } from './own-settings';
 import { projectsGroup, type ProjectsGroupOptions } from './projects-group';
-import { drawerFrom, RefusedSetting, shelfFrom, valueOrRefusal, type ShelfInput } from './setting-rules';
+import { drawerFrom, pinnedFrom, RefusedSetting, shelfFrom, valueOrRefusal, type ShelfInput } from './setting-rules';
 import type { SettingsStore } from './settings-store';
 
 export interface SettingsPageOptions extends ProjectsGroupOptions {
@@ -42,6 +42,10 @@ export function settingsPage(options: SettingsPageOptions) {
       texts: { heading: messages.shelves, emptyState: messages.shelvesEmpty, add: messages.addShelf },
       detail: { field: 'dateFormat', name: messages.dateFormat, example: () => messages.dateFormatExample },
     }),
+    namedList(options, {
+      list: 'pinned',
+      texts: { heading: messages.pinned, emptyState: messages.pinnedEmpty, add: messages.addPinned },
+    }),
     excludedList(options),
     projectsGroup(options),
     { name: messages.fromObsidian, desc: messages.fromObsidianHint },
@@ -49,7 +53,7 @@ export function settingsPage(options: SettingsPageOptions) {
 }
 
 /** The lists whose entries are a folder with a name. */
-type NamedList = 'drawers' | 'shelves';
+type NamedList = 'drawers' | 'shelves' | 'pinned';
 type NamedEntry = DrawerInput & ShelfInput;
 
 interface EntryField {
@@ -64,7 +68,7 @@ interface NamedListShape {
   list: NamedList;
   texts: ListTexts;
   /** What an entry may have beside its name. */
-  detail: EntryField;
+  detail?: EntryField;
 }
 
 interface ListTexts {
@@ -88,7 +92,8 @@ function namedList(options: SettingsPageOptions, { list, texts, detail }: NamedL
     items: entries().map(({ folder }, position) => ({
       id: folder,
       name: folder,
-      render: (row: SettingRow) => fillRow(options, row, { list, position, fields: [label, detail] }),
+      render: (row: SettingRow) =>
+        fillRow(options, row, { list, position, fields: detail ? [label, detail] : [label] }),
     })),
     onReorder: (from: number, to: number) => {
       const others = entries().toSpliced(from, 1);
@@ -122,7 +127,7 @@ interface FolderList<List extends ListOfFolders> {
   add: (folder: string) => Partial<OwnSettings>;
 }
 
-/** What the three lists share: a folder is added by picking it, never typed, and removed from its row. */
+/** What the lists share: a folder is added by picking it, never typed, and removed from its row. */
 function listOfFolders<List extends ListOfFolders>(
   options: SettingsPageOptions,
   { list, texts, folders, add }: FolderList<List>,
@@ -179,7 +184,7 @@ function fillRow({ store, messages }: SettingsPageOptions, row: SettingRow, { li
 
 const entriesOf = (store: SettingsStore, list: NamedList): NamedEntry[] => store.settings[list];
 
-const ENTRY_RULES = { drawers: drawerFrom, shelves: shelfFrom };
+const ENTRY_RULES = { drawers: drawerFrom, shelves: shelfFrom, pinned: pinnedFrom };
 
 interface TypedValue {
   list: NamedList;

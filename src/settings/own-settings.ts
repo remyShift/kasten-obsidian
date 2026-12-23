@@ -1,3 +1,4 @@
+import type { PinnedProject } from '@/settings/settings';
 import type { DrawerInput } from '@/vault-index/drawers';
 import type { SettingsMessages } from './messages';
 import { NO_PROJECT_CHOICES, readProjectChoices, type ProjectChoices } from './project-choices';
@@ -5,6 +6,7 @@ import {
   drawerFrom,
   folderFrom,
   isRecord,
+  pinnedFrom,
   RefusedSetting,
   shelfFrom,
   valueOrRefusal,
@@ -17,9 +19,14 @@ export interface OwnSettings extends ProjectChoices {
   drawers: DrawerInput[];
   excludedFolders: string[];
   shelves: ShelfInput[];
+  /** The folders with a tab of their own, in the order of their tabs. */
+  pinned: PinnedProject[];
 }
 
-export const NO_OWN_SETTINGS: OwnSettings = { drawers: [], excludedFolders: [], shelves: [], ...NO_PROJECT_CHOICES };
+export const NO_OWN_SETTINGS: OwnSettings = {
+  ...{ drawers: [], excludedFolders: [], shelves: [], pinned: [] },
+  ...NO_PROJECT_CHOICES,
+};
 
 export interface ReadSettings {
   settings: OwnSettings;
@@ -33,6 +40,7 @@ export function readOwnSettings(saved: unknown, messages: SettingsMessages): Rea
   const drawers = readList(fields.drawers, drawerFrom);
   const excludedFolders = readList<string>(fields.excludedFolders, folderFrom);
   const shelves = readList(fields.shelves, shelfFrom);
+  const pinned = readList(fields.pinned, pinnedFrom);
   const projects = readProjectChoices(fields);
   const reasonsOf = (name: keyof OwnSettings, refusals: Refusal[]) =>
     refusals.map(({ position, setting }) => {
@@ -44,12 +52,14 @@ export function readOwnSettings(saved: unknown, messages: SettingsMessages): Rea
       drawers: drawers.kept,
       excludedFolders: excludedFolders.kept,
       shelves: shelves.kept,
+      pinned: pinned.kept,
       ...projects.choices,
     },
     refused: [
       ...reasonsOf('drawers', drawers.refusals),
       ...reasonsOf('excludedFolders', excludedFolders.refusals),
       ...reasonsOf('shelves', shelves.refusals),
+      ...reasonsOf('pinned', pinned.refusals),
       ...projects.refusals.map(({ place, setting }) => `${place}: ${setting.reasonIn(messages)}`),
     ],
   };

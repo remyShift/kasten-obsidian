@@ -9,6 +9,7 @@ import { followLinks, type LinkTargets } from './links';
 import { paneMessagesFor, type PaneMessages } from './messages';
 import { corkboardOn, type Page } from './pages';
 import { PaneHeader } from './PaneHeader';
+import { PinnedTabPage } from './PinnedTabPage';
 import { ProjectPage, type ProjectPageProps } from './ProjectPage';
 import { ProjectsPage } from './ProjectsPage';
 import { RegistersPage } from './RegistersPage';
@@ -63,6 +64,7 @@ function PageOfVault({ page, moves, ...props }: ShownPaneProps & { index: Filled
   const { index, language, openTodaysDaily, files, texts, ...projects } = props;
   if (page.page === 'desk') return <DeskPage {...{ index, language, openTodaysDaily }} />;
   if (page.page === 'drawer') return <DrawerPage folder={page.folder} {...{ index, language }} />;
+  if (page.page === 'pinned') return <PinnedTabPage place={page} {...{ index, language }} />;
   if (page.page === 'registers') return <RegistersPage {...{ index, language, files }} />;
   if (page.page === 'corkboard') {
     const { openNote, openPage } = props;

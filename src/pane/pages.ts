@@ -4,11 +4,25 @@ import { isRecord } from '../settings/setting-rules';
 
 /** What the Kasten tab shows. Obsidian keeps it as the tab's state, in its history and from one session to the next. */
 export type Page =
-  { page: 'desk' } | DrawerPlace | CorkboardPlace | { page: 'projects' } | ProjectPlace | { page: 'registers' };
+  | { page: 'desk' }
+  | DrawerPlace
+  | CorkboardPlace
+  | { page: 'projects' }
+  | ProjectPlace
+  | { page: 'registers' }
+  | PinnedPlace;
 
 export interface DrawerPlace {
   page: 'drawer';
   /** From the vault's root, which is ''. */
+  folder: string;
+}
+
+export interface PinnedPlace {
+  page: 'pinned';
+  /** The folder pinned in the settings: the one name of the tab that its label does not change. */
+  tab: string;
+  /** The one shown: the tab's, or one under it. */
   folder: string;
 }
 
@@ -33,6 +47,7 @@ export const REGISTERS: Page = { page: 'registers' };
 export const CORKBOARD: CorkboardPlace = { page: 'corkboard', by: 'links', depth: 1 };
 
 export const drawerOn = (folder: string): DrawerPlace => ({ page: 'drawer', folder });
+export const pinnedOn = (tab: string, folder = tab): PinnedPlace => ({ page: 'pinned', tab, folder });
 export const corkboardOn = (centre: string): CorkboardPlace => ({ ...CORKBOARD, centre });
 
 /** The page of a saved state, the desk when it names none: up to 0.1.3, a tab had no page. */
@@ -41,12 +56,18 @@ export function pageFrom(state: unknown): Page {
   if (state.page === 'projects') return PROJECTS;
   if (state.page === 'registers') return REGISTERS;
   if (state.page === 'drawer') return drawerOn(typeof state.folder === 'string' ? state.folder : '');
+  if (state.page === 'pinned') return pinnedFrom(state);
   if (state.page === 'corkboard') return corkboardFrom(state);
   if (state.page !== 'project' || typeof state.name !== 'string' || !state.name) return DESK;
   const place: ProjectPlace = { page: 'project', name: state.name, view: 'board' };
   if (state.view === 'timeline') place.view = 'timeline';
   if (typeof state.peek === 'string' && state.peek) place.peek = state.peek;
   return place;
+}
+
+function pinnedFrom({ tab, folder }: Record<string, unknown>): Page {
+  if (typeof tab !== 'string' || !tab) return DESK;
+  return typeof folder === 'string' ? pinnedOn(tab, folder) : pinnedOn(tab);
 }
 
 function corkboardFrom(state: Record<string, unknown>): CorkboardPlace {
@@ -63,6 +84,7 @@ export function samePage(one: Page, other: Page): boolean {
   if (one.page === 'project' && other.page === 'project')
     return one.name === other.name && one.view === other.view && one.peek === other.peek;
   if (one.page === 'drawer' && other.page === 'drawer') return one.folder === other.folder;
+  if (one.page === 'pinned' && other.page === 'pinned') return one.tab === other.tab && one.folder === other.folder;
   if (one.page === 'corkboard' && other.page === 'corkboard')
     return one.centre === other.centre && one.by === other.by && one.depth === other.depth;
   return one.page === other.page;
