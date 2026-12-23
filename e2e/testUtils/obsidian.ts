@@ -27,6 +27,7 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CACHE = join(ROOT, '.cache-e2e');
 const OBSIDIAN = process.env.OBSIDIAN_PATH ?? '/Applications/Obsidian.app/Contents/MacOS/Obsidian';
 const STARTUP_MS = 60_000;
+const QUIT_TIMEOUT_MS = 10_000;
 
 export const CAPTURES = join(CACHE, 'captures');
 export const TEST_VAULT = join(ROOT, 'e2e/vault');
@@ -62,8 +63,8 @@ export async function openObsidian(vaultDir: string): Promise<OpenedObsidian> {
   const process_ = spawn(OBSIDIAN, [`--user-data-dir=${profile}`, '--remote-debugging-port=0'], { stdio: 'ignore' });
   let browser: Browser | undefined;
   const close = async () => {
-    await browser?.close().catch(() => {});
     await stopped(process_);
+    await browser?.close().catch(() => {});
     rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   };
   try {
@@ -148,10 +149,18 @@ async function eventually<Result>(
   throw new Error(failure);
 }
 
+/** In CI, Obsidian has twice not quit when asked, all its specs passed: past a delay, it is ended by force. */
 function stopped(child: ChildProcess): Promise<void> {
   if (child.exitCode !== null || child.signalCode !== null) return Promise.resolve();
   return new Promise((done) => {
-    child.once('exit', () => done());
+    const forced = setTimeout(() => {
+      console.warn('Obsidian did not quit when asked: ended by force.');
+      child.kill('SIGKILL');
+    }, QUIT_TIMEOUT_MS);
+    child.once('exit', () => {
+      clearTimeout(forced);
+      done();
+    });
     child.kill();
   });
 }
