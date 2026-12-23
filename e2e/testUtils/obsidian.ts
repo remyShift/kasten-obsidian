@@ -38,7 +38,8 @@ const CACHE = join(ROOT, '.cache-e2e');
 const OBSIDIAN = process.env.OBSIDIAN_PATH ?? '/Applications/Obsidian.app/Contents/MacOS/Obsidian';
 const STARTUP_MS = 60_000;
 const QUIT_TIMEOUT_MS = 10_000;
-const QUIET_MS = 500;
+/** Longer than the second Obsidian waits before it writes its list of plugins. */
+const QUIET_MS = 2000;
 
 export const CAPTURES = join(CACHE, 'captures');
 export const TEST_VAULT = join(ROOT, 'e2e/vault');
@@ -122,8 +123,11 @@ export async function restartOnceSaved(obsidian: OpenedObsidian, tab: string): P
  */
 export async function restart({ page, vaultDir }: OpenedObsidian): Promise<void> {
   const config = join(vaultDir, '.obsidian');
+  // A write may still be to come: the quiet counts from here, however old the last write is.
+  const askedAt = Date.now();
   const lastWriteMs = () =>
     Math.max(
+      askedAt,
       ...readdirSync(config).map((name) => statSync(join(config, name), { throwIfNoEntry: false })?.mtimeMs ?? 0),
     );
   await expect.poll(() => Date.now() - lastWriteMs()).toBeGreaterThan(QUIET_MS);
