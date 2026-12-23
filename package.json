@@ -1,8 +1,8 @@
 {
   "name": "kasten-obsidian",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
-  "description": "The desk, the drawers, the corkboard, the projects and the registers of Kasten, in an Obsidian tab",
+  "description": "The desk, the drawers, the corkboard, the projects, the archivist and the registers of Kasten, in an Obsidian tab",
   "license": "MIT",
   "author": "remyShift (https://github.com/remyShift)",
   "repository": {

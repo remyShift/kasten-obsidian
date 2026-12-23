@@ -2,7 +2,7 @@
 
 [Kasten](https://github.com/remyShift/kasten) shows an Obsidian vault as an old library card catalogue. This plugin brings its desk, its drawers, its corkboard, its project boards, its archivist and its registers into an Obsidian tab, with no server to run.
 
-![The desk in an Obsidian tab: today's daily, three orphans to file, the notes created each month, the last changed notes, the most cited ones, and a note from six months ago](docs/images/desk.png)
+![The desk in an Obsidian tab: a question card for the archivist, today's daily, the notes created each month, three orphans to file, the last changed notes and the most cited ones](docs/images/desk.png)
 
 ## What is on the desk
 
@@ -140,11 +140,11 @@ The rest comes from Obsidian: daily notes (Periodic Notes if you use it, else th
 
 ## What it reads, runs and writes
 
-- **Network:** none, unless you set up the archivist. It then sends your question, with excerpts of up to eight notes, to the address of the local model you typed, or to Anthropic through `claude`, each time you ask, and at no other time. Nothing else is sent or downloaded, and there is no telemetry. What a model answers is drawn without its images, and its code is not run. Obsidian draws the text of a note in the panel as it does when the note is open: an image from the web in that note is loaded when its panel opens, and another plugin that draws in notes does so there too.
+- **Network:** none, unless you set up the archivist. It then sends your question, your **Instructions**, and the title, the path and an excerpt of up to eight notes, to the address of the local model you typed, or to Anthropic through `claude`, each time you ask, and at no other time. The plugin sends and downloads nothing else, and has no telemetry. What a model answers is drawn without its images, and its code is not run. Obsidian draws the text of a note in the panel as it does when the note is open: an image from the web in that note is loaded when its panel opens, and another plugin that draws in notes does so there too.
 - **Notes:** read through Obsidian, and indexed in memory only. The index is gone when Obsidian closes.
 - **Other files:** only their names, so that the registers do not take a linked image for a note to write.
 - **Obsidian's settings:** read through Obsidian too, in your vault's configuration folder (`.obsidian`, or the name you gave it), never written: `app.json`, `core-plugins.json`, `daily-notes.json`, `templates.json`, and the `data.json` of Periodic Notes and of Dataview.
-- **Programs:** none, unless you set up the archivist. It then starts the two you named, and only when you ask a question: `claude`, for one answer, and the server that searches by meaning, which stays until the plugin stops.
+- **Programs:** none, unless you set up the archivist. It then starts the two you named, and only when you ask a question: `claude`, for one answer, and the server that searches by meaning, which is given the question, and stays until its settings change or the plugin stops. What each does with it is its own: `claude` follows your Claude Code settings, and keeps its sessions in its own folder, `~/.claude`, with the question and the excerpts.
 - **On this computer, outside the vault:** the settings of the archivist and its last fifty answers, in Obsidian's own storage. Turning the plugin off leaves them there.
 - **Other files outside the vault:** none. The plugin opens no file by itself: Obsidian reads and writes them all.
 - **Writing:** only on a click or a key of yours, listed below, and the plugin's own settings, in its `data.json`.
