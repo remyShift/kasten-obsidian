@@ -99,13 +99,27 @@ export class Archivist {
 
   /** Kasten keeps a search server open for the next question: once its settings change, no question goes to it. */
   #closeFormerSearch(): () => void {
-    const current = () => JSON.stringify(this.#settings.semanticSearch);
-    let former = current();
+    let former = this.#searchServer;
     return this.#options.choices.subscribe(() => {
-      if (current() === former) return;
-      former = current();
+      if (this.#searchServer === former) return;
+      former = this.#searchServer;
       void closeMcpClients();
     });
+  }
+
+  /** Kasten starts a server again when it stops during a search, even if it was closed on purpose: that one goes too. */
+  async #leavingNoServer<Found>(search: () => Promise<Found>): Promise<Found> {
+    const asked = this.#searchServer;
+    try {
+      return await search();
+    } finally {
+      if (this.#closing.signal.aborted || this.#searchServer !== asked) void closeMcpClients();
+    }
+  }
+
+  /** To tell whether it changed. */
+  get #searchServer(): string {
+    return JSON.stringify(this.#settings.semanticSearch);
   }
 
   get #settings() {
@@ -117,11 +131,13 @@ export class Archivist {
     const { archivist, semanticSearch } = this.#settings;
     return {
       context: (question) =>
-        buildContext(question, {
-          read: (path) => vault.readNote(path),
-          semantic: configuredSemanticSearch({ ...settings, semanticSearch }, db),
-          fullText: (text, limit) => searchAnyWord(db, text, limit),
-        }),
+        this.#leavingNoServer(() =>
+          buildContext(question, {
+            read: (path) => vault.readNote(path),
+            semantic: configuredSemanticSearch({ ...settings, semanticSearch }, db),
+            fullText: (text, limit) => searchAnyWord(db, text, limit),
+          }),
+        ),
       answerer: answererFor(mode, archivist, () => besideItself(archivist.claude?.command ?? '')),
       save: (answer) => history.save(answer),
       resolveNote: this.noteResolver(),

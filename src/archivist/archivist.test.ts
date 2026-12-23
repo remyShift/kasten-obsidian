@@ -1,8 +1,8 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { ArchivistEvent } from '@/archivist/ask';
 import { FakeDevice } from '../testing/device';
 import { liveVault } from '../testing/live-vault';
@@ -33,6 +33,16 @@ async function hired(chosen: Partial<ArchivistChoices> = {}, newNoteFolder = 'In
   const history = new AnswerHistory(device);
   archivist = new Archivist({ ...projects, choices, history, newNoteFolder: () => newNoteFolder });
   return { archivist, files, history, choices };
+}
+
+/** `servers` gives the process of each search server a question went to. */
+async function withSearchServer() {
+  const folder = mkdtempSync(join(tmpdir(), 'kasten-search-'));
+  onTestFinished(() => rmSync(folder, { recursive: true }));
+  const log = join(folder, 'processes');
+  const servers = () => (existsSync(log) ? readFileSync(log, 'utf8').trim().split('\n').map(Number) : []);
+  const search = { searchCommand: program('fake-search'), searchTool: 'any' };
+  return { ...(await hired({ ...search, searchArguments: `Knowledge/Garden.md\n${log}` })), servers };
 }
 
 async function eventsOf(events: AsyncIterable<ArchivistEvent>): Promise<ArchivistEvent[]> {
@@ -100,18 +110,26 @@ describe('a question to the archivist', () => {
   });
 
   it('leaves the search server open for the next question, until its settings change', async () => {
-    const folder = mkdtempSync(join(tmpdir(), 'kasten-search-'));
-    const pidFile = join(folder, 'pid');
-    const search = { searchCommand: program('fake-search'), searchTool: 'any' };
-    const { archivist, choices } = await hired({ ...search, searchArguments: `Knowledge/Garden.md\n${pidFile}` });
+    const { archivist, choices, servers } = await withSearchServer();
     await eventsOf(archivist.ask({ question: 'vegetables', mode: 'search' }, never()));
-    const pid = Number(readFileSync(pidFile, 'utf8'));
     choices.change({ ...choices.choices, instructions: 'Be brief.' });
-    expect(isRunning(pid)).toBe(true);
+    expect(servers().map(isRunning)).toEqual([true]);
     choices.change({ ...choices.choices, searchArguments: 'Knowledge/CQRS.md' });
-    await vi.waitFor(() => expect(isRunning(pid)).toBe(false));
-    rmSync(folder, { recursive: true });
+    await vi.waitFor(() => expect(servers().map(isRunning)).toEqual([false]));
   });
+
+  it.each(['the plugin stops', 'the settings change'])(
+    'leaves no search server when %s during a search',
+    async (when) => {
+      const { archivist, choices, servers } = await withSearchServer();
+      const events = eventsOf(archivist.ask({ question: 'FAKE_SLOW', mode: 'search' }, never()));
+      await vi.waitFor(() => expect(servers()).toHaveLength(1));
+      if (when === 'the plugin stops') void archivist.close();
+      else choices.change({ ...choices.choices, searchArguments: 'Knowledge/CQRS.md' });
+      await events;
+      await vi.waitFor(() => expect(servers().filter(isRunning)).toEqual([]));
+    },
+  );
 
   it.each(['the user', 'the plugin'])('stops with %s, the program with it, and is not kept', async (stopper) => {
     const { archivist, history } = await hired({ claudeCommand: FAKE_CLAUDE });
