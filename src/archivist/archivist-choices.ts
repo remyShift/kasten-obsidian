@@ -1,7 +1,6 @@
-import { isAbsolute } from 'node:path';
 import type { ArchivistSettings, VaultSettings } from '@/settings/settings';
 import type { ArchivistMode } from '@/settings/user-config';
-import { isRecord, RefusedSetting, textOf, valueOrRefusal } from '../settings/setting-rules';
+import { isRecord, programFrom, RefusedSetting, textOf, valueOrRefusal } from '../settings/setting-rules';
 import type { Device } from './device';
 
 /** What the user chose for the archivist, as typed: each is a field of the settings. Empty, nothing is started or sent. */
@@ -77,13 +76,6 @@ function addressFrom(value: unknown): string {
   if (address && !/^https?:$/.test(URL.parse(address)?.protocol ?? ''))
     throw new RefusedSetting((messages) => messages.notAnAddress);
   return address;
-}
-
-/** By its whole path: an app that was not opened from a terminal does not know where the others are. */
-function programFrom(value: unknown): string {
-  const program = textOf(value);
-  if (program && !isAbsolute(program)) throw new RefusedSetting((messages) => messages.notAFullPath);
-  return program;
 }
 
 function optionsIn(text: string): Record<string, unknown> {

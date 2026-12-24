@@ -1,4 +1,4 @@
-import { MarkdownView, type App, type TFile, type Vault } from 'obsidian';
+import { FileSystemAdapter, MarkdownView, type App, type TFile, type Vault } from 'obsidian';
 import { creationTimeMs } from '@/vault-index/vault-files';
 import type { Device } from '../archivist/device';
 import type { VaultFile } from '../live-index/vault-notes';
@@ -48,6 +48,10 @@ export function vaultFile(vault: Vault, file: TFile): VaultFile {
     },
   };
 }
+
+/** The vault's folder on this computer: for git alone, since the plugin opens no file (docs/adr/0009, 0024). */
+export const folderOf = ({ adapter }: Vault): string | null =>
+  adapter instanceof FileSystemAdapter ? adapter.getBasePath() : null;
 
 /** What Obsidian keeps in its own profile on this computer, for this vault. */
 export const localDevice = (app: App): Device => ({

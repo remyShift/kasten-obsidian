@@ -1,5 +1,7 @@
 import { debounce, FileView, getLanguage, Keymap, moment, Notice, Plugin, Scope, TFile, type App } from 'obsidian';
 import { isLanguage, type Language } from '@/shared/i18n/language';
+import { GitHistory } from '../activity/git-history';
+import { GitProgram } from '../activity/git-program';
 import { AnswerHistory } from '../archivist/answer-history';
 import { Archivist } from '../archivist/archivist';
 import { ArchivistChoicesStore } from '../archivist/archivist-choices';
@@ -17,7 +19,7 @@ import { readVaultSettings } from '../settings/vault-settings';
 import { vaultAccess } from '../vault-access/vault-access';
 import { KastenSettingTab } from './settings-tab';
 import { textDrawer } from './text-drawer';
-import { localDevice, newNoteFolder, noteAt, vaultFile, vaultFiles } from './vault-files';
+import { folderOf, localDevice, newNoteFolder, noteAt, vaultFile, vaultFiles } from './vault-files';
 import { ICON, KastenView, tabOn, VIEW_TYPE, type TabProps } from './view';
 
 /** A name being typed changes the settings at each key: the vault is read again once it stops. */
@@ -51,12 +53,18 @@ export default class KastenPlugin extends Plugin {
     history: new AnswerHistory(localDevice(this.app)),
     fileCard: this.fileCard,
   });
+  private readonly gitProgram = new GitProgram(localDevice(this.app));
+  private readonly gitHistory = new GitHistory({
+    program: this.gitProgram,
+    vaultFolder: () => folderOf(this.app.vault),
+  });
   /** Not `settingTab`: Obsidian keeps its own under that name, and empties it when the plugin is turned off. */
   private readonly settingsOnScreen = new KastenSettingTab(
     this,
     {
       store: this.store,
       choices: this.archivist.choices,
+      gitProgram: this.gitProgram,
       deducedDateFormat: () => this.deducedDateFormat(),
     },
     { spoken: () => this.language, ofObsidian: this.languageOfObsidian },
@@ -71,10 +79,11 @@ export default class KastenPlugin extends Plugin {
   }
 
   override async onload() {
-    const { liveIndex, store, archivist } = this;
+    const { liveIndex, store, archivist, gitHistory } = this;
     teachDatesOf(moment.locale(), moment.localeData());
     this.register(() => liveIndex.close());
     this.register(() => void archivist.close());
+    this.register(() => gitHistory.close());
     this.registerEvent(this.app.workspace.on('quit', (tasks) => tasks.add(() => archivist.close())));
     store.load(await this.loadData());
     // The commands and the ribbon keep it: Obsidian takes their names once.
@@ -85,6 +94,7 @@ export default class KastenPlugin extends Plugin {
       liveIndex,
       vault: this.vaultAccess,
       archivist,
+      gitHistory,
       fileCard: this.fileCard,
       ownSettings: () => store.settings,
       texts: textDrawer(this.app),
@@ -97,7 +107,7 @@ export default class KastenPlugin extends Plugin {
       openLink: (url) => void window.open(url),
       followDialog: () => this.silenceShortcuts(),
     };
-    const comeBack = () => void liveIndex.followSettings();
+    const comeBack = () => this.comeBack();
     this.registerView(VIEW_TYPE, (leaf) => new KastenView(leaf, { pane, language: () => this.language, comeBack }));
     this.addRibbonIcon(ICON, messages.openDesk, () => void this.openTab(DESK));
     this.addCommands();
@@ -109,6 +119,12 @@ export default class KastenPlugin extends Plugin {
       this.follow((event) => liveIndex.record(event));
       void liveIndex.rebuild();
     });
+  }
+
+  /** To the pane, from Obsidian's settings or from another window: nothing tells that they or the commits changed. */
+  private comeBack() {
+    void this.liveIndex.followSettings();
+    void this.gitHistory.look();
   }
 
   /** On screen, and in the settings, whose rows Obsidian draws from what it was last given. */

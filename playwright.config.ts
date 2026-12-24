@@ -26,6 +26,7 @@ export default defineConfig({
         'language.spec.ts',
         'new-card.spec.ts',
         'plugin-pages.spec.ts',
+        'activity.spec.ts',
       ],
     },
     { name: 'measure', testMatch: 'measure.spec.ts' },

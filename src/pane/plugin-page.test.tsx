@@ -6,6 +6,7 @@ import type { Language } from '@/shared/i18n/language';
 import type { LiveIndex } from '../live-index/live-index';
 import { NO_OWN_SETTINGS, type OwnSettings } from '../settings/own-settings';
 import { archivistOf, filingIn } from '../testing/archivist';
+import { noGit } from '../testing/no-git';
 import type { FakeVault } from '../testing/fake-vault';
 import { layOutByHand, type Layout } from '../testing/layout';
 import { liveVault } from '../testing/live-vault';
@@ -69,6 +70,7 @@ async function opened(page: Page, { own = SET_UP, language = 'en', locale = 'en'
     ...live.projects,
     archivist: archivistOf(live.projects),
     fileCard: filingIn(live.projects),
+    gitHistory: noGit(),
     ownSettings: () => ({ ...NO_OWN_SETTINGS, ...own }),
     keepPage: () => {},
     texts: NO_TEXTS,

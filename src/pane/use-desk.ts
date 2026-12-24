@@ -5,14 +5,17 @@ import type { FilledIndex } from '../live-index/live-index';
 import { timed } from '../live-index/timed';
 import { useToday } from './use-today';
 
-/** What the desk shows, with the day it was worked out for. */
-export function useDesk(index: FilledIndex): { desk: DeskData; today: Date } {
+/** What the desk shows, with the day it was worked out for. Without `creations`, the dates of the files count. */
+export function useDesk(
+  index: FilledIndex,
+  creations: Map<string, number> | undefined,
+): { desk: DeskData; today: Date } {
   const today = useToday();
   return useMemo(() => {
     const { db, settings, drawers } = index;
     const desk = timed('kasten:desk', () =>
-      getDeskData(db, settings, { today, creations: creationsByFileDate(db), drawers }),
+      getDeskData(db, settings, { today, creations: creations ?? creationsByFileDate(db), drawers }),
     );
     return { desk, today };
-  }, [index, today]);
+  }, [index, creations, today]);
 }

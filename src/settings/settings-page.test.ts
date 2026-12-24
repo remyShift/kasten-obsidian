@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { GitProgram } from '../activity/git-program';
 import { ArchivistChoicesStore } from '../archivist/archivist-choices';
 import type { Language } from '@/shared/i18n/language';
 import { FakeDevice } from '../testing/device';
@@ -21,6 +22,7 @@ const page = (language: Language = 'en') =>
   settingsPage({
     store,
     choices: new ArchivistChoicesStore(new FakeDevice()),
+    gitProgram: new GitProgram(new FakeDevice()),
     messages: settingsMessagesFor(language),
     language,
     languageOfObsidian: 'en',

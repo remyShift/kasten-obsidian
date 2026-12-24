@@ -1,5 +1,7 @@
 # The drawers and the registers are pages that only read
 
+> Since 0024, the calendar stamps the days notes were changed, from the history of git, once the user names its program.
+
 The tab gains two pages, in the site's order: the drawers after the desk, the registers at the end. They draw Kasten's `Drawer` and `Registers`, which take their links and what a day counts from their caller (its ADR 0044). They write nothing.
 
 The folder of the drawers is the tab's state (0011), '' being the whole vault. So Back goes up the folders one came down, and a tab opens again on the folder it was left on. A folder that left the vault says so, with a link to the whole vault, rather than showing an empty drawer.

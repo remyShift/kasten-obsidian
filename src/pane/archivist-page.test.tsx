@@ -6,6 +6,7 @@ import type { Archivist } from '../archivist/archivist';
 import type { LiveIndex } from '../live-index/live-index';
 import { NO_OWN_SETTINGS } from '../settings/own-settings';
 import { archivistOf, filingIn } from '../testing/archivist';
+import { noGit } from '../testing/no-git';
 import { layOutByHand } from '../testing/layout';
 import type { FakeVault } from '../testing/fake-vault';
 import { liveVault } from '../testing/live-vault';
@@ -63,6 +64,7 @@ async function opened(page: Page) {
     openNote: () => {},
     openPage,
     keepPage,
+    gitHistory: noGit(),
     openLink: () => {},
     ownSettings: () => NO_OWN_SETTINGS,
   });

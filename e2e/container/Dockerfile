@@ -3,10 +3,10 @@
 FROM node:26-bookworm-slim
 
 # What Obsidian needs of a desktop: a screen, a window manager, the libraries of Electron, and typefaces that have the
-# signs Kasten draws.
+# signs Kasten draws. Git is for `activity.spec.ts`.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
-    xvfb herbstluftwm ca-certificates curl fonts-dejavu-core fonts-inter \
+    xvfb herbstluftwm ca-certificates curl git fonts-dejavu-core fonts-inter \
     libasound2 libatk-bridge2.0-0 libcups2 libdrm2 libgbm1 libgtk-3-0 libnss3 libxkbcommon0 libxss1 libxtst6 \
   && rm -rf /var/lib/apt/lists/*
 

@@ -1,5 +1,6 @@
 import { FuzzySuggestModal, PluginSettingTab, type App, type Plugin } from 'obsidian';
 import type { Language } from '@/shared/i18n/language';
+import { chooseForActivity, chosenForActivity } from '../settings/activity-group';
 import { chooseForArchivist, chosenForArchivist } from '../settings/archivist-group';
 import { settingsMessagesFor } from '../settings/messages';
 import { pluginsOf } from '../settings/plugin-choices';
@@ -13,7 +14,7 @@ import { ICON } from './view';
 export class KastenSettingTab extends PluginSettingTab {
   constructor(
     plugin: Plugin,
-    private readonly kept: Pick<SettingsPageOptions, 'store' | 'choices' | 'deducedDateFormat'>,
+    private readonly kept: Pick<SettingsPageOptions, 'store' | 'choices' | 'gitProgram' | 'deducedDateFormat'>,
     private readonly languages: { spoken: () => Language; ofObsidian: Language },
   ) {
     super(plugin.app, plugin);
@@ -40,17 +41,19 @@ export class KastenSettingTab extends PluginSettingTab {
 
   /** The settings are in the stores, where Obsidian would look in a field of the plugin. */
   override getControlValue(key: string) {
-    const { store, choices } = this.kept;
+    const { store, choices, gitProgram } = this.kept;
     return (
       chosen(store, key) ??
       chosenForVault(store, key) ??
       chosenForPlugins(store, key) ??
-      chosenForArchivist(choices, key)
+      chosenForArchivist(choices, key) ??
+      chosenForActivity(gitProgram, key)
     );
   }
 
   override async setControlValue(key: string, value: unknown) {
-    const { store, choices } = this.kept;
+    const { store, choices, gitProgram } = this.kept;
+    chooseForActivity(gitProgram, key, value);
     chooseForArchivist(choices, key, value);
     await chooseForVault(store, key, value);
     await choose(store, key, value);

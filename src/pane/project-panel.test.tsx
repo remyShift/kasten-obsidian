@@ -7,6 +7,7 @@ import type { FakeVault } from '../testing/fake-vault';
 import { layNothingOut } from '../testing/layout';
 import { NO_OWN_SETTINGS } from '../settings/own-settings';
 import { archivistOf, filingIn } from '../testing/archivist';
+import { noGit } from '../testing/no-git';
 import { liveVault } from '../testing/live-vault';
 import { mountPane, type MountedPane } from './mount-pane';
 import type { TextDrawer } from './note-text';
@@ -72,6 +73,7 @@ async function opened(page: Page, notes: Record<string, string> = {}) {
     archivist: archivistOf(live.projects),
     fileCard: filingIn(live.projects),
     keepPage: () => {},
+    gitHistory: noGit(),
     openLink: () => {},
     ownSettings: () => NO_OWN_SETTINGS,
     texts,
