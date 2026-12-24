@@ -38,6 +38,7 @@ With the whole vault on the corkboard, the same 1,400 notes, a modified note hol
 
 ## Consequences
 
+- The format of the dates is the one thing an update leaves as the last rebuild found it (0020).
 - Permissions given back to a note send no event: it returns with the next change in the vault, or with the button.
 - In a vault with a linked folder, the pane counts notes that Kasten's site does not show. The plugin writes into them as Obsidian does (0010).
 - Obsidian's settings are read at each rebuild, and when the daily button is pressed. A change made while the desk stays in sight, by a sync for example, waits for the user to leave it and come back.

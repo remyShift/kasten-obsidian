@@ -99,6 +99,34 @@ describe('the index at startup', () => {
   });
 });
 
+describe('the format of the dates', () => {
+  const dated = (date: string) => `---\ndue: ${date}\n---\n`;
+
+  it('is read in the notes with the vault', async () => {
+    const index = await started(new FakeVault({ 'A.md': dated('15-12-2026') }));
+    expect(filled(index).dateFormat).toEqual({ format: 'DD-MM-YYYY', found: true });
+  });
+
+  it('stays the one found while notes change, until the whole vault is read again', async () => {
+    const vault = new FakeVault({ 'A.md': dated('15-12-2026') });
+    const index = await started(vault);
+    vault.write('A.md', dated('2026/12/15'));
+    await settled(index);
+    expect(filled(index).dateFormat).toEqual({ format: 'DD-MM-YYYY', found: true });
+    await index.rebuild();
+    expect(filled(index).dateFormat).toEqual({ format: 'YYYY/MM/DD', found: true });
+  });
+
+  it('is found with the first date written in a vault that had none', async () => {
+    const vault = new FakeVault({ 'A.md': '' });
+    const index = await started(vault);
+    expect(filled(index).dateFormat).toEqual({ format: 'YYYY-MM-DD', found: false });
+    vault.write('A.md', dated('15/12/2026'));
+    await settled(index);
+    expect(filled(index).dateFormat).toEqual({ format: 'DD/MM/YYYY', found: true });
+  });
+});
+
 describe('a rebuild asked for', () => {
   it('does not apply again the events its listing already holds', async () => {
     const vault = new FakeVault({ 'A.md': '' });

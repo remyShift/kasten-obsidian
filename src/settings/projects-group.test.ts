@@ -24,6 +24,7 @@ const group = () =>
     messages: en,
     folders: () => ['Travail', 'Travail/Projets réels'],
     notes: () => ['Task.md', 'Templates/Task.md', 'Travail/Idées.md'],
+    deducedDateFormat: () => 'DD.MM.YYYY',
   });
 
 /** What Obsidian does with a value typed in the field of this name: it keeps it, or shows the reason it gets. */
@@ -43,6 +44,7 @@ describe('the settings of the projects', () => {
     expect(typeIn(en.templateMode, 'single')).toBeUndefined();
     expect(typeIn(en.columns, 'Open, In review ,Closed,')).toBeUndefined();
     expect(typeIn(en.timelineStart, 'begins')).toBeUndefined();
+    expect(typeIn(en.dateFormat, ' D MMMM YYYY ')).toBeUndefined();
     const kept = {
       ...NO_OWN_SETTINGS,
       projectsFolder: 'Travail/Projets réels',
@@ -51,6 +53,7 @@ describe('the settings of the projects', () => {
       templateMode: 'single',
       columns: ['Open', 'In review', 'Closed'],
       timelineStart: 'begins',
+      dateFormat: 'D MMMM YYYY',
     };
     expect(store.settings).toEqual(kept);
     expect(save).toHaveBeenLastCalledWith(kept);
@@ -65,8 +68,9 @@ describe('the settings of the projects', () => {
       taskTemplate: 'Templates/Task.md',
       columns: ['Open'],
       timelineEnd: 'ends',
+      dateFormat: 'DD-MM-YYYY',
     });
-    for (const name of [en.projectsFolder, en.taskTemplate, en.columns, en.timelineEnd])
+    for (const name of [en.projectsFolder, en.taskTemplate, en.columns, en.timelineEnd, en.dateFormat])
       expect(typeIn(name, '')).toBeUndefined();
     expect(store.settings).toEqual(NO_OWN_SETTINGS);
   });
@@ -80,6 +84,9 @@ describe('the settings of the projects', () => {
     [en.columns, 'A,B,C,D,E,F,G,H,I,J,K', en.tooManyColumns(10)],
     [en.timelineStart, 'due', en.sameDates],
     [en.timelineEnd, 'a: b', en.notAProperty('a: b')],
+    [en.dateFormat, 'soon', en.notADayFormat('soon')],
+    [en.dateFormat, 'MMMM YYYY', en.notADayFormat('MMMM YYYY')],
+    [en.dateFormat, 'DD-MM-YYYY HH:mm', en.notADayFormat('DD-MM-YYYY HH:mm')],
   ])('refuse in "%s" the value "%s", say why, and keep the one before', (name, value, reason) => {
     const { settings } = store;
     expect(typeIn(name, value)).toBe(reason);
@@ -99,6 +106,12 @@ describe('the settings of the projects', () => {
 });
 
 describe('what an empty field says it stands for', () => {
+  it('is the format read in the notes, for the dates', () => {
+    const field = group().items.find(({ name }) => name === en.dateFormat);
+    expect(field?.control).toMatchObject({ placeholder: 'DD.MM.YYYY' });
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it.each(['fr', 'en'] as const)("is what Kasten takes, in Obsidian's language: %s", async (locale) => {
     const messages = settingsMessagesFor(locale);
     const { projects } = await readVaultSettings(() => Promise.resolve(null), { locale, own: NO_OWN_SETTINGS });

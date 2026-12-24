@@ -48,7 +48,11 @@ export default class KastenPlugin extends Plugin {
   /** Not `settingTab`: Obsidian keeps its own under that name, and empties it when the plugin is turned off. */
   private readonly settingsOnScreen = new KastenSettingTab(
     this,
-    { store: this.store, choices: this.archivist.choices },
+    {
+      store: this.store,
+      choices: this.archivist.choices,
+      deducedDateFormat: () => this.deducedDateFormat(),
+    },
     this.language,
   );
 
@@ -78,11 +82,28 @@ export default class KastenPlugin extends Plugin {
     this.addRibbonIcon(ICON, messages.openDesk, () => void this.openTab(DESK));
     this.addCommands();
     this.addSettingTab(this.settingsOnScreen);
+    this.showDeducedDateFormat();
     // Before the layout is ready, Obsidian sends a `create` for every file it loads.
     this.app.workspace.onLayoutReady(() => {
       this.follow((event) => liveIndex.record(event));
       void liveIndex.rebuild();
     });
+  }
+
+  private deducedDateFormat() {
+    return this.liveIndex.getSnapshot().index?.dateFormat.format ?? '';
+  }
+
+  /** Obsidian draws the settings from what it was last given, the first time before the notes are read. */
+  private showDeducedDateFormat() {
+    let shown = this.deducedDateFormat();
+    const follow = () => {
+      const found = this.deducedDateFormat();
+      if (found === shown) return;
+      shown = found;
+      this.settingsOnScreen.update();
+    };
+    this.register(this.liveIndex.subscribe(follow));
   }
 
   private addCommands() {

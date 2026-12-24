@@ -1,18 +1,16 @@
 import { FuzzySuggestModal, PluginSettingTab, type App, type Plugin } from 'obsidian';
 import type { Language } from '@/shared/i18n/language';
-import type { ArchivistChoicesStore } from '../archivist/archivist-choices';
 import { chooseForArchivist, chosenForArchivist } from '../settings/archivist-group';
 import { settingsMessagesFor } from '../settings/messages';
 import { choose, chosen } from '../settings/projects-group';
-import { settingsPage } from '../settings/settings-page';
-import type { SettingsStore } from '../settings/settings-store';
+import { settingsPage, type SettingsPageOptions } from '../settings/settings-page';
 import { ICON } from './view';
 
 /** The page of `settings-page.ts`, as Obsidian draws it. */
 export class KastenSettingTab extends PluginSettingTab {
   constructor(
     plugin: Plugin,
-    private readonly kept: { store: SettingsStore; choices: ArchivistChoicesStore },
+    private readonly kept: Pick<SettingsPageOptions, 'store' | 'choices' | 'deducedDateFormat'>,
     private readonly language: Language,
   ) {
     super(plugin.app, plugin);

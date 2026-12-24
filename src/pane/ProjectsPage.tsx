@@ -19,7 +19,7 @@ export function ProjectsPage({ index, hasFile, ...given }: ProjectsPageProps) {
   }, [index, vault, hasFile]);
   const { shown, redraw } = useWorkedOut(workOut);
   return (
-    <PluginProjectsHost {...given} redraw={redraw}>
+    <PluginProjectsHost {...given} index={index} redraw={redraw}>
       {shown && <ProjectsView overview={shown.result} />}
     </PluginProjectsHost>
   );

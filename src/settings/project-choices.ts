@@ -1,5 +1,6 @@
 import { isPropertyName } from '@/features/projects/property-types';
 import { TEMPLATE_MODES, type TemplateMode } from '@/settings/config-values';
+import { isDayFormat } from '@/shared/dates';
 import { MAX_COLUMNS } from '@/shared/limits';
 import { vaultSegments } from '@/shared/vault-path';
 import { folderFrom, RefusedSetting, textOf, valueOrRefusal } from './setting-rules';
@@ -17,6 +18,8 @@ export interface ProjectChoices {
   /** The names of the date properties a task's bar runs between on the timeline. */
   timelineStart: string;
   timelineEnd: string;
+  /** How the notes write a date, in Obsidian's tokens. Left to Kasten: deduced from them. */
+  dateFormat: string;
 }
 
 export const NO_PROJECT_CHOICES: ProjectChoices = {
@@ -27,6 +30,7 @@ export const NO_PROJECT_CHOICES: ProjectChoices = {
   columns: [],
   timelineStart: '',
   timelineEnd: '',
+  dateFormat: '',
 };
 
 /** What Kasten reads when the two properties are left to it, as its config says. */
@@ -44,6 +48,7 @@ const RULES: Rules = {
   columns: columnsFrom,
   timelineStart: datePropertyFrom,
   timelineEnd: datePropertyFrom,
+  dateFormat: dayFormatFrom,
 };
 
 /** The choices with this one made; throws the `RefusedSetting` of the rule it breaks. */
@@ -122,4 +127,10 @@ function datePropertyFrom(value: unknown): string {
   if (name && !isPropertyName(name)) throw new RefusedSetting((messages) => messages.notAProperty(name));
   if (NOT_DATES.has(name)) throw new RefusedSetting((messages) => messages.notADate(name));
   return name;
+}
+
+function dayFormatFrom(value: unknown): string {
+  const format = textOf(value);
+  if (format && !isDayFormat(format)) throw new RefusedSetting((messages) => messages.notADayFormat(format));
+  return format;
 }
