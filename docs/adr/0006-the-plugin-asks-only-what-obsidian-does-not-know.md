@@ -1,6 +1,6 @@
 # The plugin asks only what Obsidian does not know
 
-The settings tab asks for five things: the drawers, the excluded folders, the shelves, the folders with a tab of their own (0018), and how the projects are kept. They are kept in the plugin's `data.json`, through Obsidian's `saveData`. The daily notes, the templates folder, the language and the theme come from Obsidian's own settings. The rest of Kasten's config either belongs to pages the plugin does not have, or keeps its default.
+The settings tab asks for six things: the drawers, the excluded folders, the shelves, the folders with a tab of their own (0018), the order of the tabs and those hidden (0021), and how the projects are kept. They are kept in the plugin's `data.json`, through Obsidian's `saveData`. The daily notes, the templates folder, the language and the theme come from Obsidian's own settings. The rest of Kasten's config either belongs to pages the plugin does not have, or keeps its default.
 
 The tab is described as data (`src/settings/settings-page.ts`) in the shape of Obsidian's declarative settings, which it draws, searches and reorders by itself; `src/obsidian/settings-tab.ts` only hands it over. The folder of a drawer, of a shelf, of a pinned tab or left out is picked in a list of the vault's, never typed, so it exists and is spelled as the vault spells it.
 

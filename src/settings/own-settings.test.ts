@@ -23,6 +23,7 @@ describe('the settings kept in data.json', () => {
         { folder: 'Ideas', label: 'Ideas' },
       ],
       pinned: [{ folder: '/Work/Clients/', label: ' Clients ' }],
+      tabs: { order: ['registers', 'plugin:from-a-later-version'], hidden: ['desk'] },
     };
     expect(read(saved)).toEqual({
       settings: {
@@ -37,6 +38,7 @@ describe('the settings kept in data.json', () => {
           { folder: 'Ideas', label: 'Ideas' },
         ],
         pinned: [{ folder: 'Work/Clients', label: 'Clients' }],
+        tabs: { order: ['registers', 'plugin:from-a-later-version'], hidden: ['desk'] },
       },
       refused: [],
     });
@@ -61,6 +63,9 @@ describe('the settings kept in data.json', () => {
       { shelves: [{ folder: 'Ideas', label: 'Ideas', dateFormat: '[soon]' }] },
       `shelves, 1: ${en.notADateFormat('[soon]')}`,
     ],
+    ['tabs that are not laid out', { tabs: ['desk'] }, `tabs: ${en.notTheTabs}`],
+    ['an order of tabs that is no list', { tabs: { order: 'desk' } }, `tabs.order: ${en.notAList}`],
+    ['a hidden tab that is no name', { tabs: { hidden: [2] } }, `tabs.hidden, 1: ${en.notATab}`],
   ])('refuse %s, and say why', (_, saved, reason) => {
     expect(read(saved)).toEqual({
       settings: NO_OWN_SETTINGS,

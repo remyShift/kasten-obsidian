@@ -21,6 +21,7 @@ export default defineConfig({
         'panel.spec.ts',
         'archivist.spec.ts',
         'dates.spec.ts',
+        'tabs.spec.ts',
       ],
     },
     { name: 'measure', testMatch: 'measure.spec.ts' },

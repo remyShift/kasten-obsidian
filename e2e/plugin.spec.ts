@@ -410,7 +410,8 @@ test("the daily follows Obsidian's settings when their folder has another name",
 
 test('the settings give drawers, shelves, pinned tabs and excluded folders, refuse a wrong value and keep the desk', async () => {
   const settings = await openSettings();
-  const list = (heading: string) => settings.locator('.setting-group').filter({ hasText: heading });
+  const list = (heading: string) =>
+    settings.locator('.setting-group').filter({ has: settings.getByText(heading, { exact: true }) });
   const add = async (button: string, folder: string) => {
     await settings.getByLabel(button).click();
     await settings.locator('.prompt-input').fill(folder);
@@ -426,6 +427,10 @@ test('the settings give drawers, shelves, pinned tabs and excluded folders, refu
   await list('Drawers').getByLabel('Letter on its cards').first().fill('W');
   await list('Shelves').getByLabel('Format of the date').fill('YYYY-MM-DD');
   await list('Pinned tabs').getByLabel('Name').fill('Loose ends');
+  await expect(list('Header tabs').locator('.setting-item').last()).toContainText('Loose ends');
+  // Tall enough for every list.
+  await settings.setViewportSize({ width: 900, height: 1060 });
+  await list('Drawers').scrollIntoViewIfNeeded();
   await settings.screenshot({ path: join(CAPTURES, 'settings.png') });
 
   await expect(card('MOST CITED').getByRole('listitem').first()).toContainText('WCard catalogue');

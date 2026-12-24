@@ -69,6 +69,7 @@ export default class KastenPlugin extends Plugin {
       language,
       vault: this.vaultAccess,
       archivist,
+      ownSettings: () => store.settings,
       texts: textDrawer(this.app),
       hasFile: (path) => this.app.vault.getFileByPath(path) !== null,
       askToDelete: (path) => this.askToDelete(path),

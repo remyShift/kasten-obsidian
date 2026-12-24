@@ -5,8 +5,9 @@ import type { OwnSettings } from './own-settings';
 import { projectsGroup, type ProjectsGroupOptions } from './projects-group';
 import { drawerFrom, pinnedFrom, RefusedSetting, shelfFrom, valueOrRefusal, type ShelfInput } from './setting-rules';
 import type { SettingsStore } from './settings-store';
+import { tabsList, type TabsListOptions } from './tabs-list';
 
-export interface SettingsPageOptions extends ProjectsGroupOptions {
+export interface SettingsPageOptions extends ProjectsGroupOptions, TabsListOptions {
   /** Kept apart from the store: they stay on this computer. */
   choices: ArchivistChoicesStore;
   /** Asks the user for one of these folders. */
@@ -50,6 +51,7 @@ export function settingsPage(options: SettingsPageOptions) {
       list: 'pinned',
       texts: { heading: messages.pinned, emptyState: messages.pinnedEmpty, add: messages.addPinned },
     }),
+    tabsList(options),
     excludedList(options),
     projectsGroup(options),
     archivistGroup(options),

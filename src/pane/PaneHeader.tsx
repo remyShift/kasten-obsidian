@@ -1,35 +1,37 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { NamePlate } from '@/features/shell/NamePlate';
 import { TabStrip } from '@/features/shell/TabStrip';
+import { arrangedTabs } from '@/settings/header-tabs';
 import { useSharedMessages } from '@/shared/i18n/I18nProvider';
+import type { Language } from '@/shared/i18n/language';
 import { noteCount } from '@/vault-index/graph-queries';
 import type { FilledIndex } from '../live-index/live-index';
+import type { OwnSettings } from '../settings/own-settings';
 import { pageHref } from './links';
-import { ARCHIVIST, CORKBOARD, DESK, drawerOn, pinnedOn, PROJECTS, REGISTERS, type Page } from './pages';
+import { DESK, type Page } from './pages';
 import { PlainLink } from './PlainLink';
+import { tabIdOf, tabsOf } from './tabs';
 
 /** The plugin asks nobody's name: the plate reads KASTEN alone. */
 const NO_OWNER = '';
 
+interface PaneHeaderProps {
+  page: Page;
+  index: FilledIndex | null;
+  language: Language;
+  /** Those in force, while the vault is not read yet: a hidden tab would show for an instant. */
+  ownSettings: () => Pick<OwnSettings, 'pinned' | 'tabs'>;
+}
+
 /** The site's header, without what Obsidian already has: its search, its new note, its theme and its settings. */
-export function PaneHeader({ page, index }: { page: Page; index: FilledIndex | null }) {
+export function PaneHeader({ page, index, language, ownSettings }: PaneHeaderProps) {
   const messages = useSharedMessages();
   const count = useMemo(() => (index ? noteCount(index.db) : null), [index]);
-  const tabs = [
-    { href: pageHref(DESK), label: messages.sections.desk, current: page.page === 'desk' },
-    { href: pageHref(drawerOn('')), label: messages.sections.drawer, current: page.page === 'drawer' },
-    { href: pageHref(CORKBOARD), label: messages.sections.corkboard, current: page.page === 'corkboard' },
-    {
-      href: pageHref(PROJECTS),
-      label: messages.sections.projects,
-      current: page.page === 'projects' || page.page === 'project',
-    },
-    { href: pageHref(ARCHIVIST), label: messages.sections.archivist, current: page.page === 'archivist' },
-    { href: pageHref(REGISTERS), label: messages.sections.registers, current: page.page === 'registers' },
-    ...pinnedTabs(page, index),
-  ];
-  // Not the page alone: a pinned tab is there only once the vault is read.
-  const current = tabs.find((tab) => tab.current)?.href;
+  const { pinned, tabs: layout } = index ? headerSettings(index) : ownSettings();
+  const current = tabIdOf(page);
+  const tabs = arrangedTabs(tabsOf(pinned, language), layout)
+    .filter(({ hidden }) => !hidden)
+    .map((tab) => ({ href: pageHref(tab.page), label: tab.label, current: tab.id === current }));
   const header = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     if (header.current) showCurrentTab(header.current);
@@ -42,15 +44,7 @@ export function PaneHeader({ page, index }: { page: Page; index: FilledIndex | n
   );
 }
 
-/** After Kasten's pages, as on the site when its config gives no order. */
-function pinnedTabs(page: Page, index: FilledIndex | null) {
-  const pinned = index?.settings.projects.pinned ?? [];
-  return pinned.map(({ folder, label }) => ({
-    href: pageHref(pinnedOn(folder)),
-    label,
-    current: page.page === 'pinned' && page.tab === folder,
-  }));
-}
+const headerSettings = ({ settings: { projects, tabs } }: FilledIndex) => ({ pinned: projects.pinned, tabs });
 
 /** In a narrow pane the tabs scroll sideways. Without `scrollIntoView`, which moves all that scrolls around them too. */
 function showCurrentTab(header: HTMLElement): void {

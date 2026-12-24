@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BATCH_DELAY_MS, type LiveIndex } from '../live-index/live-index';
 import type { FakeVault } from '../testing/fake-vault';
 import { layNothingOut } from '../testing/layout';
+import { NO_OWN_SETTINGS } from '../settings/own-settings';
 import { archivistOf } from '../testing/archivist';
 import { liveVault } from '../testing/live-vault';
 import { mountPane, type MountedPane } from './mount-pane';
@@ -70,6 +71,7 @@ async function opened(page: Page, notes: Record<string, string> = {}) {
     ...live.projects,
     archivist: archivistOf(live.projects),
     keepPage: () => {},
+    ownSettings: () => NO_OWN_SETTINGS,
     texts,
     askToDelete,
     hasFile: (path) => files.files().includes(path),
