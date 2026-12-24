@@ -115,6 +115,15 @@ describe('the tabs of the tracking and of the timetable', () => {
     fireEvent.click(drawn().getByRole('link', { name: 'Choose one in the settings' }));
     expect(openSettings).toHaveBeenCalledOnce();
   });
+
+  it.each<[string, Page, Partial<OwnSettings>]>([
+    ['the folder of the tracking', pluginOn('tracking'), { excludedFolders: ['Offers'] }],
+    ['the note of the timetable', pluginOn('timetable'), { excludedPatterns: ['**/Timetable.md'] }],
+  ])('show nothing, and offer to write nothing, when the settings leave out %s', async (_, page, left) => {
+    await opened(page, { own: { ...SET_UP, ...left } });
+    expect(drawn().getByRole('alert').textContent).toContain('Kasten leaves its notes out');
+    expect(drawn().queryByRole('button', { name: 'Create the timetable' })).toBeNull();
+  });
 });
 
 describe('the tracking', () => {
