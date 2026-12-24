@@ -12,7 +12,7 @@ interface SettingsStoreOptions {
 /** The settings in force, and the file they are kept in. Only checked settings get in. */
 export class SettingsStore {
   readonly #options: SettingsStoreOptions;
-  readonly #listeners = new Set<() => void>();
+  readonly #listeners = new Map<string, () => void>();
   #saved: unknown = null;
   #read: ReadSettings = { settings: NO_OWN_SETTINGS, refused: [] };
 
@@ -28,11 +28,16 @@ export class SettingsStore {
     return this.#read.refused;
   }
 
-  /** For what is on screen while a setting is changed beside it. Gives back what stops it. */
-  readonly subscribe = (listener: () => void): (() => void) => {
-    this.#listeners.add(listener);
-    return () => this.#listeners.delete(listener);
-  };
+  /**
+   * For what is on screen while a setting is changed beside it. One listener per name: Obsidian may close its settings
+   * without saying so, and what they drew the next time takes the place of what they drew before.
+   */
+  follow(name: string, listener: () => void): () => void {
+    this.#listeners.set(name, listener);
+    return () => {
+      if (this.#listeners.get(name) === listener) this.#listeners.delete(name);
+    };
+  }
 
   /** Takes what the file holds, when the plugin starts or when a sync has written it. */
   load(saved: unknown): void {
@@ -45,7 +50,7 @@ export class SettingsStore {
     const settings = { ...this.#read.settings, ...changes };
     this.#saved = { ...(isRecord(this.#saved) && this.#saved), ...settings };
     this.#read = { settings, refused: [] };
-    for (const listener of this.#listeners) listener();
+    for (const listener of this.#listeners.values()) listener();
     this.#options.apply();
     return this.#options.save(this.#saved as object);
   }

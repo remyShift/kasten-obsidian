@@ -45,7 +45,7 @@ export function tabsList({ store, messages, language, redraw }: TabsListOptions)
           toggle.onChange((shown) => keep(tabs().map((tab) => (tab.id === id ? { ...tab, hidden: !shown } : tab))));
         });
         // The name of a pinned tab can be typed just above.
-        return store.subscribe(() => row.setName(tabs().find((tab) => tab.id === id)?.label ?? label));
+        return store.follow(id, () => row.setName(tabs().find((tab) => tab.id === id)?.label ?? label));
       },
     })),
     onReorder: (from: number, to: number) => {
