@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -15,14 +15,19 @@ import {
 /** The settings of the vault as a whole (docs/adr/0006). */
 test.describe.configure({ mode: 'serial' });
 
+const IN_A_MINUTE = new Date(Date.now() + 60_000);
+
 let obsidian: OpenedObsidian;
 let page: Page;
 
 test.beforeAll(async () => {
   const vault = copyVault(TEST_VAULT, 'vault-settings');
   for (const folder of ['Ideas', 'Recipes/Soups']) {
+    const template = join(vault, folder, '_template.md');
     mkdirSync(join(vault, folder), { recursive: true });
-    writeFileSync(join(vault, folder, '_template.md'), 'To copy.');
+    writeFileSync(template, 'To copy.');
+    // The rest of the vault was copied a moment before, too close to tell which changed last: these top the pile.
+    utimesSync(template, IN_A_MINUTE, IN_A_MINUTE);
   }
   obsidian = await openObsidian(vault);
   ({ page } = obsidian);
