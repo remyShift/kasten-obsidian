@@ -11,7 +11,7 @@ import { liveVault } from '../testing/live-vault';
 import { NO_OWN_SETTINGS, type OwnSettings } from '../settings/own-settings';
 import { NO_TEXTS } from '../testing/no-texts';
 import { mountPane, type MountedPane } from './mount-pane';
-import { DESK, drawerOn, pinnedOn, REGISTERS, type Page } from './pages';
+import { ARCHIVIST, DESK, drawerOn, pinnedOn, REGISTERS, type Page } from './pages';
 
 const NOW = new Date('2026-12-16T09:05');
 const NOTES = {
@@ -95,7 +95,7 @@ const settled = () =>
   });
 
 const tabsShown = () =>
-  within(drawn().getByRole('navigation', { name: 'Sections' }))
+  within(drawn().getByRole('navigation', { name: /Sections|Rubriques/ }))
     .queryAllByRole('link')
     .map((tab) => tab.textContent);
 
@@ -160,6 +160,27 @@ describe('the tabs of the pane', () => {
     expect(tabsShown()).toEqual([]);
     fireEvent.click(drawn().getByRole('link', { name: /KASTEN/ }));
     expect(openPage).toHaveBeenCalledExactlyOnceWith(DESK, expect.anything());
+  });
+});
+
+describe('the language of the pane', () => {
+  it('changes where it is, its dates with it', async () => {
+    await opened(DESK, { own: { tabs: { order: [], hidden: ['corkboard'] } } });
+    expect(drawn().getByText('DAILY · 12/16/2026')).toBeTruthy();
+    act(() => pane.speak('fr'));
+    expect(drawn().getByText('DAILY · 16/12/2026')).toBeTruthy();
+    expect(tabsShown()).toEqual(['Le bureau', 'Le tiroir', 'Les projets', "L'archiviste", 'Les registres']);
+    act(() => pane.speak('en'));
+    expect(tabsShown()[0]).toBe('The desk');
+  });
+
+  it('leaves what is being typed as it was', async () => {
+    await opened(ARCHIVIST);
+    const question = () => drawn().getByRole<HTMLTextAreaElement>('textbox');
+    fireEvent.change(question(), { target: { value: 'Who made it?' } });
+    act(() => pane.speak('fr'));
+    expect(question().value).toBe('Who made it?');
+    expect(drawn().getByRole('button', { name: 'Demander' })).toBeTruthy();
   });
 });
 

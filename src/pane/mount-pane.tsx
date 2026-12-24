@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import type { Language } from '@/shared/i18n/language';
 import { pageHref } from './links';
 import { withoutPanel, type Page } from './pages';
 import { Pane, type PaneProps } from './Pane';
@@ -8,6 +9,8 @@ export interface MountedPane {
   /** Nothing is drawn before the first page: Obsidian opens the view, then says where the tab was. */
   show: (page: Page) => void;
   setTheme: (theme: 'light' | 'dark') => void;
+  /** Everything on screen is written again, where it was. */
+  speak: (language: Language) => void;
   /** Obsidian moved the tab to another window, as it does without telling what is drawn in it. */
   moved: () => void;
   unmount: () => void;
@@ -21,6 +24,7 @@ export interface MountedPane {
 export function mountPane(host: HTMLElement, { css, ...props }: PaneProps & { css: string }): MountedPane {
   const root = createRoot(host.attachShadow({ mode: 'open' }));
   let shown: Page | null = null;
+  let { language } = props;
   let moves = 0;
   let visits = 0;
   const draw = () => {
@@ -29,7 +33,7 @@ export function mountPane(host: HTMLElement, { css, ...props }: PaneProps & { cs
       <>
         <style>{css}</style>
         <Scroller page={shown}>
-          <Pane {...props} page={shown} moves={moves} visits={visits} />
+          <Pane {...props} language={language} page={shown} moves={moves} visits={visits} />
         </Scroller>
       </>,
     );
@@ -38,6 +42,10 @@ export function mountPane(host: HTMLElement, { css, ...props }: PaneProps & { cs
     show: (page) => {
       shown = page;
       visits += 1;
+      draw();
+    },
+    speak: (next) => {
+      language = next;
       draw();
     },
     moved: () => {

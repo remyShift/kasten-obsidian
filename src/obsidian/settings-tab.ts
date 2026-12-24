@@ -12,24 +12,28 @@ export class KastenSettingTab extends PluginSettingTab {
   constructor(
     plugin: Plugin,
     private readonly kept: Pick<SettingsPageOptions, 'store' | 'choices' | 'deducedDateFormat'>,
-    private readonly language: Language,
+    private readonly languages: { spoken: () => Language; ofObsidian: Language },
   ) {
     super(plugin.app, plugin);
     this.icon = ICON;
   }
 
   override getSettingDefinitions() {
-    const messages = settingsMessagesFor(this.language);
-    return settingsPage({
+    const language = this.languages.spoken();
+    const messages = settingsMessagesFor(language);
+    const page = settingsPage({
       ...this.kept,
       messages,
-      language: this.language,
+      language,
+      languageOfObsidian: this.languages.ofObsidian,
       folders: () => this.app.vault.getAllFolders().map(({ path }) => path.normalize('NFC')),
       notes: () => this.app.vault.getMarkdownFiles().map(({ path }) => path.normalize('NFC')),
       pickFolder: (folders, picked) =>
         new FolderPicker(this.app, { folders, picked, prompt: messages.pickFolder }).open(),
       redraw: () => this.update(),
     });
+    // Obsidian keeps what a list it already drew says when it is empty: in another language, it is another list.
+    return page.map((item) => ('id' in item ? { ...item, id: `${item.id} ${language}` } : item));
   }
 
   /** The settings are in the stores, where Obsidian would look in a field of the plugin. */

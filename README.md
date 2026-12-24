@@ -15,7 +15,7 @@
 - **On this day:** the daily note of six months ago.
 - **Shelves:** the notes of the folders you choose, with those past their date flagged.
 
-The desk follows the vault as you write. A click opens a note in the desk's own tab, and Obsidian's Back returns to it; Cmd or Ctrl and a click opens a new tab. It is in French when Obsidian is, in English otherwise, and dark when Obsidian is.
+The desk follows the vault as you write. A click opens a note in the desk's own tab, and Obsidian's Back returns to it; Cmd or Ctrl and a click opens a new tab. It is in French when Obsidian is, in English otherwise, unless you choose its language in the settings, and dark when Obsidian is.
 
 Open it from the ribbon, or with the command **Kasten: Open the desk**. The command **Kasten: Read the whole vault again** starts its index afresh.
 
@@ -112,8 +112,9 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 
 ## Settings
 
-![The settings tab: two drawers with their name and letter, a shelf with its date format, a pinned tab, and the tabs of the header with a switch each](docs/images/settings.png)
+![The settings tab: the language, two drawers with their name and letter, a shelf with its date format, a pinned tab, and the tabs of the header with a switch each](docs/images/settings.png)
 
+- **Language:** Obsidian's when it is French, English otherwise, or the one you choose. It is that of the pane and of the settings, at once; the commands and the ribbon's icon take it the next time Obsidian starts. What is written in your vault stays in Obsidian's language: the month in the path of a daily note, the names of the tasks folder and of the columns.
 - **Drawers:** the folders that sort your notes, each with its name, the letter on its cards and a colour given by its order. With none chosen, each folder at the root of the vault is a drawer.
 - **Shelves:** folders whose notes show on the desk. If their names start with a date, give its format to flag those past it.
 - **Pinned tabs:** folders with a tab of their own, each with its name.
@@ -143,7 +144,7 @@ The settings of the archivist stay on this computer: they are not in your vault,
 - **Address**, **name** and **options of the local model:** for Ollama, `http://127.0.0.1:11434/v1/chat/completions` and the name of the model. The server has to accept requests from `app://obsidian.md`: Ollama does.
 - **Program that searches by meaning:** the whole path of an MCP server, its arguments, and the tool that searches. When it fails, the search goes by words.
 
-The rest comes from Obsidian: daily notes (Periodic Notes if you use it, else the core plugin), the templates folder, which is left out too, the language and the theme.
+The rest comes from Obsidian: daily notes (Periodic Notes if you use it, else the core plugin), the templates folder, which is left out too, the theme, and the language of what is written in the vault.
 
 ## What it reads, runs and writes
 

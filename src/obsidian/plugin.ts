@@ -9,8 +9,8 @@ import type { VaultEvent } from '../live-index/vault-notes';
 import { paneMessagesFor } from '../pane/messages';
 import { ASK, corkboardOn, DESK, pageFrom, PROJECTS, samePage, type Page } from '../pane/pages';
 import { teachDatesOf } from '../settings/date-locale';
-import { settingsMessagesFor } from '../settings/messages';
 import { SettingsStore } from '../settings/settings-store';
+import { spokenLanguage } from '../settings/vault-choices';
 import { readVaultSettings } from '../settings/vault-settings';
 import { vaultAccess } from '../vault-access/vault-access';
 import { KastenSettingTab } from './settings-tab';
@@ -23,8 +23,8 @@ const TYPING_PAUSE_MS = 500;
 
 /** What the plugin adds to Obsidian, and what the rest of it takes from there (docs/adr/0001). */
 export default class KastenPlugin extends Plugin {
-  private readonly language: Language = languageOfObsidian();
-  private readonly messages = paneMessagesFor(this.language);
+  private readonly languageOfObsidian: Language = languageOfObsidian();
+  private shownLanguage: Language | null = null;
   private readonly liveIndex = new LiveIndex({
     vault: {
       list: () => this.app.vault.getMarkdownFiles().map((file) => vaultFile(this.app.vault, file)),
@@ -34,7 +34,6 @@ export default class KastenPlugin extends Plugin {
   });
   private readonly vaultAccess = vaultAccess(vaultFiles(this.app));
   private readonly store = new SettingsStore({
-    messages: settingsMessagesFor(this.language),
     save: (saved) => this.saveData(saved).catch(() => void new Notice(this.messages.settingsNotSaved)),
     apply: debounce(() => void this.liveIndex.rebuild(), TYPING_PAUSE_MS, true),
   });
@@ -53,20 +52,30 @@ export default class KastenPlugin extends Plugin {
       choices: this.archivist.choices,
       deducedDateFormat: () => this.deducedDateFormat(),
     },
-    this.language,
+    { spoken: () => this.language, ofObsidian: this.languageOfObsidian },
   );
 
+  private get language() {
+    return spokenLanguage(this.store.settings, this.languageOfObsidian);
+  }
+
+  private get messages() {
+    return paneMessagesFor(this.language);
+  }
+
   override async onload() {
-    const { liveIndex, messages, language, store, archivist } = this;
+    const { liveIndex, store, archivist } = this;
     teachDatesOf(moment.locale(), moment.localeData());
     this.register(() => liveIndex.close());
     this.register(() => void archivist.close());
     this.registerEvent(this.app.workspace.on('quit', (tasks) => tasks.add(() => archivist.close())));
     store.load(await this.loadData());
+    // The commands and the ribbon keep it: Obsidian takes their names once.
+    const { messages, language } = this;
+    this.shownLanguage = language;
 
     const pane: TabProps = {
       liveIndex,
-      language,
       vault: this.vaultAccess,
       archivist,
       ownSettings: () => store.settings,
@@ -79,16 +88,26 @@ export default class KastenPlugin extends Plugin {
       followDialog: () => this.silenceShortcuts(),
     };
     const comeBack = () => void liveIndex.followSettings();
-    this.registerView(VIEW_TYPE, (leaf) => new KastenView(leaf, { pane, messages, comeBack }));
+    this.registerView(VIEW_TYPE, (leaf) => new KastenView(leaf, { pane, language: () => this.language, comeBack }));
     this.addRibbonIcon(ICON, messages.openDesk, () => void this.openTab(DESK));
     this.addCommands();
     this.addSettingTab(this.settingsOnScreen);
     this.showDeducedDateFormat();
+    this.register(store.follow('language', () => this.followLanguage()));
     // Before the layout is ready, Obsidian sends a `create` for every file it loads.
     this.app.workspace.onLayoutReady(() => {
       this.follow((event) => liveIndex.record(event));
       void liveIndex.rebuild();
     });
+  }
+
+  /** On screen, and in the settings, whose rows Obsidian draws from what it was last given. */
+  private followLanguage() {
+    const { language } = this;
+    if (language === this.shownLanguage) return;
+    this.shownLanguage = language;
+    this.settingsOnScreen.update();
+    for (const { view } of this.app.workspace.getLeavesOfType(VIEW_TYPE)) if (view instanceof KastenView) view.speak();
   }
 
   private deducedDateFormat() {
@@ -135,6 +154,7 @@ export default class KastenPlugin extends Plugin {
   override async onExternalSettingsChange() {
     this.store.load(await this.loadData());
     this.settingsOnScreen.update();
+    this.followLanguage();
     void this.liveIndex.rebuild();
   }
 

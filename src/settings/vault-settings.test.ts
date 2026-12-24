@@ -75,6 +75,17 @@ describe('what the user chose in the plugin', () => {
     expect([...out, ...left].filter(indexedNotes(exclude))).toEqual(left);
   });
 
+  it.each([
+    { locale: 'fr', language: 'en' as const, tasksFolder: 'Tâches' },
+    { locale: 'en', language: 'fr' as const, tasksFolder: 'Tasks' },
+  ])('reads and names what is in the vault in $locale, though the plugin speaks $language', async (chosen) => {
+    const { locale, language, tasksFolder } = chosen;
+    const read = configFiles({ 'daily-notes.json': JSON.stringify({ format: 'YYYY/MMMM/DD' }) });
+    const settings = await readVaultSettings(read, { locale, own: { ...NO_OWN_SETTINGS, language } });
+    expect(settings).toEqual(await readVaultSettings(read, { locale, own: NO_OWN_SETTINGS }));
+    expect(settings).toMatchObject({ locale, daily: { locale }, projects: { tasksFolder } });
+  });
+
   it('names who the vault belongs to', async () => {
     const own = { ...NO_OWN_SETTINGS, owner: 'Sam' };
     expect((await readVaultSettings(configFiles({}), { ...NOTHING_CHOSEN, own })).owner).toBe('Sam');

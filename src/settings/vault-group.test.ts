@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { settingsMessagesFor } from './messages';
 import { SettingsStore } from './settings-store';
+import { spokenLanguage } from './vault-choices';
 import { chooseForVault, chosenForVault, vaultGroup } from './vault-group';
 
 const en = settingsMessagesFor('en');
@@ -9,7 +10,7 @@ let store: SettingsStore;
 
 beforeEach(() => {
   save.mockReset().mockResolvedValue();
-  store = new SettingsStore({ messages: en, save, apply: () => {} });
+  store = new SettingsStore({ save, apply: () => {} });
   store.load(null);
 });
 
@@ -29,6 +30,15 @@ describe('the settings of the vault', () => {
     expect(save).toHaveBeenCalledWith(store.settings);
     expect(chosenForVault(store, 'owner')).toBe('Sam');
     expect(chosenForVault(store, 'aSettingOfAnotherVersion')).toBeUndefined();
+  });
+
+  it("keep the language of the plugin, which is Obsidian's until one is chosen", async () => {
+    expect(chosenForVault(store, 'language')).toBe('obsidian');
+    expect(spokenLanguage(store.settings, 'fr')).toBe('fr');
+    await chooseForVault(store, 'language', 'en');
+    expect(chosenForVault(store, 'language')).toBe('en');
+    expect(spokenLanguage(store.settings, 'fr')).toBe('en');
+    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ language: 'en' }));
   });
 
   it('keep a pattern per line, without the empty lines', () => {

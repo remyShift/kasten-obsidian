@@ -1,7 +1,6 @@
 import type { TabsLayout } from '@/settings/header-tabs';
 import type { PinnedProject } from '@/settings/settings';
 import type { DrawerInput } from '@/vault-index/drawers';
-import type { SettingsMessages } from './messages';
 import { NO_PROJECT_CHOICES, readProjectChoices, type ProjectChoices } from './project-choices';
 import { readList, type Refusal } from './saved-values';
 import {
@@ -36,12 +35,12 @@ export const NO_OWN_SETTINGS: OwnSettings = {
 
 export interface ReadSettings {
   settings: OwnSettings;
-  /** Where each entry left out was, and why it was refused. */
-  refused: string[];
+  /** Where each entry left out was, and the rule it broke. */
+  refusals: Refusal[];
 }
 
 /** Checked by hand: Kasten's schema would bring zod (docs/adr/0003). A refused entry does not take the others down. */
-export function readOwnSettings(saved: unknown, messages: SettingsMessages): ReadSettings {
+export function readOwnSettings(saved: unknown): ReadSettings {
   const fields = isRecord(saved) ? saved : {};
   const drawers = readList('drawers', fields.drawers, drawerFrom);
   const excludedFolders = readList<string>('excludedFolders', fields.excludedFolders, folderFrom);
@@ -61,7 +60,7 @@ export function readOwnSettings(saved: unknown, messages: SettingsMessages): Rea
       ...vault.choices,
       ...projects.choices,
     },
-    refused: refusals.map(({ place, setting }) => `${place}: ${setting.reasonIn(messages)}`),
+    refusals,
   };
 }
 

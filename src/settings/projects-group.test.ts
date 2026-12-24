@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaultColumns, projectsFolderName } from '@/vault-index/projects';
 import { generalTemplateDefault } from '@/authoring/projects';
+import type { Language } from '@/shared/i18n/language';
 import { settingsMessagesFor } from './messages';
 import { NO_OWN_SETTINGS } from './own-settings';
 import { choose, chosen, projectsGroup } from './projects-group';
@@ -14,14 +15,15 @@ const save = vi.fn<(saved: object) => Promise<void>>();
 
 beforeEach(() => {
   save.mockReset().mockResolvedValue();
-  store = new SettingsStore({ messages: en, save, apply: () => {} });
+  store = new SettingsStore({ save, apply: () => {} });
   store.load(null);
 });
 
-const group = () =>
+const group = (languageOfObsidian: Language = 'en') =>
   projectsGroup({
     store,
     messages: en,
+    languageOfObsidian,
     folders: () => ['Travail', 'Travail/Projets réels'],
     notes: () => ['Task.md', 'Templates/Task.md', 'Travail/Idées.md'],
     deducedDateFormat: () => 'DD.MM.YYYY',
@@ -37,6 +39,16 @@ function typeIn(name: string, value: string): string | undefined {
 }
 
 describe('the settings of the projects', () => {
+  it("show in grey what Kasten takes in Obsidian's language, whichever the plugin speaks", () => {
+    const placeholders = group('fr').items.flatMap(({ control }) =>
+      'placeholder' in control ? [control.placeholder] : [],
+    );
+    expect(placeholders).toEqual(
+      expect.arrayContaining(['Projets', 'Tâches', 'Modèle de tâche', 'À faire, En cours, Fait']),
+    );
+    expect(group('fr').heading).toBe(en.projects);
+  });
+
   it('keep what is typed, and show it again', () => {
     expect(typeIn(en.projectsFolder, 'Travail/Projets réels'.normalize('NFD'))).toBeUndefined();
     expect(typeIn(en.tasksFolder, '/')).toBeUndefined();

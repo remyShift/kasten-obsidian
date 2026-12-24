@@ -2,8 +2,13 @@ import type { TemplateMode } from '@/settings/config-values';
 import type { ArchivistMode } from '@/settings/user-config';
 import type { Language } from '@/shared/i18n/language';
 import type { PaneTab } from '../pane/tabs';
+import type { LanguageChoice } from './vault-choices';
 
 const fr = {
+  language: 'Langue',
+  languageHint:
+    "Celle du volet et de ces réglages. Les commandes et l'icône du ruban la prennent au prochain démarrage d'Obsidian. Ce qui est écrit dans le vault, comme le mois d'une note quotidienne ou le dossier des tâches, reste dans la langue d'Obsidian.",
+  languages: { obsidian: "Celle d'Obsidian", fr: 'Français', en: 'English' } satisfies Record<LanguageChoice, string>,
   drawers: 'Tiroirs',
   drawersEmpty: 'Un tiroir par dossier à la racine du vault. Ajoute le premier pour choisir les tiens.',
   addDrawer: 'Ajouter un tiroir',
@@ -98,7 +103,7 @@ const fr = {
   shelfDateFormat: 'Format de la date qui ouvre le nom des notes : celles dont la date est passée sont signalées',
   shelfDateFormatExample: 'Date, ex. DD-MM-YYYY',
   fromObsidian: "Le reste vient d'Obsidian",
-  fromObsidianHint: 'Daily, dossier des modèles, langue et thème suivent les réglages de ton vault.',
+  fromObsidianHint: 'Daily, dossier des modèles et thème suivent les réglages de ton vault.',
   refused: 'Réglages refusés',
   notAList: "Ce n'est pas une liste.",
   notAnEntry: 'Il faut un dossier et un nom.',
@@ -131,6 +136,10 @@ const fr = {
 export type SettingsMessages = typeof fr;
 
 const en: SettingsMessages = {
+  language: 'Language',
+  languageHint:
+    "The one of the pane and of these settings. The commands and the ribbon's icon take it the next time Obsidian starts. What is written in the vault, such as the month of a daily note or the tasks folder, stays in Obsidian's language.",
+  languages: { obsidian: 'Same as Obsidian', fr: 'Français', en: 'English' },
   drawers: 'Drawers',
   drawersEmpty: 'One drawer per folder at the root of the vault. Add a first one to choose your own.',
   addDrawer: 'Add a drawer',
@@ -222,7 +231,7 @@ const en: SettingsMessages = {
   shelfDateFormat: 'Format of the date that starts the name of its notes: those past their date are flagged',
   shelfDateFormatExample: 'Date, e.g. DD-MM-YYYY',
   fromObsidian: 'The rest comes from Obsidian',
-  fromObsidianHint: 'Daily notes, templates folder, language and theme follow the settings of your vault.',
+  fromObsidianHint: 'Daily notes, templates folder and theme follow the settings of your vault.',
   refused: 'Settings refused',
   notAList: 'This is not a list.',
   notAnEntry: 'It takes a folder and a name.',
