@@ -6,7 +6,7 @@ import { Warning } from './Warning';
 
 /**
  * What git counts for the page, read when it opens; null when the dates of the files count instead. `trouble` says so
- * when git was to be read and could not (docs/adr/0022).
+ * when git was to be read and could not (docs/adr/0024).
  */
 export function useGitDays(history: GitHistory, language: Language): { days: GitDays | null; trouble: ReactNode } {
   const { days, problem } = useSyncExternalStore(history.subscribe, history.getSnapshot);

@@ -9,7 +9,7 @@ export interface ActivityGroupOptions {
 
 const KEY = 'gitCommand';
 
-/** Where the days are counted from. It stays on this computer (docs/adr/0022). */
+/** Where the days are counted from. It stays on this computer (docs/adr/0024). */
 export function activityGroup({ messages }: ActivityGroupOptions) {
   const validate = (value: string) => {
     const checked = valueOrRefusal(() => programFrom(value));

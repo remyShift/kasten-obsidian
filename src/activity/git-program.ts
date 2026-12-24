@@ -5,7 +5,7 @@ const KEY = 'kasten-git';
 
 /**
  * The program that reads the vault's history, by its whole path; empty while there is none. It stays on this computer,
- * as those of the archivist do and for the same reason (docs/adr/0019, 0022).
+ * as those of the archivist do and for the same reason (docs/adr/0019, 0024).
  */
 export class GitProgram {
   readonly #device: Device;

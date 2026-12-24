@@ -1,6 +1,6 @@
 # Kasten
 
-[Kasten](https://github.com/remyShift/kasten) shows an Obsidian vault as an old library card catalogue. This plugin brings its desk, its drawers, its corkboard, its project boards, its archivist and its registers into an Obsidian tab, with no server to run.
+[Kasten](https://github.com/remyShift/kasten) shows an Obsidian vault as an old library card catalogue. This plugin brings its desk, its drawers, its corkboard, its project boards, its archivist, its registers and its two official plugins into an Obsidian tab, with no server to run.
 
 ![The desk in an Obsidian tab: a question card for the archivist, today's daily, the notes created each month, three orphans to file, the last changed notes and the most cited ones](docs/images/desk.png)
 
@@ -15,9 +15,15 @@
 - **On this day:** the daily note of six months ago.
 - **Shelves:** the notes of the folders you choose, with those past their date flagged.
 
-The desk follows the vault as you write. A click opens a note in the desk's own tab, and Obsidian's Back returns to it; Cmd or Ctrl and a click opens a new tab. It is in French when Obsidian is, in English otherwise, and dark when Obsidian is.
+The desk follows the vault as you write. A click opens a note in the desk's own tab, and Obsidian's Back returns to it; Cmd or Ctrl and a click opens a new tab. It is in French when Obsidian is, in English otherwise, unless you choose its language in the settings, and dark when Obsidian is.
 
 Open it from the ribbon, or with the command **Kasten: Open the desk**. The command **Kasten: Read the whole vault again** starts its index afresh.
+
+## A new card
+
+![The dialog of a new card in an Obsidian tab, over the desk: a title, a text, and the button that files it](docs/images/new-card.png)
+
+**+ new card**, at the top of every page, or the command **Kasten: Write a new card**, takes a title and a text, and makes a note of them in your [captures folder](#settings). The dialog then links to it, and is ready for the next one.
 
 ## The drawers
 
@@ -100,6 +106,47 @@ The search can also go by meaning, for all three, if you have an MCP server that
 
 The days come from the dates of the files, as on the loan card of the desk: after a `git clone`, they can all be the same one. In a vault kept with git, name its program in the settings: the registers then count the notes changed each day, and the loan card those created, from the history.
 
+## Tracking
+
+![The tracking of a folder of job offers: the offers by the day they arrived, each with its status](docs/images/tracking.png)
+
+Job offers, clients, leads: anything that arrives, moves through statuses and needs a follow-up, one note each. Choose its folder in the settings, and **Tracking** has a tab. Each note of the folder with a `status` property is there, in three views:
+
+- **By arrival day:** under the day of the first line of its `history`, or of its last change. It filters by status and by any other property.
+- **History:** every change of status, day by day.
+- **Follow-ups:** what has stayed too long in a status, once the project note says how long.
+
+A click unfolds the properties of a note. Its status changes on the spot, and is dated in its `history`. The project note, which has the name of the folder, says the rest, each line optional:
+
+```markdown
+---
+columns:
+  - Found
+  - Applied
+  - Interview
+followUp:
+  - "Applied: 7"
+colors:
+  - "Interview: green"
+---
+```
+
+## Timetable
+
+![A typical week as an hour grid: slots of the same colour when they have the same text](docs/images/timetable.png)
+
+Your typical week, the same every week, to keep open through the day. Choose its folder in the settings, and **Timetable** has a tab, which offers to create its note. It is a plain table, which you can also edit in Obsidian:
+
+```markdown
+| Time        | Mon  | Tue    | Wed  | Thu    | Fri           | Sat | Sun |
+| ----------- | ---- | ------ | ---- | ------ | ------------- | --- | --- |
+| 09:00-12:00 | Work | Work   | Work | Work   | [[Portfolio]] |     |     |
+```
+
+Click an empty place to add a slot, or draw it. Drag a slot to move it, or its bottom edge to change its end, and click it to edit it. Slots with the same text share a colour, and a link opens its note. **Undo the last change** takes back one change. When the note changed meanwhile, a change made on the page is not kept, and the page says so.
+
+Both are [Kasten's official plugins](https://github.com/remyShift/kasten-plugins), built into this one. The others of Kasten's marketplace are for its site alone.
+
 ## Install
 
 Kasten runs on desktop only, with Obsidian 1.15.1 or later. It has been tried on macOS, and its tests also run on Linux. Windows has not been tried.
@@ -112,18 +159,20 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 
 ## Settings
 
-![The settings tab: two drawers with their name and letter, a shelf with its date format, a pinned tab, and the tabs of the header with a switch each](docs/images/settings.png)
+![The settings tab: the language, two drawers with their name and letter, a shelf with its date format, a pinned tab, and the tabs of the header with a switch each](docs/images/settings.png)
 
+- **Language:** Obsidian's when it is French, English otherwise, or the one you choose. It is that of the pane and of the settings, at once; the commands and the ribbon's icon take it the next time Obsidian starts. What is written in your vault stays in Obsidian's language: the month in the path of a daily note, the names of the tasks folder and of the columns.
 - **Drawers:** the folders that sort your notes, each with its name, the letter on its cards and a colour given by its order. With none chosen, each folder at the root of the vault is a drawer.
 - **Shelves:** folders whose notes show on the desk. If their names start with a date, give its format to flag those past it.
 - **Pinned tabs:** folders with a tab of their own, each with its name.
 - **Header tabs:** every tab, to drag into the order you like, with a switch that hides it. The page of a hidden tab still opens from its command, from a link or from Back.
 - **Excluded folders:** left out of everything Kasten shows.
 
-![The settings of the vault: the name on the plate, and a pattern of excluded notes](docs/images/settings-vault.png)
+![The settings of the vault: the name on the plate, a pattern of excluded notes, the captures folder and the capture template](docs/images/settings-vault.png)
 
 - **Name on the plate:** written at the top of the pane, after KASTEN.
 - **Excluded notes:** patterns, one per line, for the notes a folder does not tell apart. `**/_template.md` leaves out every note of that name, `Work/*.draft.md` the drafts of one folder.
+- **Captures folder** and **Capture template:** where a new card goes, or a draft of the archivist you file, and the note it starts from. `{{title}}`, `{{date}}` and `{{time}}` are filled in as Obsidian's templates do, and the text comes after. Left empty, it goes where Obsidian puts new notes, with its text alone. The template is no card itself: Kasten leaves it out.
 
 ![The settings of the projects: their folder, the folder of their tasks, the templates, the columns, the two dates of the timeline, and the format of the dates](docs/images/settings-projects.png)
 
@@ -133,6 +182,10 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 - **Board columns:** those of every project whose note names none of its own. A task in the last one is done.
 - **Start** and **End on the timeline:** the two date properties a bar runs between, `start` and `due` unless you name others.
 - **Date format:** how your notes write a date in their properties, such as `DD-MM-YYYY`. Left empty, it is deduced from your notes, and shown in grey. `YYYY-MM-DD` is always read too. In the panel of a task, a date you change keeps the format it had, and a new one takes this format.
+
+![The settings of the tracking and of the timetable: a folder and the name of a tab for each](docs/images/settings-plugins.png)
+
+- **Tracking** and **Timetable:** the folder of each, and the name of its tab. Without a folder, there is no tab and nothing is read. For the timetable, also the name of its note, `Timetable` or `Emploi du temps` unless you give another.
 
 ![The settings of the activity: the program of git, and what it is used for](docs/images/settings-activity.png)
 
@@ -147,11 +200,11 @@ The settings of the archivist stay on this computer: they are not in your vault,
 - **Address**, **name** and **options of the local model:** for Ollama, `http://127.0.0.1:11434/v1/chat/completions` and the name of the model. The server has to accept requests from `app://obsidian.md`: Ollama does.
 - **Program that searches by meaning:** the whole path of an MCP server, its arguments, and the tool that searches. When it fails, the search goes by words.
 
-The rest comes from Obsidian: daily notes (Periodic Notes if you use it, else the core plugin), the templates folder, which is left out too, the language and the theme.
+The rest comes from Obsidian: daily notes (Periodic Notes if you use it, else the core plugin), the templates folder, which is left out too, the theme, and the language of what is written in the vault.
 
 ## What it reads, runs and writes
 
-- **Network:** none, unless you set up the archivist. It then sends your question, your **Instructions**, and the title, the path and an excerpt of up to eight notes, to the address of the local model you typed, or to Anthropic through `claude`, each time you ask, and at no other time. The plugin sends and downloads nothing else, and has no telemetry. What a model answers is drawn without its images, and its code is not run. Obsidian draws the text of a note in the panel as it does when the note is open: an image from the web in that note is loaded when its panel opens, and another plugin that draws in notes does so there too.
+- **Network:** none, unless you set up the archivist. It then sends your question, your **Instructions**, and the title, the path and an excerpt of up to eight notes, to the address of the local model you typed, or to Anthropic through `claude`, each time you ask, and at no other time. The plugin sends and downloads nothing else, and has no telemetry. An address you click in **Tracking** opens in your browser. What a model answers is drawn without its images, and its code is not run. Obsidian draws the text of a note in the panel as it does when the note is open: an image from the web in that note is loaded when its panel opens, and another plugin that draws in notes does so there too.
 - **Notes:** read through Obsidian, and indexed in memory only. The index is gone when Obsidian closes.
 - **Other files:** only their names, so that the registers do not take a linked image for a note to write.
 - **Obsidian's settings:** read through Obsidian too, in your vault's configuration folder (`.obsidian`, or the name you gave it), never written: `app.json`, `core-plugins.json`, `daily-notes.json`, `templates.json`, and the `data.json` of Periodic Notes and of Dataview.
@@ -173,7 +226,10 @@ The rest comes from Obsidian: daily notes (Periodic Notes if you use it, else th
 | **Create the Obsidian view** | The project's Bases file |
 | **Create a template for this project** | The template's note, and a link to it in the project's note |
 | **Create** the general template | Its note, in the projects folder |
-| **File it**, under a draft of the archivist | A note with that title and that text, where Obsidian puts new notes |
+| Choose a status in **Tracking** | The `status` of its note, and a dated line in its `history` |
+| **Create the timetable** | Its note, with an empty table, in the folder you chose |
+| Add, change, drag, delete or undo a slot of **Timetable** | The rows of the table it touches |
+| **File it**, in the dialog of a new card or under a draft of the archivist | A note with that title and that text, from the capture template if you chose one, in the captures folder or where Obsidian puts new notes |
 
 Creating never writes over a file that is there. Changing a note touches only the lines of these properties, and leaves the rest as you wrote it.
 

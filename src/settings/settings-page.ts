@@ -4,13 +4,15 @@ import type { GitProgram } from '../activity/git-program';
 import { activityGroup } from './activity-group';
 import { archivistGroup } from './archivist-group';
 import type { OwnSettings } from './own-settings';
+import type { SettingsMessages } from './messages';
+import { pluginGroups, type PluginGroupsOptions } from './plugins-group';
 import { projectsGroup, type ProjectsGroupOptions } from './projects-group';
 import { drawerFrom, pinnedFrom, RefusedSetting, shelfFrom, valueOrRefusal, type ShelfInput } from './setting-rules';
 import type { SettingsStore } from './settings-store';
 import { vaultGroup } from './vault-group';
 import { tabsList, type TabsListOptions } from './tabs-list';
 
-export interface SettingsPageOptions extends ProjectsGroupOptions, TabsListOptions {
+export interface SettingsPageOptions extends ProjectsGroupOptions, PluginGroupsOptions, TabsListOptions {
   /** Both kept apart from the store: they stay on this computer. */
   choices: ArchivistChoicesStore;
   gitProgram: GitProgram;
@@ -38,9 +40,11 @@ export interface TextField {
  */
 export function settingsPage(options: SettingsPageOptions) {
   const { store, messages } = options;
-  const refused = store.refused.length > 0 ? [{ name: messages.refused, desc: store.refused.join('\n') }] : [];
+  const reasons = store.refusals.map(({ place, setting }) => `${place}: ${setting.reasonIn(messages)}`);
+  const refused = reasons.length > 0 ? [{ name: messages.refused, desc: reasons.join('\n') }] : [];
   return [
     ...refused,
+    languageRow(messages),
     orderedList(options, {
       list: 'drawers',
       texts: { heading: messages.drawers, emptyState: messages.drawersEmpty, add: messages.addDrawer },
@@ -59,11 +63,19 @@ export function settingsPage(options: SettingsPageOptions) {
     excludedList(options),
     vaultGroup(options),
     projectsGroup(options),
+    ...pluginGroups(options),
     activityGroup(options),
     archivistGroup(options),
     { name: messages.fromObsidian, desc: messages.fromObsidianHint },
   ];
 }
+
+/** First, for who does not read the language they find. */
+const languageRow = (messages: SettingsMessages) => ({
+  name: messages.language,
+  desc: messages.languageHint,
+  control: { type: 'dropdown' as const, key: 'language' as const, options: messages.languages },
+});
 
 /** The lists whose entries are a folder with a name. */
 type NamedList = 'drawers' | 'shelves' | 'pinned';

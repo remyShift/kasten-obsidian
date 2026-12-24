@@ -2,7 +2,7 @@
 
 The pane showed Kasten's six pages in a fixed order, then the pinned folders (0018). The settings tab now lists every tab, to drag into place and to switch off, as on the site (Kasten's ADR 0032), whose own code arranges them. `data.json` holds the same thing as its config: `tabs`, with the names of the tabs in `order` and in `hidden`.
 
-A page's tab is named after it (`desk`, `drawer`, `corkboard`, `projects`, `archivist`, `registers`), and a pinned one after its folder (`pinned:Work/Clients`). A name says what the tab is, so renaming it or unpinning another leaves it in place. `plugin:` is kept for the tabs of Kasten's plugins, which the site names so.
+A page's tab is named after it (`desk`, `drawer`, `corkboard`, `projects`, `archivist`, `registers`), and a pinned one after its folder (`pinned:Work/Clients`). A name says what the tab is, so renaming it or unpinning another leaves it in place. A tab of Kasten's plugins is named after it, `plugin:tracking` or `plugin:timetable` (0023), as on the site.
 
 Hiding a tab takes it off the header and nothing else. Its page still opens from its command, from a link, from Back, or in a tab left on it, and no tab is then the current one. All of them can be hidden: the plate still leads to the desk, and the settings are Obsidian's.
 

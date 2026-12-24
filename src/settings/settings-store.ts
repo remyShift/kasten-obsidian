@@ -1,9 +1,8 @@
-import type { SettingsMessages } from './messages';
 import { NO_OWN_SETTINGS, readOwnSettings, type OwnSettings, type ReadSettings } from './own-settings';
+import type { Refusal } from './saved-values';
 import { isRecord } from './setting-rules';
 
 interface SettingsStoreOptions {
-  messages: SettingsMessages;
   save: (saved: object) => Promise<void>;
   /** Called once new settings are in force, whether they come from the page or from the file. */
   apply: () => void;
@@ -14,7 +13,7 @@ export class SettingsStore {
   readonly #options: SettingsStoreOptions;
   readonly #listeners = new Map<string, () => void>();
   #saved: unknown = null;
-  #read: ReadSettings = { settings: NO_OWN_SETTINGS, refused: [] };
+  #read: ReadSettings = { settings: NO_OWN_SETTINGS, refusals: [] };
 
   constructor(options: SettingsStoreOptions) {
     this.#options = options;
@@ -24,8 +23,8 @@ export class SettingsStore {
     return this.#read.settings;
   }
 
-  get refused(): string[] {
-    return this.#read.refused;
+  get refusals(): Refusal[] {
+    return this.#read.refusals;
   }
 
   /**
@@ -42,14 +41,14 @@ export class SettingsStore {
   /** Takes what the file holds, when the plugin starts or when a sync has written it. */
   load(saved: unknown): void {
     this.#saved = saved;
-    this.#read = readOwnSettings(saved, this.#options.messages);
+    this.#read = readOwnSettings(saved);
   }
 
   /** Keeps the keys of the file a later version may have written. */
   change(changes: Partial<OwnSettings>): Promise<void> {
     const settings = { ...this.#read.settings, ...changes };
     this.#saved = { ...(isRecord(this.#saved) && this.#saved), ...settings };
-    this.#read = { settings, refused: [] };
+    this.#read = { settings, refusals: [] };
     for (const listener of this.#listeners.values()) listener();
     this.#options.apply();
     return this.#options.save(this.#saved as object);

@@ -49,7 +49,7 @@ export function vaultFile(vault: Vault, file: TFile): VaultFile {
   };
 }
 
-/** The vault's folder on this computer: for git alone, since the plugin opens no file (docs/adr/0009, 0022). */
+/** The vault's folder on this computer: for git alone, since the plugin opens no file (docs/adr/0009, 0024). */
 export const folderOf = ({ adapter }: Vault): string | null =>
   adapter instanceof FileSystemAdapter ? adapter.getBasePath() : null;
 
@@ -60,5 +60,4 @@ export const localDevice = (app: App): Device => ({
 });
 
 /** Where Obsidian's settings put a new note. "Beside the current file" is the top of the vault: a Kasten tab has none. */
-export const newNoteFolder = ({ fileManager }: App, fileName: string): string =>
-  fileManager.getNewFileParent('', fileName).path;
+export const newNoteFolder = ({ fileManager }: App): string => fileManager.getNewFileParent('').path;

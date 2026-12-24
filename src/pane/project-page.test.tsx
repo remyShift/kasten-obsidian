@@ -7,8 +7,8 @@ import { BATCH_DELAY_MS, type LiveIndex } from '../live-index/live-index';
 import type { FakeVault } from '../testing/fake-vault';
 import { layNothingOut } from '../testing/layout';
 import { NO_OWN_SETTINGS } from '../settings/own-settings';
+import { archivistOf, filingIn } from '../testing/archivist';
 import { noGit } from '../testing/no-git';
-import { archivistOf } from '../testing/archivist';
 import { liveVault } from '../testing/live-vault';
 import type { OwnSettings } from '../settings/own-settings';
 import { NO_TEXTS } from '../testing/no-texts';
@@ -79,8 +79,10 @@ async function opened(page: Page = BOARD, language: Language = 'en', { notes = {
     ...live.projects,
     ...links,
     archivist: archivistOf(live.projects),
+    fileCard: filingIn(live.projects),
     keepPage: () => {},
     gitHistory: noGit(),
+    openLink: () => {},
     ownSettings: () => NO_OWN_SETTINGS,
     ...ofThePanel,
   });
@@ -274,17 +276,6 @@ describe("a project's header", () => {
 });
 
 describe('the dialog of the columns', () => {
-  // jsdom has no modal dialog.
-  beforeEach(() => {
-    HTMLDialogElement.prototype.showModal = function showModal() {
-      this.open = true;
-    };
-    HTMLDialogElement.prototype.close = function close() {
-      this.open = false;
-      this.dispatchEvent(new Event('close'));
-    };
-  });
-
   const openDialog = async () => {
     await act(async () => void fireEvent.click(drawn().getByRole('button', { name: 'Columns' })));
     return within(drawn().getByRole('dialog'));

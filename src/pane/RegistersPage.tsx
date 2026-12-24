@@ -19,7 +19,7 @@ interface RegistersPageProps {
   gitHistory: GitHistory;
 }
 
-/** The statistics of the vault. Its days count the notes changed when git tells them, else those created (docs/adr/0022). */
+/** The statistics of the vault. Its days count the notes changed when git tells them, else those created (docs/adr/0024). */
 export function RegistersPage({ index, language, files, gitHistory }: RegistersPageProps) {
   const page = useRef<HTMLDivElement>(null);
   const { days, trouble } = useGitDays(gitHistory, language);

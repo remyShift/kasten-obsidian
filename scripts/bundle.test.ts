@@ -4,7 +4,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { bundlePlugin, type Bundle } from './bundle.ts';
 import { ROOT } from './paths.ts';
 
-const MAX_SIZE_KB = 650;
+/** What it is made of is in docs/adr/0023. */
+const MAX_SIZE_KB = 720;
 
 let bundle: Bundle;
 let inputs: string[];
@@ -50,7 +51,7 @@ describe('the bundle', () => {
     expect(bundled().filter((path) => /node_modules\/next\/|\/authoring\/writer\.ts$/.test(path))).toEqual([]);
   });
 
-  it('asks for nothing that reads a file, and starts programs for the archivist and git alone (docs/adr/0009, 0019, 0022)', () => {
+  it('asks for nothing that reads a file, and starts programs for the archivist and git alone (docs/adr/0009, 0019, 0024)', () => {
     const asked = new Set([...bundle.code.matchAll(/\brequire\("([^"]+)"\)/g)].map(([, name]) => name));
     const allowed = ['node:child_process', 'node:path', 'node:sqlite', 'node:util', 'obsidian'];
     expect([...asked].toSorted()).toEqual(allowed);
@@ -59,15 +60,8 @@ describe('the bundle', () => {
     );
     const files = starting.map(([path]) => path.split('/src/').at(-1));
     expect(files.toSorted()).toEqual([
-      ...['archivist/claude-answerer.ts', 'archivist/mcp-client.ts', 'src/activity/git-history.ts'],
-      // Kasten's, taken for `parseGitLog`: what starts git there is left out, as the next test says.
-      'vault-index/activity.ts',
+      ...['archivist/claude-answerer.ts', 'archivist/mcp-client.ts', 'vault-index/git-history.ts'],
     ]);
-  });
-
-  it('starts git by the whole path the user named, never by its name (docs/adr/0022)', () => {
-    expect(bundle.code).not.toMatch(/["'`]git["'`]/);
-    expect(bundle.code).toContain('rev-parse');
   });
 
   it('runs no code made from text (docs/adr/0009)', () => {
@@ -92,6 +86,13 @@ describe('the bundle', () => {
     const drawn = bundled().flatMap((path) => /\/kasten\/src\/(features\/[^/]+)\/[^/]+\.tsx$/.exec(path)?.[1] ?? []);
     expect(drawn).not.toEqual([]);
     expect([...new Set(drawn)].filter((folder) => !styled.includes(`/src/${folder}'`))).toEqual([]);
+  });
+
+  it("has the classes of Kasten's two plugins in the pane's stylesheet, and none of the words of their tests", () => {
+    const styled = readFileSync(join(ROOT, 'scripts/pane-tailwind.pcss'), 'utf8');
+    const plugins = new Set(bundled().flatMap((path) => /@kasten-plugins\/([^/]+)\/src\//.exec(path)?.[1] ?? []));
+    expect([...plugins].toSorted()).toEqual(['timetable', 'tracking']);
+    for (const plugin of plugins) expect(styled).toContain(`@kasten-plugins/${plugin}/src'`);
   });
 
   it('stays small', () => {

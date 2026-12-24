@@ -7,13 +7,13 @@ import { BATCH_DELAY_MS, type LiveIndex } from '../live-index/live-index';
 import type { GitHistory, GitSnapshot } from '../activity/git-history';
 import type { FakeVault } from '../testing/fake-vault';
 import { layOutByHand, type Layout } from '../testing/layout';
-import { archivistOf } from '../testing/archivist';
+import { archivistOf, filingIn } from '../testing/archivist';
 import { liveVault } from '../testing/live-vault';
 import { NO_OWN_SETTINGS, type OwnSettings } from '../settings/own-settings';
 import { noGit } from '../testing/no-git';
 import { NO_TEXTS } from '../testing/no-texts';
 import { mountPane, type MountedPane } from './mount-pane';
-import { DESK, drawerOn, pinnedOn, REGISTERS, type Page } from './pages';
+import { ARCHIVIST, DESK, drawerOn, pinnedOn, REGISTERS, type Page } from './pages';
 
 const NOW = new Date('2026-12-16T09:05');
 const NOTES = {
@@ -67,6 +67,7 @@ async function opened(page: Page, { language = 'en', own, gitHistory = noGit() }
     language,
     ...live.projects,
     archivist: archivistOf(live.projects),
+    fileCard: filingIn(live.projects),
     keepPage: () => {},
     texts: NO_TEXTS,
     followDialog: () => () => {},
@@ -75,6 +76,7 @@ async function opened(page: Page, { language = 'en', own, gitHistory = noGit() }
     askToDelete: () => Promise.resolve(false),
     openTodaysDaily: () => Promise.resolve(),
     gitHistory,
+    openLink: () => {},
     ownSettings: () => ({ ...NO_OWN_SETTINGS, ...own }),
     openSettings: () => {},
     openNote,
@@ -99,9 +101,40 @@ const settled = () =>
   });
 
 const tabsShown = () =>
-  within(drawn().getByRole('navigation', { name: 'Sections' }))
+  within(drawn().getByRole('navigation', { name: /Sections|Rubriques/ }))
     .queryAllByRole('link')
     .map((tab) => tab.textContent);
+
+describe('a new card', () => {
+  const dialog = () => within(drawn().getByRole('dialog', { name: 'New card' }));
+  const press = (button: HTMLElement) => act(async () => void fireEvent.click(button));
+  const type = (field: string, value: string) =>
+    act(() => void fireEvent.change(dialog().getByRole('textbox', { name: field }), { target: { value } }));
+  const file = () => press(dialog().getByRole('button', { name: 'File it' }));
+
+  it('is written from the header of any page, then opens from its link, which closes the dialog', async () => {
+    await opened(REGISTERS);
+    await press(drawn().getByRole('button', { name: '+ new card' }));
+    type('Title', 'Why cards?');
+    type('Text', 'They move.');
+    await file();
+    expect(files.contents['Inbox/Why cards.md']).toBe('They move.');
+    await press(dialog().getByRole('link', { name: 'Inbox/Why cards.md' }));
+    expect(openNote).toHaveBeenCalledExactlyOnceWith('Inbox/Why cards.md', expect.anything());
+    expect(drawn().queryByRole('dialog')).toBeNull();
+  });
+
+  it('is written over the page shown when the command asks, and says why it was not filed', async () => {
+    await opened(REGISTERS);
+    act(() => pane.writeCard());
+    type('Title', '??');
+    await file();
+    expect(dialog().getByRole('alert')).toBeTruthy();
+    expect(openPage).not.toHaveBeenCalled();
+    await press(dialog().getByRole('button', { name: 'Cancel' }));
+    expect(drawn().queryByRole('dialog')).toBeNull();
+  });
+});
 
 describe('the tabs of the pane', () => {
   it("are the site's, in its order, without what Obsidian already has", async () => {
@@ -164,6 +197,27 @@ describe('the tabs of the pane', () => {
     expect(tabsShown()).toEqual([]);
     fireEvent.click(drawn().getByRole('link', { name: /KASTEN/ }));
     expect(openPage).toHaveBeenCalledExactlyOnceWith(DESK, expect.anything());
+  });
+});
+
+describe('the language of the pane', () => {
+  it('changes where it is, its dates with it', async () => {
+    await opened(DESK, { own: { tabs: { order: [], hidden: ['corkboard'] } } });
+    expect(drawn().getByText('DAILY · 12/16/2026')).toBeTruthy();
+    act(() => pane.speak('fr'));
+    expect(drawn().getByText('DAILY · 16/12/2026')).toBeTruthy();
+    expect(tabsShown()).toEqual(['Le bureau', 'Le tiroir', 'Les projets', "L'archiviste", 'Les registres']);
+    act(() => pane.speak('en'));
+    expect(tabsShown()[0]).toBe('The desk');
+  });
+
+  it('leaves what is being typed as it was', async () => {
+    await opened(ARCHIVIST);
+    const question = () => drawn().getByRole<HTMLTextAreaElement>('textbox');
+    fireEvent.change(question(), { target: { value: 'Who made it?' } });
+    act(() => pane.speak('fr'));
+    expect(question().value).toBe('Who made it?');
+    expect(drawn().getByRole('button', { name: 'Demander' })).toBeTruthy();
   });
 });
 

@@ -74,6 +74,13 @@ export function folderFrom(value: unknown, taken: string[]): string {
   return path;
 }
 
+/** The path of a note; empty when there is none. */
+export function templateFrom(value: unknown): string {
+  const path = textOf(value).normalize('NFC');
+  if (path && !vaultSegments(path)) throw new RefusedSetting((messages) => messages.noSuchNote(path));
+  return path;
+}
+
 export function labelFrom(value: unknown, taken: string[]): string {
   const label = textOf(value);
   if (!label) throw new RefusedSetting((messages) => messages.noLabel);

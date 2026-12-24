@@ -109,7 +109,7 @@ test("the pane follows Obsidian's theme", async () => {
 test('the pane follows its own width, not the window', async () => {
   const onOneRow = async () => {
     const tops = await Promise.all(
-      [pane().locator('form'), card('DAILY ·')].map((shown) =>
+      [pane().locator('form', { hasText: 'QUESTION CARD' }), card('DAILY ·')].map((shown) =>
         shown.evaluate((node) => node.getBoundingClientRect().top),
       ),
     );
@@ -430,8 +430,8 @@ test('the settings give drawers, shelves, pinned tabs and excluded folders, refu
   await list('Pinned tabs').getByLabel('Name').fill('Loose ends');
   await expect(list('Header tabs').locator('.setting-item').last()).toContainText('Loose ends');
   // Tall enough for every list.
-  await settings.setViewportSize({ width: 900, height: 1060 });
-  await list('Drawers').scrollIntoViewIfNeeded();
+  await settings.setViewportSize({ width: 900, height: 1190 });
+  await settings.getByText('Language', { exact: true }).scrollIntoViewIfNeeded();
   await settings.screenshot({ path: join(CAPTURES, 'settings.png') });
 
   await expect(card('MOST CITED').getByRole('listitem').first()).toContainText('WCard catalogue');

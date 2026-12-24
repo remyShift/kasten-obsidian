@@ -1,5 +1,7 @@
+import { isDeepStrictEqual } from 'node:util';
 import { parseScope, type Scope } from '@/features/corkboard/corkboard-data';
 import type { ProjectView } from '@/features/projects/projects-host';
+import { isPluginId, type PluginId } from '../settings/plugin-choices';
 import { isRecord } from '../settings/setting-rules';
 
 /** What the Kasten tab shows. Obsidian keeps it as the tab's state, in its history and from one session to the next. */
@@ -11,7 +13,8 @@ export type Page =
   | ProjectPlace
   | ArchivistPlace
   | { page: 'registers' }
-  | PinnedPlace;
+  | PinnedPlace
+  | PluginPlace;
 
 export interface DrawerPlace {
   page: 'drawer';
@@ -25,6 +28,12 @@ export interface PinnedPlace {
   tab: string;
   /** The one shown: the tab's, or one under it. */
   folder: string;
+}
+
+/** A page of one of Kasten's official plugins. Its folder is in the settings. */
+export interface PluginPlace {
+  page: 'plugin';
+  id: PluginId;
 }
 
 export interface CorkboardPlace extends Scope {
@@ -59,6 +68,7 @@ export const CORKBOARD: CorkboardPlace = { page: 'corkboard', by: 'links', depth
 
 export const drawerOn = (folder: string): DrawerPlace => ({ page: 'drawer', folder });
 export const pinnedOn = (tab: string, folder = tab): PinnedPlace => ({ page: 'pinned', tab, folder });
+export const pluginOn = (id: PluginId): PluginPlace => ({ page: 'plugin', id });
 export const corkboardOn = (centre: string): CorkboardPlace => ({ ...CORKBOARD, centre });
 export const questionOn = (question: string): ArchivistPlace => ({ page: 'archivist', question });
 export const answerOn = (answer: number): ArchivistPlace => ({ page: 'archivist', answer });
@@ -70,12 +80,16 @@ export function pageFrom(state: unknown): Page {
   if (state.page === 'registers') return REGISTERS;
   if (state.page === 'drawer') return drawerOn(typeof state.folder === 'string' ? state.folder : '');
   if (state.page === 'pinned') return pinnedFrom(state);
+  if (state.page === 'plugin') return isPluginId(state.id) ? pluginOn(state.id) : DESK;
   if (state.page === 'corkboard') return corkboardFrom(state);
   if (state.page === 'archivist') return archivistFrom(state);
-  if (state.page !== 'project' || typeof state.name !== 'string' || !state.name) return DESK;
-  const place: ProjectPlace = { page: 'project', name: state.name, view: 'board' };
-  if (state.view === 'timeline') place.view = 'timeline';
-  if (typeof state.peek === 'string' && state.peek) place.peek = state.peek;
+  return state.page === 'project' ? projectFrom(state) : DESK;
+}
+
+function projectFrom({ name, view, peek }: Record<string, unknown>): Page {
+  if (typeof name !== 'string' || !name) return DESK;
+  const place: ProjectPlace = { page: 'project', name, view: view === 'timeline' ? 'timeline' : 'board' };
+  if (typeof peek === 'string' && peek) place.peek = peek;
   return place;
 }
 
@@ -99,17 +113,10 @@ function corkboardFrom(state: Record<string, unknown>): CorkboardPlace {
 /** As the site reads it in an address, where everything is text. */
 const textOf = (value: unknown) => (typeof value === 'string' || typeof value === 'number' ? String(value) : undefined);
 
-export function samePage(one: Page, other: Page): boolean {
-  if (one.page === 'project' && other.page === 'project')
-    return one.name === other.name && one.view === other.view && one.peek === other.peek;
-  if (one.page === 'drawer' && other.page === 'drawer') return one.folder === other.folder;
-  if (one.page === 'pinned' && other.page === 'pinned') return one.tab === other.tab && one.folder === other.folder;
-  if (one.page === 'corkboard' && other.page === 'corkboard')
-    return one.centre === other.centre && one.by === other.by && one.depth === other.depth;
-  if (one.page === 'archivist' && other.page === 'archivist')
-    return one.question === other.question && one.answer === other.answer;
-  return one.page === other.page;
-}
+export const samePage = (one: Page, other: Page): boolean => isDeepStrictEqual(named(one), named(other));
+
+/** Without the fields it leaves empty. */
+const named = (page: Page) => Object.fromEntries(Object.entries(page).filter(([, value]) => value !== undefined));
 
 /** What the panel opens beside: it stays as far down as it was when a note opens there, or closes. */
 export function withoutPanel(page: Page): Page {

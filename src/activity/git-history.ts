@@ -1,7 +1,5 @@
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import { programEnvironment } from '@/archivist/program-environment';
-import { parseGitLog } from '@/vault-index/activity';
+import { readGitActivity, readGitCreations, readGitHead } from '@/vault-index/git-history';
 import type { GitProgram } from './git-program';
 
 /** The notes counted per local day (`YYYY-MM-DD`), as Kasten's pages take them. */
@@ -27,7 +25,7 @@ export interface GitHistoryOptions {
 }
 
 /**
- * What the vault's git history counts, read by the program the user named and by no other (docs/adr/0022). Nothing is
+ * What the vault's git history counts, read by the program the user named and by no other (docs/adr/0024). Nothing is
  * started while there is none. The history is read once per commit, apart from Obsidian's thread.
  */
 export class GitHistory {
@@ -93,16 +91,19 @@ export class GitHistory {
     try {
       const folder = this.#options.vaultFolder();
       if (folder === null) throw new Error('The vault is not a folder of this computer');
-      const git = gitIn(folder, command, signal);
+      const options = optionsOf(command, signal);
       const former = this.#head;
       // Until it answers: a repository gone then back would otherwise look already read.
       this.#head = null;
-      const head = await git(['rev-parse', 'HEAD']);
+      const head = await readGitHead(folder, options);
       if (signal.aborted) return;
       this.#head = head;
       if (head === former) return;
-      const [activity, creations] = await Promise.all([git(log('--no-renames')), git(log('-M', '--diff-filter=A'))]);
-      if (!signal.aborted) this.#publish({ days: daysOf(activity, creations), problem: null });
+      const [activity, creations] = await Promise.all([
+        readGitActivity(folder, options),
+        readGitCreations(folder, options),
+      ]);
+      if (!signal.aborted) this.#publish({ days: { activity, creations }, problem: null });
     } catch (error) {
       if (!signal.aborted) this.#publish({ days: null, problem: reasonOf(error) });
     }
@@ -114,49 +115,22 @@ export class GitHistory {
   }
 }
 
-const daysOf = (activity: string, creations: string): GitDays => ({
-  activity: parseGitLog(activity),
-  creations: parseGitLog(creations),
-});
-
-/** What `parseGitLog` reads. A moved note is not one created, whatever the user's own settings of git say. */
-const log = (...filter: string[]) => [
-  ...['log', '--name-only', '--format=@%ad', '--date=short', '--no-ext-diff', '--no-textconv'],
-  ...['--no-show-signature', ...filter, '--', '.'],
-];
-
-/**
- * A repository has settings of its own, which can name programs for git to start and addresses for it to fetch from:
- * these leave it none (docs/adr/0022).
- */
-const HARMLESS = [
-  'core.quotepath=false',
-  'core.fsmonitor=false',
-  'log.showSignature=false',
-  'protocol.allow=never',
-  'safe.bareRepository=explicit',
-].flatMap((setting) => ['-c', setting]);
-
 const SECOND_MS = 1000;
 const TIMEOUT_MS = 30_000;
 /** Some 60,000 commits. Counting them holds Obsidian's thread: 7 ms for 10,000, 38 ms for 50,000. */
 const MAX_OUTPUT_BYTES = 16_000_000;
 
-const run = promisify(execFile);
-
-function gitIn(folder: string, command: string, signal: AbortSignal) {
-  const options = { env: environment(command), signal, timeout: TIMEOUT_MS, maxBuffer: MAX_OUTPUT_BYTES };
-  return async (args: string[]) => {
-    const { stdout } = await run(command, ['-C', folder, '--no-pager', ...HARMLESS, ...args], options);
-    return stdout.trim();
-  };
-}
+/** Always with the program: without one, Kasten starts the `git` of the `PATH` (docs/adr/0024). */
+const optionsOf = (program: string, signal: AbortSignal) => ({
+  ...{ program, signal, env: environment(program) },
+  ...{ timeoutMs: TIMEOUT_MS, maxBytes: MAX_OUTPUT_BYTES },
+});
 
 /** Without what a program that started Obsidian may have told git: another repository, for one. */
 function environment(command: string): NodeJS.ProcessEnv {
   const kept = Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_'));
   const env = programEnvironment(command, Object.fromEntries(kept));
-  return { ...env, GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0', GIT_NO_LAZY_FETCH: '1' };
+  return { ...env, GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' };
 }
 
 /** What git said, when it said something. */

@@ -1,5 +1,6 @@
 import { ItemView, Keymap, Scope, type ViewState, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
-import type { PaneMessages } from '../pane/messages';
+import type { Language } from '@/shared/i18n/language';
+import { paneMessagesFor } from '../pane/messages';
 import { mountPane, type MountedPane } from '../pane/mount-pane';
 import { pageFrom, samePage, type Page } from '../pane/pages';
 import paneCss from '../pane/pane.css';
@@ -11,7 +12,7 @@ export const VIEW_TYPE = 'kasten-desk';
 export const ICON = 'archive';
 
 /** What every tab draws with; each opens its pages and follows its panel itself. */
-export type TabProps = Omit<PaneProps, 'openPage' | 'followPanel' | 'keepPage'>;
+export type TabProps = Omit<PaneProps, 'language' | 'openPage' | 'followPanel' | 'keepPage'>;
 
 export const tabOn = (page: Page): ViewState => ({ type: VIEW_TYPE, state: { ...page }, active: true });
 
@@ -25,7 +26,7 @@ export class KastenView extends ItemView {
 
   constructor(
     leaf: WorkspaceLeaf,
-    private readonly content: { pane: TabProps; messages: PaneMessages; comeBack: () => void },
+    private readonly content: { pane: TabProps; language: () => Language; comeBack: () => void },
   ) {
     super(leaf);
   }
@@ -35,12 +36,26 @@ export class KastenView extends ItemView {
     return this.panel.mayLeave();
   }
 
+  /** The language chosen in the settings has changed. */
+  speak() {
+    this.pane?.speak(this.content.language());
+  }
+
+  /** Over the page the tab is on, which stays as it is. */
+  writeCard() {
+    this.pane?.writeCard();
+  }
+
+  private get messages() {
+    return paneMessagesFor(this.content.language());
+  }
+
   override getViewType() {
     return VIEW_TYPE;
   }
 
   override getDisplayText() {
-    return this.page?.page === 'project' ? this.page.name : this.content.messages.name;
+    return this.page?.page === 'project' ? this.page.name : this.messages.name;
   }
 
   override getIcon() {
@@ -71,6 +86,7 @@ export class KastenView extends ItemView {
     const pane = mountPane(host, {
       css: paneCss,
       ...this.content.pane,
+      language: this.content.language(),
       followPanel: this.panel.follow,
       openPage: (page, event) => void this.openPage(page, event),
       openNote: (path, event) => void this.openNote(path, event),
@@ -111,7 +127,7 @@ export class KastenView extends ItemView {
   }
 
   private async askToLeave() {
-    const { leaveUnsaved, stay, leave } = this.content.messages;
+    const { leaveUnsaved, stay, leave } = this.messages;
     await this.app.workspace.revealLeaf(this.leaf);
     return askToLeave(this.app, { question: leaveUnsaved, stay, leave });
   }

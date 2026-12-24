@@ -117,6 +117,17 @@ describe("the vault's git history", () => {
     expect(history.getSnapshot()).toEqual({ days: null, problem: null });
   });
 
+  it('is read by the program named, never by the git of the PATH', async () => {
+    repository();
+    const named = traced(`exec "${GIT}" "$@"`);
+    mkdirSync(join(folder, 'bin'));
+    writeFileSync(join(folder, 'bin/git'), `#!/bin/sh\necho found >> "${join(folder, 'found')}"\n`, { mode: 0o755 });
+    vi.stubEnv('PATH', `${join(folder, 'bin')}:${process.env.PATH}`);
+    expect((await readWith(named.command)).days).not.toBeNull();
+    expect(named.starts()).toHaveLength(3);
+    expect(existsSync(join(folder, 'found'))).toBe(false);
+  });
+
   it('is read again after a commit only', async () => {
     repository();
     const { command, starts } = traced(`exec "${GIT}" "$@"`);

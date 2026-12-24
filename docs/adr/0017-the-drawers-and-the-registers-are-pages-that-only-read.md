@@ -1,6 +1,6 @@
 # The drawers and the registers are pages that only read
 
-> Since 0022, the calendar stamps the days notes were changed, from the history of git, once the user names its program.
+> Since 0024, the calendar stamps the days notes were changed, from the history of git, once the user names its program.
 
 The tab gains two pages, in the site's order: the drawers after the desk, the registers at the end. They draw Kasten's `Drawer` and `Registers`, which take their links and what a day counts from their caller (its ADR 0044). They write nothing.
 
