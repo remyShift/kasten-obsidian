@@ -41,6 +41,11 @@ export class KastenView extends ItemView {
     this.pane?.speak(this.content.language());
   }
 
+  /** Over the page the tab is on, which stays as it is. */
+  writeCard() {
+    this.pane?.writeCard();
+  }
+
   private get messages() {
     return paneMessagesFor(this.content.language());
   }

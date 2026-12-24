@@ -10,7 +10,7 @@ A program is named by its whole path. An app opened from the Dock does not have 
 
 What a model writes is drawn by `AnswerText`, which makes elements of the markdown models write, and never by Obsidian, unlike the text of a note (0013). Obsidian hands each block of code to the plugin that asked for its language: a note could have the model write a `dataviewjs` block, which would then run. An image is only its text, since its address could carry a note out. A link out of the vault is followed by a click alone.
 
-The page is `{ page: 'archivist' }`, with the question to write in the form or the number of an answer (0011). A question being asked is kept in the tab without going to another page, and then its answer in its place, so that Back, a restart and a duplicated tab find the answer once there is one. "File it" creates the note where Obsidian's settings put new ones (0010).
+The page is `{ page: 'archivist' }`, with the question to write in the form or the number of an answer (0011). A question being asked is kept in the tab without going to another page, and then its answer in its place, so that Back, a restart and a duplicated tab find the answer once there is one. "File it" creates the note in the captures folder of the settings, else where Obsidian puts new ones, from the capture template when there is one (0010).
 
 ## Considered Options
 

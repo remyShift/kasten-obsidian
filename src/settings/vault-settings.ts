@@ -46,6 +46,8 @@ export async function readVaultSettings(
     shelves: own.shelves,
     projects: projectsConfig(own),
     tabs: own.tabs,
+    ...(own.captureFolder && { captureFolder: own.captureFolder }),
+    ...(own.captureTemplate && { captureTemplate: own.captureTemplate }),
     ...(own.dateFormat && { dateFormat: own.dateFormat }),
   };
   return resolveSettings(config, NO_FOLDER, await obsidianSettingsFrom(readConfigFile));

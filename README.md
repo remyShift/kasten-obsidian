@@ -19,6 +19,12 @@ The desk follows the vault as you write. A click opens a note in the desk's own 
 
 Open it from the ribbon, or with the command **Kasten: Open the desk**. The command **Kasten: Read the whole vault again** starts its index afresh.
 
+## A new card
+
+![The dialog of a new card in an Obsidian tab, over the desk: a title, a text, and the button that files it](docs/images/new-card.png)
+
+**+ new card**, at the top of every page, or the command **Kasten: Write a new card**, takes a title and a text, and makes a note of them in your [captures folder](#settings). The dialog then links to it, and is ready for the next one.
+
 ## The drawers
 
 ![The drawers in an Obsidian tab: a tab for each folder of the vault, and the notes of the open one as cards in columns](docs/images/drawer.png)
@@ -121,10 +127,11 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 - **Header tabs:** every tab, to drag into the order you like, with a switch that hides it. The page of a hidden tab still opens from its command, from a link or from Back.
 - **Excluded folders:** left out of everything Kasten shows.
 
-![The settings of the vault: the name on the plate, and a pattern of excluded notes](docs/images/settings-vault.png)
+![The settings of the vault: the name on the plate, a pattern of excluded notes, the captures folder and the capture template](docs/images/settings-vault.png)
 
 - **Name on the plate:** written at the top of the pane, after KASTEN.
 - **Excluded notes:** patterns, one per line, for the notes a folder does not tell apart. `**/_template.md` leaves out every note of that name, `Work/*.draft.md` the drafts of one folder.
+- **Captures folder** and **Capture template:** where a new card goes, or a draft of the archivist you file, and the note it starts from. `{{title}}`, `{{date}}` and `{{time}}` are filled in as Obsidian's templates do, and the text comes after. Left empty, it goes where Obsidian puts new notes, with its text alone. The template is no card itself: Kasten leaves it out.
 
 ![The settings of the projects: their folder, the folder of their tasks, the templates, the columns, the two dates of the timeline, and the format of the dates](docs/images/settings-projects.png)
 
@@ -170,7 +177,7 @@ The rest comes from Obsidian: daily notes (Periodic Notes if you use it, else th
 | **Create the Obsidian view** | The project's Bases file |
 | **Create a template for this project** | The template's note, and a link to it in the project's note |
 | **Create** the general template | Its note, in the projects folder |
-| **File it**, under a draft of the archivist | A note with that title and that text, where Obsidian puts new notes |
+| **File it**, in the dialog of a new card or under a draft of the archivist | A note with that title and that text, from the capture template if you chose one, in the captures folder or where Obsidian puts new notes |
 
 Creating never writes over a file that is there. Changing a note touches only the lines of these properties, and leaves the rest as you wrote it.
 

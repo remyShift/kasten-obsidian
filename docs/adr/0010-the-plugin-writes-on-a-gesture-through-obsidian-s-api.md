@@ -15,7 +15,7 @@ The plugin wrote one thing in the vault, today's daily (0005). It now shows the 
 | "Create the Obsidian view" | The project's Bases file |
 | "Create a template for this project" | The template's note, and the link to it in the project's note |
 | "Create" the general template | Its note, at the root of the projects folder |
-| "File it", under a draft of the archivist | A note with that title and that text, where Obsidian puts new notes (0019) |
+| "File it", in the dialog of a new card or under a draft of the archivist (0019) | A note with that title and that text, from the capture template when there is one, in the captures folder or where Obsidian puts new notes (0006) |
 
 What is written, and what is refused, is decided by Kasten's own authoring (its ADR 0040), the same as on the site. It reaches the vault through a `VaultAccess`, which `src/vault-access/vault-access.ts` makes of a few calls to Obsidian given by `src/obsidian/vault-files.ts`. The daily goes through it too. It does what Kasten asks of its caller and Obsidian does not do:
 

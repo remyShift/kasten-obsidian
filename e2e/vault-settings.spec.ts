@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -15,14 +15,19 @@ import {
 /** The settings of the vault as a whole (docs/adr/0006). */
 test.describe.configure({ mode: 'serial' });
 
+const IN_A_MINUTE = new Date(Date.now() + 60_000);
+
 let obsidian: OpenedObsidian;
 let page: Page;
 
 test.beforeAll(async () => {
   const vault = copyVault(TEST_VAULT, 'vault-settings');
   for (const folder of ['Ideas', 'Recipes/Soups']) {
+    const template = join(vault, folder, '_template.md');
     mkdirSync(join(vault, folder), { recursive: true });
-    writeFileSync(join(vault, folder, '_template.md'), 'To copy.');
+    writeFileSync(template, 'To copy.');
+    // The rest of the vault was copied a moment before, too close to tell which changed last: these top the pile.
+    utimesSync(template, IN_A_MINUTE, IN_A_MINUTE);
   }
   obsidian = await openObsidian(vault);
   ({ page } = obsidian);
@@ -50,6 +55,16 @@ test('the plate takes the name typed, and a pattern leaves out the notes of a na
   await patterns.locator('textarea').fill('**/_template.md');
   await expect(templates()).toHaveCount(0);
   await expect(pane().getByText('KASTEN · SAM')).toBeVisible();
+  const pick = async (name: string, path: string) => {
+    await field(settings, name).locator('.combobox-button').click();
+    await settings.keyboard.type(path);
+    await expect(settings.locator('.suggestion-item').first()).toHaveText(path);
+    await settings.keyboard.press('Enter');
+  };
+  await field(settings, 'Captures folder').locator('input').fill('Nowhere');
+  await expect(field(settings, 'Captures folder')).toContainText('The vault has no folder “Nowhere”.');
+  await field(settings, 'Captures folder').locator('input').fill('Ideas');
+  await pick('Capture template', 'Templates/Daily');
   const group = settings.locator('.setting-group').filter({ has: settings.getByText('The vault', { exact: true }) });
   await group.screenshot({ path: join(CAPTURES, 'settings-vault.png') });
   await settings.close();
@@ -67,6 +82,8 @@ test('both are kept from one session to the next, dark and in French', async () 
   await expect(templates()).toHaveCount(0);
   const settings = await openSettings(page);
   await expect(field(settings, 'Notes exclues').locator('textarea')).toHaveValue('**/_template.md');
+  await expect(field(settings, 'Dossier des captures').locator('input')).toHaveValue('Ideas');
+  await expect(field(settings, 'Modèle de capture')).toContainText('Templates/Daily');
   const group = settings.locator('.setting-group').filter({ has: settings.getByText('Le vault', { exact: true }) });
   await group.screenshot({ path: join(CAPTURES, 'settings-vault-french-dark.png') });
   await settings.close();

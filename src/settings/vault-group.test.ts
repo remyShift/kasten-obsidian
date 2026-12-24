@@ -14,9 +14,17 @@ beforeEach(() => {
   store.load(null);
 });
 
+const group = () =>
+  vaultGroup({
+    store,
+    messages: en,
+    folders: () => ['Boîte', 'Templates'],
+    notes: () => ['Templates/Capture.md'],
+  });
+
 /** What Obsidian does with a value typed in the field of this name: it keeps it, or shows the reason it gets. */
 function typeIn(name: string, value: string): string | undefined {
-  const control = vaultGroup({ store, messages: en }).items.find((item) => item.name === name)?.control;
+  const control = group().items.find((item) => item.name === name)?.control;
   if (!control) throw new Error(`No field named ${name}`);
   const reason = control.validate(value);
   if (!reason) void chooseForVault(store, control.key, value);
@@ -47,6 +55,17 @@ describe('the settings of the vault', () => {
     expect(chosenForVault(store, 'excludedPatterns')).toBe('**/_template.md\nWork/*.draft.md');
     expect(typeIn(en.excludedPatterns, '')).toBeUndefined();
     expect(store.settings.excludedPatterns).toEqual([]);
+  });
+
+  it('keep the folder and the template of the cards, each one the vault holds', () => {
+    expect(typeIn(en.captureFolder, 'Boîte'.normalize('NFD'))).toBeUndefined();
+    expect(typeIn(en.captureTemplate, 'Templates/Capture')).toBeUndefined();
+    const kept = { captureFolder: 'Boîte', captureTemplate: 'Templates/Capture' };
+    expect(store.settings).toMatchObject(kept);
+    expect(typeIn(en.captureFolder, 'Inbox')).toBe(en.noSuchFolder('Inbox'));
+    expect(typeIn(en.captureFolder, '../Other')).toBe(en.notInVault('../Other'));
+    expect(typeIn(en.captureTemplate, 'Capture')).toBe(en.noSuchNote('Capture'));
+    expect(store.settings).toMatchObject(kept);
   });
 
   it('refuse a pattern that would bring notes back, say why, and keep those before', () => {

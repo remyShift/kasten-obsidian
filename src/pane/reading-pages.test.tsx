@@ -6,7 +6,7 @@ import type { Language } from '@/shared/i18n/language';
 import { BATCH_DELAY_MS, type LiveIndex } from '../live-index/live-index';
 import type { FakeVault } from '../testing/fake-vault';
 import { layOutByHand, type Layout } from '../testing/layout';
-import { archivistOf } from '../testing/archivist';
+import { archivistOf, filingIn } from '../testing/archivist';
 import { liveVault } from '../testing/live-vault';
 import { NO_OWN_SETTINGS, type OwnSettings } from '../settings/own-settings';
 import { NO_TEXTS } from '../testing/no-texts';
@@ -64,6 +64,7 @@ async function opened(page: Page, { language = 'en', own }: Opening = {}) {
     language,
     ...live.projects,
     archivist: archivistOf(live.projects),
+    fileCard: filingIn(live.projects),
     keepPage: () => {},
     texts: NO_TEXTS,
     followDialog: () => () => {},
@@ -98,6 +99,37 @@ const tabsShown = () =>
   within(drawn().getByRole('navigation', { name: /Sections|Rubriques/ }))
     .queryAllByRole('link')
     .map((tab) => tab.textContent);
+
+describe('a new card', () => {
+  const dialog = () => within(drawn().getByRole('dialog', { name: 'New card' }));
+  const press = (button: HTMLElement) => act(async () => void fireEvent.click(button));
+  const type = (field: string, value: string) =>
+    act(() => void fireEvent.change(dialog().getByRole('textbox', { name: field }), { target: { value } }));
+  const file = () => press(dialog().getByRole('button', { name: 'File it' }));
+
+  it('is written from the header of any page, then opens from its link, which closes the dialog', async () => {
+    await opened(REGISTERS);
+    await press(drawn().getByRole('button', { name: '+ new card' }));
+    type('Title', 'Why cards?');
+    type('Text', 'They move.');
+    await file();
+    expect(files.contents['Inbox/Why cards.md']).toBe('They move.');
+    await press(dialog().getByRole('link', { name: 'Inbox/Why cards.md' }));
+    expect(openNote).toHaveBeenCalledExactlyOnceWith('Inbox/Why cards.md', expect.anything());
+    expect(drawn().queryByRole('dialog')).toBeNull();
+  });
+
+  it('is written over the page shown when the command asks, and says why it was not filed', async () => {
+    await opened(REGISTERS);
+    act(() => pane.writeCard());
+    type('Title', '??');
+    await file();
+    expect(dialog().getByRole('alert')).toBeTruthy();
+    expect(openPage).not.toHaveBeenCalled();
+    await press(dialog().getByRole('button', { name: 'Cancel' }));
+    expect(drawn().queryByRole('dialog')).toBeNull();
+  });
+});
 
 describe('the tabs of the pane', () => {
   it("are the site's, in its order, without what Obsidian already has", async () => {
