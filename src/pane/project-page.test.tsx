@@ -80,6 +80,7 @@ async function opened(page: Page = BOARD, language: Language = 'en', { notes = {
     archivist: archivistOf(live.projects),
     fileCard: filingIn(live.projects),
     keepPage: () => {},
+    openLink: () => {},
     ownSettings: () => NO_OWN_SETTINGS,
     ...ofThePanel,
   });

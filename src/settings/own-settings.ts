@@ -1,6 +1,7 @@
 import type { TabsLayout } from '@/settings/header-tabs';
 import type { PinnedProject } from '@/settings/settings';
 import type { DrawerInput } from '@/vault-index/drawers';
+import { NO_PLUGIN_CHOICES, readPluginChoices, type PluginChoices } from './plugin-choices';
 import { NO_PROJECT_CHOICES, readProjectChoices, type ProjectChoices } from './project-choices';
 import { readList, type Refusal } from './saved-values';
 import {
@@ -16,7 +17,7 @@ import {
 import { NO_VAULT_CHOICES, readVaultChoices, type VaultChoices } from './vault-choices';
 
 /** What the plugin asks its user, kept in its `data.json`. Everything else comes from Obsidian (docs/adr/0006). */
-export interface OwnSettings extends VaultChoices, ProjectChoices {
+export interface OwnSettings extends VaultChoices, ProjectChoices, PluginChoices {
   /** Their order gives their colour. Empty: one drawer per folder at the root of the vault. */
   drawers: DrawerInput[];
   excludedFolders: string[];
@@ -31,6 +32,7 @@ export const NO_OWN_SETTINGS: OwnSettings = {
   ...{ drawers: [], excludedFolders: [], shelves: [], pinned: [], tabs: { order: [], hidden: [] } },
   ...NO_VAULT_CHOICES,
   ...NO_PROJECT_CHOICES,
+  ...NO_PLUGIN_CHOICES,
 };
 
 export interface ReadSettings {
@@ -49,7 +51,10 @@ export function readOwnSettings(saved: unknown): ReadSettings {
   const tabs = readTabs(fields.tabs);
   const vault = readVaultChoices(fields);
   const projects = readProjectChoices(fields);
-  const refusals = [drawers, excludedFolders, shelves, pinned, tabs, vault, projects].flatMap((read) => read.refusals);
+  const plugins = readPluginChoices(fields);
+  const refusals = [drawers, excludedFolders, shelves, pinned, tabs, vault, projects, plugins].flatMap(
+    (read) => read.refusals,
+  );
   return {
     settings: {
       drawers: drawers.kept,
@@ -59,6 +64,7 @@ export function readOwnSettings(saved: unknown): ReadSettings {
       tabs: tabs.kept,
       ...vault.choices,
       ...projects.choices,
+      ...plugins.choices,
     },
     refusals,
   };

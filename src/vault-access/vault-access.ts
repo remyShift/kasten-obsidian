@@ -3,7 +3,7 @@ import {
   NoteEncodingError,
   NoteExistsError,
   NoteNotFoundError,
-  type VaultAccess,
+  type NoteEditingAccess,
 } from '@/authoring/vault-access';
 import { vaultSegments } from '@/shared/vault-path';
 
@@ -27,9 +27,10 @@ const BYTE_ORDER_MARK = '\uFEFF';
 export const UNDECODED = '\uFFFD';
 
 /** The vault as Kasten's authoring reads and writes it (its ADR 0040), over Obsidian's API (docs/adr/0010). */
-export function vaultAccess(vault: VaultFiles): VaultAccess {
+export function vaultAccess(vault: VaultFiles): NoteEditingAccess {
   return {
     readNote: (path) => readNote(vault, path),
+    readForEdit: (path) => readForEdit(vault, path),
     changeNote: (path, change) => changeNote(vault, path, change),
     createNote: (path, text) => createFile(vault, path, text),
     createBase: (path, text) => createFile(vault, path, text),
@@ -42,6 +43,15 @@ async function readNote(vault: VaultFiles, path: string): Promise<string | null>
   if (file === undefined) return null;
   const text = await vault.read(file).catch(() => null);
   return text === null ? null : withoutMark(text);
+}
+
+/** Refused as a change would be, where `readNote` gives null or a damaged text. */
+async function readForEdit(vault: VaultFiles, path: string): Promise<string> {
+  const file = samePath(vault.files(), path);
+  if (file === undefined) throw new NoteNotFoundError(path);
+  const text = await vault.read(file);
+  if (text.includes(UNDECODED)) throw new NoteEncodingError(path);
+  return withoutMark(text);
 }
 
 async function changeNote(vault: VaultFiles, path: string, change: (text: string) => string): Promise<void> {

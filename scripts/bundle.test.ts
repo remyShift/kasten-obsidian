@@ -4,7 +4,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { bundlePlugin, type Bundle } from './bundle.ts';
 import { ROOT } from './paths.ts';
 
-const MAX_SIZE_KB = 650;
+/** What it is made of is in docs/adr/0023. */
+const MAX_SIZE_KB = 720;
 
 let bundle: Bundle;
 let inputs: string[];
@@ -83,6 +84,13 @@ describe('the bundle', () => {
     const drawn = bundled().flatMap((path) => /\/kasten\/src\/(features\/[^/]+)\/[^/]+\.tsx$/.exec(path)?.[1] ?? []);
     expect(drawn).not.toEqual([]);
     expect([...new Set(drawn)].filter((folder) => !styled.includes(`/src/${folder}'`))).toEqual([]);
+  });
+
+  it("has the classes of Kasten's two plugins in the pane's stylesheet, and none of the words of their tests", () => {
+    const styled = readFileSync(join(ROOT, 'scripts/pane-tailwind.pcss'), 'utf8');
+    const plugins = new Set(bundled().flatMap((path) => /@kasten-plugins\/([^/]+)\/src\//.exec(path)?.[1] ?? []));
+    expect([...plugins].toSorted()).toEqual(['timetable', 'tracking']);
+    for (const plugin of plugins) expect(styled).toContain(`@kasten-plugins/${plugin}/src'`);
   });
 
   it('stays small', () => {

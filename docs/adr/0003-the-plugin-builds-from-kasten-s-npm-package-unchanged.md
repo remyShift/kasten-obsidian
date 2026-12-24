@@ -14,7 +14,7 @@ Most of Kasten's config is checked by zod schemas, and the module that holds the
 ## Consequences
 
 - The defaults of the config are written in `src/settings/vault-settings.ts`, since the schema that gives them is out. A test compares them to the schema, which tests can import.
-- A test fails if zod, Next or a second React enters the bundle, or if it grows past 600 KB. The limit was 550 until the drawers and the registers came (0017).
+- A test fails if zod, Next or a second React enters the bundle, or if it grows past 600 KB. The limit was 550 until the drawers and the registers came (0017). It is 720 since 0023, which has the figures of today.
 - Settings typed by the user have checks of their own, without zod (0006).
 - Kasten writes dates with dayjs, which the plugin has to teach Obsidian's language (0005): it names the version Kasten resolves to, and a test fails if two copies enter the bundle.
 - A module of Kasten that does something when it is imported, and is imported only for that, would be dropped. None the plugin reaches does.

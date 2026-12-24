@@ -25,6 +25,7 @@ export default defineConfig({
         'vault-settings.spec.ts',
         'language.spec.ts',
         'new-card.spec.ts',
+        'plugin-pages.spec.ts',
       ],
     },
     { name: 'measure', testMatch: 'measure.spec.ts' },

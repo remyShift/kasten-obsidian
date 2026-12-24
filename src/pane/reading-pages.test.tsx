@@ -72,6 +72,7 @@ async function opened(page: Page, { language = 'en', own }: Opening = {}) {
     hasFile: (path) => files.files().includes(path),
     askToDelete: () => Promise.resolve(false),
     openTodaysDaily: () => Promise.resolve(),
+    openLink: () => {},
     ownSettings: () => ({ ...NO_OWN_SETTINGS, ...own }),
     openSettings: () => {},
     openNote,

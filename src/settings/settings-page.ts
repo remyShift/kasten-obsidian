@@ -3,13 +3,14 @@ import type { ArchivistChoicesStore } from '../archivist/archivist-choices';
 import { archivistGroup } from './archivist-group';
 import type { OwnSettings } from './own-settings';
 import type { SettingsMessages } from './messages';
+import { pluginGroups, type PluginGroupsOptions } from './plugins-group';
 import { projectsGroup, type ProjectsGroupOptions } from './projects-group';
 import { drawerFrom, pinnedFrom, RefusedSetting, shelfFrom, valueOrRefusal, type ShelfInput } from './setting-rules';
 import type { SettingsStore } from './settings-store';
 import { vaultGroup } from './vault-group';
 import { tabsList, type TabsListOptions } from './tabs-list';
 
-export interface SettingsPageOptions extends ProjectsGroupOptions, TabsListOptions {
+export interface SettingsPageOptions extends ProjectsGroupOptions, PluginGroupsOptions, TabsListOptions {
   /** Kept apart from the store: they stay on this computer. */
   choices: ArchivistChoicesStore;
   /** Asks the user for one of these folders. */
@@ -59,6 +60,7 @@ export function settingsPage(options: SettingsPageOptions) {
     excludedList(options),
     vaultGroup(options),
     projectsGroup(options),
+    ...pluginGroups(options),
     archivistGroup(options),
     { name: messages.fromObsidian, desc: messages.fromObsidianHint },
   ];

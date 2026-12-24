@@ -77,6 +77,7 @@ function mountedIn(element: HTMLElement, language: Language) {
     archivist: archivistOf({ liveIndex, vault: access }),
     fileCard: filingIn({ vault: access }),
     keepPage: () => {},
+    openLink: () => {},
     ownSettings: () => own,
     hasFile,
     ...opened,

@@ -1,5 +1,6 @@
 import { useSyncExternalStore, type ReactNode } from 'react';
 import { defaultCentre } from '@/features/corkboard/corkboard-data';
+import type { NoteEditingAccess } from '@/authoring/vault-access';
 import { I18nProvider } from '@/shared/i18n/I18nProvider';
 import type { FilledIndex, IndexSnapshot, LiveIndex, UnreadNote } from '../live-index/live-index';
 import type { Archivist } from '../archivist/archivist';
@@ -12,13 +13,17 @@ import { DrawerPage } from './DrawerPage';
 import { followLinks, type LinkTargets } from './links';
 import { paneMessagesFor, type PaneMessages } from './messages';
 import type { CardDialog } from './NewCard';
-import { corkboardOn, type Page } from './pages';
+import { corkboardOn, pluginOn, type Page } from './pages';
 import { PaneHeader } from './PaneHeader';
 import { PinnedTabPage } from './PinnedTabPage';
+import { PluginPage } from './PluginPage';
 import { ProjectPage, type ProjectPageProps } from './ProjectPage';
 import { ProjectsPage } from './ProjectsPage';
 import { RegistersPage } from './RegistersPage';
+import { tabIdOf } from './tabs';
 
+/** The pages that share out the height of the pane rather than go down as far as they need. */
+const FILLS_THE_PANE: ReadonlySet<string> = new Set([tabIdOf(pluginOn('timetable'))]);
 /** More would push the page out of sight. */
 const NOTES_NAMED = 5;
 
@@ -26,6 +31,10 @@ export interface PaneProps extends LinkTargets, Omit<ProjectPageProps, 'index' |
   liveIndex: Pick<LiveIndex, 'subscribe' | 'getSnapshot' | 'rebuild' | 'catchUp'>;
   openTodaysDaily: (event: MouseEvent) => Promise<void>;
   archivist: Archivist;
+  /** Also gives a note to be edited, for the plugins (docs/adr/0023). */
+  vault: NoteEditingAccess;
+  /** An `http` or `https` address, in the browser. */
+  openLink: (url: string) => void;
   fileCard: FileCard;
   /** The settings of the plugin, as they are now. */
   ownSettings: () => OwnSettings;
@@ -53,13 +62,19 @@ export function Pane(props: ShownPaneProps) {
   });
   return (
     <I18nProvider language={language}>
-      <div onClick={follow} onAuxClick={follow}>
-        <PaneHeader
-          {...{ page, index, language }}
-          ownSettings={props.ownSettings}
-          newCard={{ cardDialog, fileCard, followDialog }}
-        />
-        <Trouble snapshot={snapshot} messages={messages} rebuild={() => void liveIndex.rebuild()} />
+      <div
+        onClick={follow}
+        onAuxClick={follow}
+        className={FILLS_THE_PANE.has(tabIdOf(page)) ? 'flex h-[100cqh] flex-col *:w-full' : ''}
+      >
+        <div>
+          <PaneHeader
+            {...{ page, index, language }}
+            ownSettings={props.ownSettings}
+            newCard={{ cardDialog, fileCard, followDialog }}
+          />
+          <Trouble snapshot={snapshot} messages={messages} rebuild={() => void liveIndex.rebuild()} />
+        </div>
         {index && <PageOfVault {...props} {...{ index, files }} />}
         {!index && problem === null && <p className="eyebrow mx-auto max-w-page px-gutter pt-7">{messages.reading}</p>}
       </div>
@@ -91,6 +106,10 @@ function PageOfVault({ page, moves, visits, ...props }: ShownPaneProps & { index
   if (page.page === 'corkboard') {
     // The board is measured by the window it was first drawn in: in another one it is drawn anew.
     return <CorkboardPage key={moves} place={page} {...{ index, language, openNote, openPage }} />;
+  }
+  if (page.page === 'plugin') {
+    const { liveIndex, vault, openLink } = props;
+    return <PluginPage place={page} {...{ index, language, liveIndex, vault, openNote, openLink }} />;
   }
   if (page.page === 'projects') return <ProjectsPage index={index} {...projects} />;
   // Keyed by its name: Back can go from one project to another, whose board is not the first one's.

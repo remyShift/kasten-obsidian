@@ -2,6 +2,7 @@ import type { DeskData } from '@/features/desk/desk-data';
 import type { Language } from '@/shared/i18n/language';
 import { sharedMessagesFor, type SharedMessages } from '@/shared/i18n/shared-messages';
 import type { DailyTrouble } from '../daily/todays-daily';
+import type { PluginId } from '../settings/plugin-choices';
 
 const fr = {
   name: 'Kasten',
@@ -9,6 +10,14 @@ const fr = {
   openProjects: 'Ouvrir les projets',
   askArchivist: "Demander à l'archiviste",
   writeCard: 'Écrire une nouvelle fiche',
+  pluginNames: { tracking: 'Suivi', timetable: 'Emploi du temps' } satisfies Record<PluginId, string>,
+  openPlugin: { tracking: 'Ouvrir le suivi', timetable: "Ouvrir l'emploi du temps" } satisfies Record<PluginId, string>,
+  /** As the plugin itself would name it. */
+  timetableNote: 'Emploi du temps',
+  noFolder: "Cette page n'a pas de dossier.",
+  excludedNotes:
+    "Kasten laisse ses notes de côté : les réglages les excluent, ou leur dossier est celui des modèles d'Obsidian.",
+  chooseFolder: 'Lui en choisir un dans les réglages',
   showOnCorkboard: 'Voir la note sur le liège',
   rebuildIndex: 'Relire tout le vault',
   reading: 'Lecture du vault…',
@@ -46,6 +55,13 @@ const en: PaneMessages = {
   openProjects: 'Open the projects',
   askArchivist: 'Ask the archivist',
   writeCard: 'Write a new card',
+  pluginNames: { tracking: 'Tracking', timetable: 'Timetable' },
+  openPlugin: { tracking: 'Open the tracking', timetable: 'Open the timetable' },
+  timetableNote: 'Timetable',
+  noFolder: 'This page has no folder.',
+  excludedNotes:
+    "Kasten leaves its notes out: the settings exclude them, or their folder is the one of Obsidian's templates.",
+  chooseFolder: 'Choose one in the settings',
   showOnCorkboard: 'See the note on the corkboard',
   rebuildIndex: 'Read the whole vault again',
   reading: 'Reading the vault…',

@@ -6,6 +6,8 @@ describe('the page a tab was left on', () => {
     { page: 'desk' },
     { page: 'projects' },
     { page: 'registers' },
+    { page: 'plugin', id: 'tracking' },
+    { page: 'plugin', id: 'timetable' },
     { page: 'drawer', folder: '' },
     { page: 'drawer', folder: 'Projects/Exhibition' },
     { page: 'pinned', tab: 'Reading', folder: 'Reading' },

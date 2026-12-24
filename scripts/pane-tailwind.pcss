@@ -7,6 +7,7 @@
 @layer isolation;
 
 @import '@remyshift/kasten/src/app/globals.css' source(none);
+@import '@kasten-plugins/timetable/host.css';
 @import '../src/pane/pane.css';
 @import '../src/pane/note-text.css';
 
@@ -21,6 +22,10 @@
 @source '../node_modules/@remyshift/kasten/src/features/projects';
 @source '../node_modules/@remyshift/kasten/src/features/registers';
 @source '../node_modules/@remyshift/kasten/src/features/shell';
+/* Its two official plugins, drawn as pages of the pane (docs/adr/0023). */
+@source '../node_modules/@kasten-plugins/tracking/src';
+@source '../node_modules/@kasten-plugins/timetable/src';
+@source not '../node_modules/@kasten-plugins/*/src/**/*.test.*';
 /* A checkout of Kasten holds its tests too (`pnpm kasten local`), whose classes the pane never draws. */
 @source not '../node_modules/@remyshift/kasten/src/**/*.test.*';
 

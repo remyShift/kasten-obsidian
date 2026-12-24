@@ -1,7 +1,9 @@
 import { arrangedTabs } from '@/settings/header-tabs';
 import type { Language } from '@/shared/i18n/language';
-import { tabsOf } from '../pane/tabs';
+import { tabsOf, type TabbedFolders } from '../pane/tabs';
 import type { SettingsMessages } from './messages';
+import type { OwnSettings } from './own-settings';
+import { pluginsOf } from './plugin-choices';
 import type { SettingsStore } from './settings-store';
 
 export interface TabsListOptions {
@@ -22,10 +24,12 @@ interface Switch {
   onChange: (changed: (on: boolean) => void) => unknown;
 }
 
+export const tabbedFolders = (own: OwnSettings): TabbedFolders => ({ pinned: own.pinned, plugins: pluginsOf(own) });
+
 /** Every tab of the pane, to move and to hide (docs/adr/0021). A change keeps the names of the tabs there are, and no other. */
 export function tabsList({ store, messages, language, redraw }: TabsListOptions) {
   // Asked for again by each action: a switch turned since the page was drawn does not draw it again.
-  const tabs = () => arrangedTabs(tabsOf(store.settings.pinned, language), store.settings.tabs);
+  const tabs = () => arrangedTabs(tabsOf(tabbedFolders(store.settings), language), store.settings.tabs);
   const keep = (next: { id: string; hidden: boolean }[]) =>
     void store.change({
       tabs: { order: next.map(({ id }) => id), hidden: next.filter(({ hidden }) => hidden).map(({ id }) => id) },
@@ -44,7 +48,7 @@ export function tabsList({ store, messages, language, redraw }: TabsListOptions)
           toggle.setTooltip(messages.showTab(label));
           toggle.onChange((shown) => keep(tabs().map((tab) => (tab.id === id ? { ...tab, hidden: !shown } : tab))));
         });
-        // The name of a pinned tab can be typed just above.
+        // The name of a tab can be typed beside.
         return store.follow(id, () => row.setName(tabs().find((tab) => tab.id === id)?.label ?? label));
       },
     })),

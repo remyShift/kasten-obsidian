@@ -63,6 +63,7 @@ async function opened(page: Page) {
     openNote: () => {},
     openPage,
     keepPage,
+    openLink: () => {},
     ownSettings: () => NO_OWN_SETTINGS,
   });
   show(page);
