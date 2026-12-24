@@ -8,6 +8,7 @@ import { closeMcpClients } from '@/archivist/semantic-search';
 import { InvalidNotePathError, NoteExistsError } from '@/authoring/vault-access';
 import type { AskedQuestion, Filed } from '@/features/archivist/archivist-host';
 import type { Draft } from '@/features/archivist/draft';
+import type { VaultSettings } from '@/settings/settings';
 import type { ArchivistMode } from '@/settings/user-config';
 import { searchAnyWord } from '@/vault-index/graph-queries';
 import { createLinkResolver } from '@/vault-index/link-resolver';
@@ -23,6 +24,8 @@ export interface ArchivistOptions extends ProjectsVault {
   history: AnswerHistory;
   /** The folder a new note of this name goes in, `/` for the top of the vault. */
   newNoteFolder: (fileName: string) => string;
+  /** As they are now: the index has those it was read with, until the vault is read again. */
+  readSettings: () => Promise<VaultSettings>;
 }
 
 const REFUSALS = [
@@ -73,11 +76,9 @@ export class Archivist {
 
   /** Filed as a new card is: in the same folder, from the same template. */
   async file({ title, body }: Draft): Promise<Filed> {
-    const { liveIndex, vault, newNoteFolder } = this.#options;
-    const { index } = liveIndex.getSnapshot();
-    if (!index) return { ok: false, refused: 'failed' };
-    const filing = { vault, settings: index.settings, folderFor: newNoteFolder, now: new Date() };
+    const { vault, newNoteFolder, readSettings } = this.#options;
     try {
+      const filing = { vault, settings: await readSettings(), folderFor: newNoteFolder, now: new Date() };
       const path = await fileCard({ title, text: body }, filing);
       return { ok: true, path, href: noteHref(path.normalize('NFC')) };
     } catch (error) {

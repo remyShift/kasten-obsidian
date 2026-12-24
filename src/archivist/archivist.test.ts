@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 
 import type { ArchivistEvent } from '@/archivist/ask';
 import { FakeDevice } from '../testing/device';
 import { liveVault } from '../testing/live-vault';
+import { NO_OWN_SETTINGS } from '../settings/own-settings';
+import { readVaultSettings } from '../settings/vault-settings';
 import { AnswerHistory } from './answer-history';
 import { Archivist } from './archivist';
 import { ArchivistChoicesStore, type ArchivistChoices } from './archivist-choices';
@@ -31,8 +33,10 @@ async function hired(chosen: Partial<ArchivistChoices> = {}, newNoteFolder = 'In
   const choices = new ArchivistChoicesStore(device);
   choices.change({ ...choices.choices, ...chosen });
   const history = new AnswerHistory(device);
-  archivist = new Archivist({ ...projects, choices, history, newNoteFolder: () => newNoteFolder });
-  return { archivist, files, history, choices };
+  const own = { ...NO_OWN_SETTINGS };
+  const readSettings = () => readVaultSettings(() => Promise.resolve(null), { locale: 'en', own });
+  archivist = new Archivist({ ...projects, choices, history, newNoteFolder: () => newNoteFolder, readSettings });
+  return { archivist, files, history, choices, own };
 }
 
 /** `servers` gives the process of each search server a question went to. */
@@ -160,6 +164,14 @@ describe('a draft', () => {
     const filed = await archivist.file({ title: 'What is CQRS?', body: 'Apart.\n' });
     expect(filed).toMatchObject({ ok: true, path: 'Inbox/What is CQRS.md' });
     expect(files.contents['Inbox/What is CQRS.md']).toBe('Apart.\n');
+  });
+
+  it('starts from the template chosen just before, though the vault was not read again since', async () => {
+    const { archivist, files, own } = await hired();
+    files.write('Templates/Capture.md', 'From {{title}}.');
+    own.captureTemplate = 'Templates/Capture';
+    await archivist.file({ title: 'Now', body: 'Text.' });
+    expect(files.contents['Inbox/Now.md']).toBe('From Now.\n\nText.');
   });
 
   it('goes at the top of the vault when that is where Obsidian puts new notes', async () => {

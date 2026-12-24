@@ -44,6 +44,7 @@ export default class KastenPlugin extends Plugin {
     choices: new ArchivistChoicesStore(localDevice(this.app)),
     history: new AnswerHistory(localDevice(this.app)),
     newNoteFolder: (fileName) => this.store.settings.captureFolder || newNoteFolder(this.app, fileName),
+    readSettings: () => this.readSettings(),
   });
   /** Not `settingTab`: Obsidian keeps its own under that name, and empties it when the plugin is turned off. */
   private readonly settingsOnScreen = new KastenSettingTab(

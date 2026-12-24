@@ -175,11 +175,8 @@ test('a draft goes in the captures folder, from the capture template, once the s
   await settings.keyboard.type('Templates/Capture');
   await expect(settings.locator('.suggestion-item').first()).toHaveText('Templates/Capture');
   await settings.keyboard.press('Enter');
-  const kept = join(obsidian.vaultDir, '.obsidian/plugins/kasten/data.json');
-  await expect(() => expect(readFileSync(kept, 'utf8')).toContain('Templates/Capture')).toPass();
+  await expect(field('Capture template')).toContainText('Templates/Capture');
   await settings.close();
-  // The settings reach the archivist with the index, once the typing has settled.
-  await page.waitForTimeout(1_500);
 
   await pane().getByRole('button', { name: 'Turn it into a card' }).click();
   await pane().getByLabel('Card title').fill('From the template');
