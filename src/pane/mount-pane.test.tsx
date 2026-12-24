@@ -109,6 +109,14 @@ describe('the pane', () => {
     expect(drawn().getByText(en.reading)).toBeTruthy();
   });
 
+  it('has the name of the settings on its plate, before the vault is read and after', async () => {
+    own = { ...NO_OWN_SETTINGS, owner: 'Sam' };
+    act(() => pane.show(DESK));
+    expect(drawn().getByText('KASTEN · SAM')).toBeTruthy();
+    await rebuild();
+    expect(drawn().getByText('KASTEN · SAM')).toBeTruthy();
+  });
+
   it('has the tabs of the settings before the vault is read, so that a hidden one never shows', () => {
     own = { ...NO_OWN_SETTINGS, tabs: { order: ['projects'], hidden: ['corkboard'] } };
     act(() => pane.show(PROJECTS));

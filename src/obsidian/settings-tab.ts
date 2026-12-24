@@ -4,6 +4,7 @@ import { chooseForArchivist, chosenForArchivist } from '../settings/archivist-gr
 import { settingsMessagesFor } from '../settings/messages';
 import { choose, chosen } from '../settings/projects-group';
 import { settingsPage, type SettingsPageOptions } from '../settings/settings-page';
+import { chooseForVault, chosenForVault } from '../settings/vault-group';
 import { ICON } from './view';
 
 /** The page of `settings-page.ts`, as Obsidian draws it. */
@@ -33,12 +34,15 @@ export class KastenSettingTab extends PluginSettingTab {
 
   /** The settings are in the stores, where Obsidian would look in a field of the plugin. */
   override getControlValue(key: string) {
-    return chosen(this.kept.store, key) ?? chosenForArchivist(this.kept.choices, key);
+    const { store, choices } = this.kept;
+    return chosen(store, key) ?? chosenForVault(store, key) ?? chosenForArchivist(choices, key);
   }
 
-  override setControlValue(key: string, value: unknown) {
-    chooseForArchivist(this.kept.choices, key, value);
-    return choose(this.kept.store, key, value);
+  override async setControlValue(key: string, value: unknown) {
+    const { store, choices } = this.kept;
+    chooseForArchivist(choices, key, value);
+    await chooseForVault(store, key, value);
+    await choose(store, key, value);
   }
 }
 

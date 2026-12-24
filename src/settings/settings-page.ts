@@ -5,6 +5,7 @@ import type { OwnSettings } from './own-settings';
 import { projectsGroup, type ProjectsGroupOptions } from './projects-group';
 import { drawerFrom, pinnedFrom, RefusedSetting, shelfFrom, valueOrRefusal, type ShelfInput } from './setting-rules';
 import type { SettingsStore } from './settings-store';
+import { vaultGroup } from './vault-group';
 import { tabsList, type TabsListOptions } from './tabs-list';
 
 export interface SettingsPageOptions extends ProjectsGroupOptions, TabsListOptions {
@@ -53,6 +54,7 @@ export function settingsPage(options: SettingsPageOptions) {
     }),
     tabsList(options),
     excludedList(options),
+    vaultGroup(options),
     projectsGroup(options),
     archivistGroup(options),
     { name: messages.fromObsidian, desc: messages.fromObsidianHint },

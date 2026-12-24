@@ -9,6 +9,7 @@ import {
   copyVault,
   installPlugin,
   openObsidian,
+  openSettings,
   restartOnceSaved,
   TEST_VAULT,
   type OpenedObsidian,
@@ -48,17 +49,6 @@ const tabState = () => page.evaluate(() => app.workspace.getLeavesOfType('kasten
 const capture = (name: string) => page.screenshot({ path: join(CAPTURES, `${name}.png`) });
 
 /** The settings, in the window of their own Obsidian opens. */
-async function openSettings(): Promise<Page> {
-  const opened = page.context().waitForEvent('page');
-  await page.evaluate(() => {
-    app.setting.open();
-    app.setting.openTabById('kasten');
-  });
-  const settings = await opened;
-  await settings.waitForLoadState();
-  return settings;
-}
-
 /** As the settings keep them on this computer, then Obsidian opened again. */
 async function setUp(choices: Record<string, string>) {
   await page.evaluate((changed) => {
@@ -120,7 +110,7 @@ test('the tab keeps the answer: Back from one of its notes finds it again', asyn
 });
 
 test('the settings of the archivist stay out of the vault, and refuse a program without its path', async () => {
-  const settings = await openSettings();
+  const settings = await openSettings(page);
   const row = (name: string) =>
     settings.locator('.setting-item').filter({ has: settings.getByText(name, { exact: true }) });
   await settings.setViewportSize({ width: 900, height: 1500 });

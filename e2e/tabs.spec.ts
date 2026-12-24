@@ -6,6 +6,7 @@ import {
   copyVault,
   installPlugin,
   openObsidian,
+  openSettings,
   restartOnceSaved,
   TEST_VAULT,
   type OpenedObsidian,
@@ -33,15 +34,8 @@ const tabs = () => header().getByRole('link');
 const saved = () =>
   JSON.parse(readFileSync(join(obsidian.vaultDir, '.obsidian/plugins/kasten/data.json'), 'utf8')) as object;
 
-/** Obsidian opens its settings in a window of their own. */
 async function openTabsSettings() {
-  const opened = page.context().waitForEvent('page');
-  await page.evaluate(() => {
-    app.setting.open();
-    app.setting.openTabById('kasten');
-  });
-  const settings = await opened;
-  await settings.waitForLoadState();
+  const settings = await openSettings(page);
   const list = settings.locator('.setting-group').filter({ hasText: /Header tabs|Onglets de l'en-tête/ });
   await list.scrollIntoViewIfNeeded();
   return { settings, list, row: (name: string) => list.locator('.setting-item').filter({ hasText: name }) };

@@ -12,22 +12,19 @@ import { DESK, type Page } from './pages';
 import { PlainLink } from './PlainLink';
 import { tabIdOf, tabsOf } from './tabs';
 
-/** The plugin asks nobody's name: the plate reads KASTEN alone. */
-const NO_OWNER = '';
-
 interface PaneHeaderProps {
   page: Page;
   index: FilledIndex | null;
   language: Language;
   /** Those in force, while the vault is not read yet: a hidden tab would show for an instant. */
-  ownSettings: () => Pick<OwnSettings, 'pinned' | 'tabs'>;
+  ownSettings: () => Pick<OwnSettings, 'owner' | 'pinned' | 'tabs'>;
 }
 
 /** The site's header, without what Obsidian already has: its search, its new note, its theme and its settings. */
 export function PaneHeader({ page, index, language, ownSettings }: PaneHeaderProps) {
   const messages = useSharedMessages();
   const count = useMemo(() => (index ? noteCount(index.db) : null), [index]);
-  const { pinned, tabs: layout } = index ? headerSettings(index) : ownSettings();
+  const { owner, pinned, tabs: layout } = index ? headerSettings(index) : ownSettings();
   const current = tabIdOf(page);
   const tabs = arrangedTabs(tabsOf(pinned, language), layout)
     .filter(({ hidden }) => !hidden)
@@ -39,13 +36,16 @@ export function PaneHeader({ page, index, language, ownSettings }: PaneHeaderPro
   }, [current, strip]);
   return (
     <header ref={header} className="mx-auto max-w-page px-gutter pt-4.5">
-      <NamePlate owner={NO_OWNER} noteCount={count} href={pageHref(DESK)} messages={messages} Link={PlainLink} />
+      <NamePlate {...{ owner, messages }} noteCount={count} href={pageHref(DESK)} Link={PlainLink} />
       <TabStrip label={messages.header.sectionsLabel} tabs={tabs} Link={PlainLink} />
     </header>
   );
 }
 
-const headerSettings = ({ settings: { projects, tabs } }: FilledIndex) => ({ pinned: projects.pinned, tabs });
+const headerSettings = ({ settings: { owner, projects, tabs } }: FilledIndex) => ({
+  ...{ owner, tabs },
+  pinned: projects.pinned,
+});
 
 /** In a narrow pane the tabs scroll sideways. Without `scrollIntoView`, which moves all that scrolls around them too. */
 function showCurrentTab(header: HTMLElement): void {

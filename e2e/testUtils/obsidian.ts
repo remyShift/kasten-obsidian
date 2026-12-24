@@ -149,6 +149,18 @@ export async function backToPane(page: Page): Promise<void> {
   await expect.poll(typeAfterBack).toBe('kasten-desk');
 }
 
+/** Obsidian opens its settings in a window of their own. */
+export async function openSettings(page: Page): Promise<Page> {
+  const opened = page.context().waitForEvent('page');
+  await page.evaluate(() => {
+    app.setting.open();
+    app.setting.openTabById('kasten');
+  });
+  const settings = await opened;
+  await settings.waitForLoadState();
+  return settings;
+}
+
 async function debuggingPort(profile: string): Promise<string> {
   return eventually('Obsidian did not open its debugging port', () => {
     const file = join(profile, 'DevToolsActivePort');
