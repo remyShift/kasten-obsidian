@@ -26,4 +26,5 @@ When it fails, the desk and the registers say why above the cards, with a button
 - What is not committed yet does not count.
 - The first figures of a session are those of the files, for as long as git takes to answer.
 - A vault inside a larger repository counts its own notes alone.
+- What is asked of `git log` is written here and in Kasten, which reads the answer for both. The two become one the day Kasten takes the program and the environment from its caller, and lets a failure through.
 - `main.js` asks Node for nothing more: `child_process` was there for the archivist. A test names the modules that start a program.
