@@ -6,6 +6,7 @@ import type { Language } from '@/shared/i18n/language';
 import type { FilledIndex } from '../live-index/live-index';
 import { PluginMount, type PluginMountOptions } from '../plugins/plugin-mount';
 import type { PluginId } from '../settings/plugin-choices';
+import { indexedNotes } from '../settings/vault-settings';
 import { SETTINGS_HREF } from './links';
 import { paneMessagesFor } from './messages';
 import { MissingPage } from './MissingPage';
@@ -24,14 +25,22 @@ interface PluginPageProps extends PluginMountOptions {
 /** One of Kasten's official plugins, drawn in the pane itself (docs/adr/0023). */
 export function PluginPage({ place: { id }, index, language, ...open }: PluginPageProps) {
   const plugin = index.settings.plugins.find((one) => one.id === id);
-  const { pluginNames, noFolder, chooseFolder } = paneMessagesFor(language);
-  if (!plugin)
+  const { pluginNames, noFolder, excludedNotes, chooseFolder } = paneMessagesFor(language);
+  if (!plugin || isLeftOut(id, plugin, index)) {
+    const message = plugin ? excludedNotes : noFolder;
     return (
-      <MissingPage name={pluginNames[id]} message={noFolder} instead={{ href: SETTINGS_HREF, label: chooseFolder }} />
+      <MissingPage name={pluginNames[id]} message={message} instead={{ href: SETTINGS_HREF, label: chooseFolder }} />
     );
+  }
   // Its folder, its note, its name and its language are read once, when it is mounted.
   const key = JSON.stringify([plugin, language]);
   return <MountedPage key={key} {...{ id, plugin, index, language, ...open }} />;
+}
+
+/** Its notes are read from the index: one written where the index does not look would never be found again. */
+function isLeftOut(id: PluginId, plugin: PluginSettings, index: FilledIndex): boolean {
+  const note = id === 'timetable' ? timetableNote(plugin, index) : plugin.folder.split('/').at(-1);
+  return !indexedNotes(index.settings.exclude)(`${plugin.folder}/${note}.md`);
 }
 
 interface MountedPageProps extends Omit<PluginPageProps, 'place'> {
@@ -61,12 +70,15 @@ const PAGE_CLASSES: Record<PluginId, string> = {
   timetable: 'mx-auto min-h-96 w-full max-w-page flex-1 px-gutter pt-6',
 };
 
-/** What it writes in the vault is named in the vault's language, whichever the plugin speaks (docs/adr/0022). */
 function settingsOf({ id, plugin, index, language }: Pick<MountedPageProps, 'id' | 'plugin' | 'index' | 'language'>) {
   const label = { tabLabel: plugin.tabLabel || paneMessagesFor(language).pluginNames[id] };
-  if (id !== 'timetable') return label;
-  const ofVault = index.settings.locale.toLowerCase().startsWith('fr') ? 'fr' : 'en';
-  return { ...label, note: plugin.settings.note || paneMessagesFor(ofVault).timetableNote };
+  return id === 'timetable' ? { ...label, note: timetableNote(plugin, index) } : label;
+}
+
+/** What it writes in the vault is named in the vault's language, whichever the plugin speaks (docs/adr/0022). */
+function timetableNote(plugin: PluginSettings, { settings }: FilledIndex): string {
+  const ofVault = settings.locale.toLowerCase().startsWith('fr') ? 'fr' : 'en';
+  return String(plugin.settings.note || paneMessagesFor(ofVault).timetableNote);
 }
 
 /** As tall as what the header leaves of the pane, whose height `Pane` shares out: only its grid scrolls. */
