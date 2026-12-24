@@ -15,6 +15,9 @@ The plugin wrote one thing in the vault, today's daily (0005). It now shows the 
 | "Create the Obsidian view" | The project's Bases file |
 | "Create a template for this project" | The template's note, and the link to it in the project's note |
 | "Create" the general template | Its note, at the root of the projects folder |
+| A status chosen in the tracking (0023) | The `status` of its note, and a dated line in its `history`; no other byte |
+| "Create the timetable" (0023) | Its note, with an empty table, in the folder chosen |
+| A slot of the timetable added, changed, dragged, removed or put back (0023) | The rows of the table it touches; no other byte |
 | "File it", under a draft of the archivist | A note with that title and that text, where Obsidian puts new notes (0019) |
 
 What is written, and what is refused, is decided by Kasten's own authoring (its ADR 0040), the same as on the site. It reaches the vault through a `VaultAccess`, which `src/vault-access/vault-access.ts` makes of a few calls to Obsidian given by `src/obsidian/vault-files.ts`. The daily goes through it too. It does what Kasten asks of its caller and Obsidian does not do:

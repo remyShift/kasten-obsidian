@@ -1,15 +1,12 @@
 import type { Language } from '@/shared/i18n/language';
-import { settingsMessagesFor, type SettingsMessages } from './messages';
+import { settingsMessagesFor } from './messages';
 import { NO_PROJECT_CHOICES, TIMELINE, withChoice, type ProjectChoices } from './project-choices';
 import { RefusedSetting, valueOrRefusal } from './setting-rules';
 import type { SettingsStore } from './settings-store';
+import { isNote, reasonAgainstFolder, reasonAgainstNote, type VaultContents } from './vault-contents';
 
-export interface ProjectsGroupOptions {
+export interface ProjectsGroupOptions extends VaultContents {
   store: SettingsStore;
-  messages: SettingsMessages;
-  /** Every folder and every note of the vault, as it is now. */
-  folders: () => string[];
-  notes: () => string[];
   /** Kasten names what is left empty in Obsidian's language, whichever the plugin speaks (docs/adr/0022). */
   languageOfObsidian: Language;
   /** The one the notes show; empty until they are read. */
@@ -47,8 +44,6 @@ export function projectsGroup(options: ProjectsGroupOptions) {
   };
 }
 
-const isNote = ({ extension }: { extension: string }) => extension === 'md';
-
 /** What a field shows; undefined when the setting is none of these. */
 export function chosen({ settings }: SettingsStore, key: string): string | undefined {
   if (!isField(key)) return undefined;
@@ -68,15 +63,9 @@ const typed = (key: Field, value: unknown) => (key === 'columns' ? String(value)
 
 /** Beside its rule, a folder or a note chosen here is one the vault holds. */
 function reasonAgainst(options: ProjectsGroupOptions, key: Field, value: string): string | undefined {
-  const { store, messages, folders, notes } = options;
+  const { store, messages } = options;
   const changed = valueOrRefusal(() => withChoice(store.settings, key, typed(key, value)));
   if (changed instanceof RefusedSetting) return changed.reasonIn(messages);
-  const { projectsFolder, taskTemplate } = changed;
-  if (key === 'projectsFolder' && projectsFolder && !folders().includes(projectsFolder))
-    return messages.noSuchFolder(projectsFolder);
-  if (key === 'taskTemplate' && taskTemplate && !notes().some((note) => [note, withoutMd(note)].includes(taskTemplate)))
-    return messages.noSuchNote(taskTemplate);
-  return undefined;
+  if (key === 'projectsFolder') return reasonAgainstFolder(options, changed.projectsFolder);
+  return key === 'taskTemplate' ? reasonAgainstNote(options, changed.taskTemplate) : undefined;
 }
-
-const withoutMd = (note: string) => note.replace(/\.md$/, '');

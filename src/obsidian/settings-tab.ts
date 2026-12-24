@@ -2,6 +2,8 @@ import { FuzzySuggestModal, PluginSettingTab, type App, type Plugin } from 'obsi
 import type { Language } from '@/shared/i18n/language';
 import { chooseForArchivist, chosenForArchivist } from '../settings/archivist-group';
 import { settingsMessagesFor } from '../settings/messages';
+import { pluginsOf } from '../settings/plugin-choices';
+import { chooseForPlugins, chosenForPlugins } from '../settings/plugins-group';
 import { choose, chosen } from '../settings/projects-group';
 import { settingsPage, type SettingsPageOptions } from '../settings/settings-page';
 import { chooseForVault, chosenForVault } from '../settings/vault-group';
@@ -39,7 +41,12 @@ export class KastenSettingTab extends PluginSettingTab {
   /** The settings are in the stores, where Obsidian would look in a field of the plugin. */
   override getControlValue(key: string) {
     const { store, choices } = this.kept;
-    return chosen(store, key) ?? chosenForVault(store, key) ?? chosenForArchivist(choices, key);
+    return (
+      chosen(store, key) ??
+      chosenForVault(store, key) ??
+      chosenForPlugins(store, key) ??
+      chosenForArchivist(choices, key)
+    );
   }
 
   override async setControlValue(key: string, value: unknown) {
@@ -47,6 +54,10 @@ export class KastenSettingTab extends PluginSettingTab {
     chooseForArchivist(choices, key, value);
     await chooseForVault(store, key, value);
     await choose(store, key, value);
+    const { length: tabs } = pluginsOf(store.settings);
+    await chooseForPlugins(store, key, value);
+    // The list of the tabs has one more, or one less.
+    if (pluginsOf(store.settings).length !== tabs) this.update();
   }
 }
 

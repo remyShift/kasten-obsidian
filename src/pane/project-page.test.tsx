@@ -79,6 +79,7 @@ async function opened(page: Page = BOARD, language: Language = 'en', { notes = {
     ...links,
     archivist: archivistOf(live.projects),
     keepPage: () => {},
+    openLink: () => {},
     ownSettings: () => NO_OWN_SETTINGS,
     ...ofThePanel,
   });

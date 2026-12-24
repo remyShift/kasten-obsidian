@@ -7,8 +7,9 @@ import { todaysDaily } from '../daily/todays-daily';
 import { LiveIndex } from '../live-index/live-index';
 import type { VaultEvent } from '../live-index/vault-notes';
 import { paneMessagesFor } from '../pane/messages';
-import { ASK, corkboardOn, DESK, pageFrom, PROJECTS, samePage, type Page } from '../pane/pages';
+import { ASK, corkboardOn, DESK, pageFrom, pluginOn, PROJECTS, samePage, type Page } from '../pane/pages';
 import { teachDatesOf } from '../settings/date-locale';
+import { PLUGIN_IDS, pluginsOf } from '../settings/plugin-choices';
 import { SettingsStore } from '../settings/settings-store';
 import { spokenLanguage } from '../settings/vault-choices';
 import { readVaultSettings } from '../settings/vault-settings';
@@ -85,6 +86,8 @@ export default class KastenPlugin extends Plugin {
       openNote: (path, event) => void this.openNote(path, event),
       openTodaysDaily: (event) => this.openTodaysDaily(event),
       openSettings: () => this.openSettings(),
+      // Obsidian hands it to the browser.
+      openLink: (url) => void window.open(url),
       followDialog: () => this.silenceShortcuts(),
     };
     const comeBack = () => void liveIndex.followSettings();
@@ -127,7 +130,18 @@ export default class KastenPlugin extends Plugin {
   }
 
   private addCommands() {
-    const { liveIndex, messages } = this;
+    const { liveIndex, messages, store } = this;
+    for (const id of PLUGIN_IDS)
+      this.addCommand({
+        id: `open-${id}`,
+        name: messages.openPlugin[id],
+        // Only once it has a folder: its page has nothing to show before.
+        checkCallback: (checking) => {
+          const isSetUp = pluginsOf(store.settings).some((plugin) => plugin.id === id);
+          if (isSetUp && !checking) void this.openTab(pluginOn(id));
+          return isSetUp;
+        },
+      });
     this.addCommand({ id: 'open-desk', name: messages.openDesk, callback: () => void this.openTab(DESK) });
     this.addCommand({ id: 'open-projects', name: messages.openProjects, callback: () => void this.openTab(PROJECTS) });
     this.addCommand({ id: 'ask-archivist', name: messages.askArchivist, callback: () => void this.openTab(ASK) });

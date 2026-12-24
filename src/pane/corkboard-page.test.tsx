@@ -59,6 +59,7 @@ async function opened(page: Page, notes: Record<string, string> = NOTES) {
     ...live.projects,
     archivist: archivistOf(live.projects),
     keepPage: () => {},
+    openLink: () => {},
     ownSettings: () => NO_OWN_SETTINGS,
     ...followed,
     texts: NO_TEXTS,

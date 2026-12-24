@@ -7,6 +7,7 @@ import type { Language } from '@/shared/i18n/language';
 import { noteCount } from '@/vault-index/graph-queries';
 import type { FilledIndex } from '../live-index/live-index';
 import type { OwnSettings } from '../settings/own-settings';
+import { tabbedFolders } from '../settings/tabs-list';
 import { pageHref } from './links';
 import { DESK, type Page } from './pages';
 import { PlainLink } from './PlainLink';
@@ -17,16 +18,16 @@ interface PaneHeaderProps {
   index: FilledIndex | null;
   language: Language;
   /** Those in force, while the vault is not read yet: a hidden tab would show for an instant. */
-  ownSettings: () => Pick<OwnSettings, 'owner' | 'pinned' | 'tabs'>;
+  ownSettings: () => OwnSettings;
 }
 
 /** The site's header, without what Obsidian already has: its search, its new note, its theme and its settings. */
 export function PaneHeader({ page, index, language, ownSettings }: PaneHeaderProps) {
   const messages = useSharedMessages();
   const count = useMemo(() => (index ? noteCount(index.db) : null), [index]);
-  const { owner, pinned, tabs: layout } = index ? headerSettings(index) : ownSettings();
+  const { owner, layout, folders } = index ? readSettings(index) : chosenSettings(ownSettings());
   const current = tabIdOf(page);
-  const tabs = arrangedTabs(tabsOf(pinned, language), layout)
+  const tabs = arrangedTabs(tabsOf(folders, language), layout)
     .filter(({ hidden }) => !hidden)
     .map((tab) => ({ href: pageHref(tab.page), label: tab.label, current: tab.id === current }));
   const header = useRef<HTMLElement>(null);
@@ -42,10 +43,12 @@ export function PaneHeader({ page, index, language, ownSettings }: PaneHeaderPro
   );
 }
 
-const headerSettings = ({ settings: { owner, projects, tabs } }: FilledIndex) => ({
-  ...{ owner, tabs },
-  pinned: projects.pinned,
+const readSettings = ({ settings: { owner, tabs, projects, plugins } }: FilledIndex) => ({
+  ...{ owner, layout: tabs },
+  folders: { pinned: projects.pinned, plugins },
 });
+
+const chosenSettings = (own: OwnSettings) => ({ owner: own.owner, layout: own.tabs, folders: tabbedFolders(own) });
 
 /** In a narrow pane the tabs scroll sideways. Without `scrollIntoView`, which moves all that scrolls around them too. */
 function showCurrentTab(header: HTMLElement): void {

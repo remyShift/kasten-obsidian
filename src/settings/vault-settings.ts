@@ -3,6 +3,7 @@ import { obsidianSettingsFrom, type ConfigFileReader } from '@/settings/obsidian
 import { resolveSettings, type VaultSettings } from '@/settings/settings';
 import type { UserConfig } from '@/settings/user-config';
 import type { OwnSettings } from './own-settings';
+import { pluginsOf } from './plugin-choices';
 import { TIMELINE, type ProjectChoices } from './project-choices';
 
 /**
@@ -46,6 +47,7 @@ export async function readVaultSettings(
     shelves: own.shelves,
     projects: projectsConfig(own),
     tabs: own.tabs,
+    plugins: Object.fromEntries(pluginsOf(own).map(({ id, ...plugin }) => [id, plugin])),
     ...(own.dateFormat && { dateFormat: own.dateFormat }),
   };
   return resolveSettings(config, NO_FOLDER, await obsidianSettingsFrom(readConfigFile));

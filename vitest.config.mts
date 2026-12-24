@@ -9,6 +9,8 @@ export default defineConfig({
     dedupe: ['react', 'react-dom'],
   },
   test: {
+    // Their packages are sources, which Node does not read from `node_modules`.
+    server: { deps: { inline: [/@kasten-plugins/] } },
     environment: 'node',
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
   },

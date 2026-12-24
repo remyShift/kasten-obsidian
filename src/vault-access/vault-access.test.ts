@@ -28,6 +28,19 @@ describe('a note read', () => {
   });
 });
 
+describe('a note read to be edited', () => {
+  it('comes without its byte order mark', async () => {
+    const vault = vaultAccess(new FakeVault({ 'Work/Plan.md': `${BYTE_ORDER_MARK}text` }));
+    expect(await vault.readForEdit('work/plan.md')).toBe('text');
+  });
+
+  it('is refused as a change would be, when it is missing or is no UTF-8', async () => {
+    const vault = vaultAccess(new FakeVault({ 'Latin.md': 'd\uFFFDj\uFFFD vu' }));
+    await expect(vault.readForEdit('Gone.md')).rejects.toBeInstanceOf(NoteNotFoundError);
+    await expect(vault.readForEdit('Latin.md')).rejects.toBeInstanceOf(NoteEncodingError);
+  });
+});
+
 describe('a note changed', () => {
   it('keeps its byte order mark on disk, out of sight of the change', async () => {
     const files = new FakeVault({ 'Note.md': `${BYTE_ORDER_MARK}---\nstatus: To do\n---\n` });

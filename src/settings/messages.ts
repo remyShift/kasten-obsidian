@@ -22,7 +22,10 @@ const fr = {
   pinnedEmpty: 'Aucun. Un dossier épinglé a son propre onglet dans Kasten, après les autres.',
   addPinned: 'Épingler un dossier',
   tabs: "Onglets de l'en-tête",
-  tabKinds: { section: 'Rubrique', pinned: 'Dossier épinglé' } satisfies Record<PaneTab['kind'], string>,
+  tabKinds: { section: 'Rubrique', pinned: 'Dossier épinglé', plugin: "Page d'un dossier" } satisfies Record<
+    PaneTab['kind'],
+    string
+  >,
   showTab: (label: string) => `Afficher « ${label} » dans l'en-tête`,
   vault: 'Le vault',
   owner: 'Nom sur la plaque',
@@ -60,6 +63,18 @@ const fr = {
   dateFormat: 'Format des dates',
   dateFormatHint:
     "Comment tes notes écrivent une date dans leurs propriétés. La frise les lit ainsi, et une nouvelle date s'écrit ainsi ; YYYY-MM-DD est toujours compris. Vide : déduit de tes notes.",
+  trackingFolder: 'Dossier suivi',
+  trackingFolderHint:
+    "Des offres, des clients, des contacts : chaque note de ce dossier qui a une propriété « status » est suivie, du jour où elle arrive à ses relances. Vide : pas d'onglet, et rien n'est lu.",
+  trackingLabel: "Nom de l'onglet",
+  trackingLabelHint: "Celui de l'en-tête, et de la page.",
+  timetableFolder: "Dossier de l'emploi du temps",
+  timetableFolderHint:
+    "Celui de la note qui garde ta semaine type, dans un tableau que tu peux aussi modifier dans Obsidian. Vide : pas d'onglet, et rien n'est lu.",
+  timetableLabel: "Nom de l'onglet",
+  timetableLabelHint: "Celui de l'en-tête, et de la page.",
+  timetableNote: 'Nom de la note',
+  timetableNoteHint: "Dans ce dossier. L'onglet propose de la créer quand elle n'y est pas.",
   archivist: "L'archiviste",
   archivistHere: 'Ces réglages restent sur cet ordinateur',
   archivistHereHint:
@@ -110,6 +125,7 @@ const fr = {
   notTheTabs: 'Il faut deux listes, order et hidden.',
   notATab: "Ce n'est pas le nom d'un onglet.",
   noPattern: 'Il manque le motif.',
+  notANoteName: (name: string) => `« ${name} » ne peut pas nommer une note. Il faut son nom seul, sans dossier.`,
   bringsBack: (pattern: string) =>
     `« ${pattern} » : un motif laisse des notes de côté, il ne peut pas en faire revenir avec « ! ».`,
   noFolder: 'Il manque le dossier.',
@@ -153,7 +169,7 @@ const en: SettingsMessages = {
   pinnedEmpty: 'None. A pinned folder has a tab of its own in Kasten, after the others.',
   addPinned: 'Pin a folder',
   tabs: 'Header tabs',
-  tabKinds: { section: 'Section', pinned: 'Pinned folder' },
+  tabKinds: { section: 'Section', pinned: 'Pinned folder', plugin: 'Page of a folder' },
   showTab: (label) => `Show “${label}” in the header`,
   vault: 'The vault',
   owner: 'Name on the plate',
@@ -192,6 +208,18 @@ const en: SettingsMessages = {
   dateFormat: 'Date format',
   dateFormatHint:
     'How your notes write a date in their properties. The timeline reads them that way, and a new date is written that way; YYYY-MM-DD is always understood. Empty: deduced from your notes.',
+  trackingFolder: 'Folder to track',
+  trackingFolderHint:
+    'Offers, clients, leads: each note of this folder with a “status” property is followed, from the day it arrives to its follow-ups. Empty: no tab, and nothing is read.',
+  trackingLabel: 'Name of the tab',
+  trackingLabelHint: 'In the header, and at the top of the page.',
+  timetableFolder: 'Folder of the timetable',
+  timetableFolderHint:
+    'The one of the note that keeps your typical week, in a table you can edit in Obsidian too. Empty: no tab, and nothing is read.',
+  timetableLabel: 'Name of the tab',
+  timetableLabelHint: 'In the header, and at the top of the page.',
+  timetableNote: 'Name of the note',
+  timetableNoteHint: 'In this folder. The tab offers to create it when it is not there.',
   archivist: 'The archivist',
   archivistHere: 'These settings stay on this computer',
   archivistHereHint:
@@ -238,6 +266,7 @@ const en: SettingsMessages = {
   notTheTabs: 'It takes two lists, order and hidden.',
   notATab: 'This is not the name of a tab.',
   noPattern: 'The pattern is missing.',
+  notANoteName: (name) => `“${name}” cannot name a note. It takes its name alone, without a folder.`,
   bringsBack: (pattern) => `“${pattern}”: a pattern leaves notes out, it cannot bring some back with “!”.`,
   noFolder: 'The folder is missing.',
   notInVault: (folder) => `“${folder}” names no visible folder of the vault.`,
