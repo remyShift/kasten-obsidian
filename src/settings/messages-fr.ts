@@ -85,7 +85,7 @@ export const fr = {
   activity: "L'activité",
   gitCommand: 'Programme de git',
   gitCommandHint:
-    "Le chemin complet de « git », comme le donne « which git » dans un terminal, pour un vault gardé dans un dépôt. La fiche de prêt et les registres comptent alors d'après son historique, que git lit sans rien y écrire quand tu ouvres ces pages ou que tu y reviens. Ce réglage reste sur cet ordinateur. Vide : les dates des fichiers, et rien n'est lancé.",
+    "Le chemin complet de « git », comme le donne « which git » dans un terminal, pour un vault gardé dans un dépôt. La fiche de prêt et les registres comptent alors d'après son historique, que git lit sans rien y écrire quand tu ouvres ces pages ou que tu reviens dans Kasten ou Obsidian. Ce réglage reste sur cet ordinateur. Vide : les dates des fichiers, et rien n'est lancé.",
   gitCommandExample: '/usr/bin/git',
   archivist: "L'archiviste",
   archivistHere: 'Ces réglages restent sur cet ordinateur',
