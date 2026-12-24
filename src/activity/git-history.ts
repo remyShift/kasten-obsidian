@@ -66,7 +66,8 @@ export class GitHistory {
 
   /** Even if the last commit is the one that could not be read. */
   readonly lookAgain = (): Promise<void> => {
-    this.#head = null;
+    // One already under way would stop at that same commit.
+    this.#stopReading();
     return this.look();
   };
 
@@ -78,10 +79,14 @@ export class GitHistory {
 
   /** Reads nothing yet: a path being typed goes through others, which may be programs. The pane asks once it is back. */
   #forget(): void {
+    this.#stopReading();
+    this.#publish(NOTHING);
+  }
+
+  #stopReading(): void {
     this.#reading?.stop.abort();
     this.#reading = null;
     this.#head = null;
-    this.#publish(NOTHING);
   }
 
   async #read(command: string, signal: AbortSignal): Promise<void> {

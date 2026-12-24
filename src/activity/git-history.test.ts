@@ -144,6 +144,19 @@ describe("the vault's git history", () => {
     expect(history.getSnapshot()).toMatchObject({ problem: null, days: { creations: new Map([['2026-12-02', 1]]) } });
   });
 
+  it('is tried again even while the pane was already looking for a new commit', async () => {
+    repository();
+    const broken = join(folder, 'broken');
+    writeFileSync(broken, '');
+    const { command } = traced(`case "$*" in *" log "*) [ -e "${broken}" ] && exit 1;; esac\nexec "${GIT}" "$@"`);
+    expect((await readWith(command)).problem).not.toBeNull();
+    rmSync(broken);
+    const looking = history.look();
+    await history.lookAgain();
+    await looking;
+    expect(history.getSnapshot()).toMatchObject({ problem: null, days: { creations: new Map([['2026-12-01', 2]]) } });
+  });
+
   it('is read again once its repository is back', async () => {
     repository();
     await readWith(GIT);
