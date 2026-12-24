@@ -11,7 +11,7 @@ Each one has its ADR in `docs/adr/`; read it before touching the area.
 - **The index is in memory and follows the vault's events.** A note that cannot be read is left out and named on the pane; an update that fails keeps the last index on screen, says so, and a rebuild catches up (0002).
 - **Kasten's modules are used as they are**: no copy, no module replaced at build time. When one does not fit, the change is made in Kasten and released: stop and explain it to the owner (0003).
 - **The plugin opens no file by itself**: Obsidian's API reads and writes everything, and no text is run as code (0009).
-- **Only the archivist sends anything, and only it and git's history start programs**, those the user named by their whole path: once a question is asked (0019), or when a page that counts the days opens or the user comes back to Obsidian (0024). These settings and the archivist's history stay on this computer, never in the vault, and what a model wrote is never drawn by Obsidian (0019).
+- **Only the archivist sends anything, and only it and git's history start programs**, those the user named by their whole path: once a question is asked (0019), or when a page that counts the days opens or the user comes back to Kasten's tab or to Obsidian (0024). These settings and the archivist's history stay on this computer, never in the vault, and what a model wrote is never drawn by Obsidian (0019).
 - **Nothing leaks, either way**: the pane draws in a shadow root, and `styles.css` styles nothing of Obsidian's (0004).
 
 A new architectural decision gets its own ADR, next number, same shape as the existing ones (decision as title, a paragraph, `## Considered Options`, `## Consequences` when there are some).

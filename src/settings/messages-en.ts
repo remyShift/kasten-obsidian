@@ -79,7 +79,7 @@ export const en: typeof fr = {
   activity: 'Activity',
   gitCommand: "Git's program",
   gitCommandHint:
-    'The whole path of “git”, as “which git” gives it in a terminal, for a vault kept in a repository. The loan card and the registers then count from its history, which git reads without writing anything when you open these pages or come back to Obsidian. This setting stays on this computer. Empty: the dates of the files, and nothing is started.',
+    'The whole path of “git”, as “which git” gives it in a terminal, for a vault kept in a repository. The loan card and the registers then count from its history, which git reads without writing anything when you open these pages or come back to Kasten or Obsidian. This setting stays on this computer. Empty: the dates of the files, and nothing is started.',
   gitCommandExample: '/usr/bin/git',
   archivist: 'The archivist',
   archivistHere: 'These settings stay on this computer',
