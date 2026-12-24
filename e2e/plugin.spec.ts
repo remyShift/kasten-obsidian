@@ -490,6 +490,8 @@ test('the settings of the projects change the list at once, refuse what the vaul
   await row('Task templates').getByRole('combobox').selectOption({ label: 'One for every task' });
   await fill('Board columns', 'Open, Closed');
   await fill('Start on the timeline', 'begins');
+  // High enough for the README's picture to hold every field of the group.
+  await settings.setViewportSize({ width: 900, height: 800 });
   await row('Projects folder').scrollIntoViewIfNeeded();
   await settings.screenshot({ path: join(CAPTURES, 'settings-projects.png') });
 

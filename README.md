@@ -119,7 +119,7 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 - **Pinned tabs:** folders with a tab of their own, each with its name, in the order of their tabs.
 - **Excluded folders:** left out of everything Kasten shows.
 
-![The settings of the projects: their folder, the folder of their tasks, the templates, the columns, and the two dates of the timeline](docs/images/settings-projects.png)
+![The settings of the projects: their folder, the folder of their tasks, the templates, the columns, the two dates of the timeline, and the format of the dates](docs/images/settings-projects.png)
 
 - **Projects folder:** each of its subfolders is a project.
 - **Tasks folder:** the folder of each project where its new tasks go, `Tasks` or `Tâches` unless you name another; `/` puts them straight into the project's. Tasks are read wherever they are in the project.
