@@ -7,12 +7,13 @@ import { settingsMessagesFor } from './messages';
 const en = settingsMessagesFor('en');
 
 describe('the settings of the activity', () => {
-  it('keep the whole path of git on this computer, and refuse its name alone', () => {
+  it('keep the whole path of git on this computer, and refuse its name alone or a path half typed', () => {
     const device = new FakeDevice();
     const gitProgram = new GitProgram(device);
     const control = activityGroup({ gitProgram, messages: en }).items[0]?.control;
     if (!control) throw new Error('No field');
-    expect(control.validate('git')).toBe(en.notAFullPath);
+    for (const typed of ['git', '/usr/bin/g', '/usr/bin/', '/usr/bin/legit'])
+      expect(control.validate(typed)).toBe(en.notAFullPath);
     expect(control.validate('/usr/bin/git')).toBeUndefined();
     chooseForActivity(gitProgram, control.key, '/usr/bin/git');
     expect(chosenForActivity(gitProgram, control.key)).toBe('/usr/bin/git');

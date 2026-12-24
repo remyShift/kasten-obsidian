@@ -72,7 +72,8 @@ function signLastCommit() {
 
 /** A program that leaves a trace each time it is started. */
 function traced(script: string) {
-  const [command, trace] = [join(folder, 'program'), join(folder, 'trace')];
+  const [command, trace] = [join(folder, 'traced/git'), join(folder, 'trace')];
+  mkdirSync(dirname(command), { recursive: true });
   writeFileSync(command, `#!/bin/sh\necho "$@" >> "${trace}"\n${script}\n`);
   chmodSync(command, 0o755);
   return { command, starts: () => (existsSync(trace) ? readFileSync(trace, 'utf8').trim().split('\n') : []) };
@@ -145,7 +146,6 @@ describe("the vault's git history", () => {
 
   it('says why it cannot be read, and is asked for again when told to', async () => {
     write('Alone.md', '');
-    vi.stubEnv('GIT_CEILING_DIRECTORIES', folder);
     const { days, problem } = await readWith(GIT);
     expect(days).toBeNull();
     expect(problem).toMatch(/not a git repository/);
@@ -172,7 +172,6 @@ describe("the vault's git history", () => {
     repository();
     await readWith(GIT);
     renameSync(join(vault, '.git'), join(vault, '.away'));
-    vi.stubEnv('GIT_CEILING_DIRECTORIES', folder);
     await history.look();
     expect(history.getSnapshot().days).toBeNull();
     renameSync(join(vault, '.away'), join(vault, '.git'));
@@ -192,7 +191,7 @@ describe("the vault's git history", () => {
 
   it('says so when the program is not there', async () => {
     repository();
-    expect((await readWith(join(folder, 'gone'))).problem).toMatch(/ENOENT/);
+    expect((await readWith(join(folder, 'gone/git'))).problem).toMatch(/ENOENT/);
   });
 
   it('is forgotten once the program is, and stops with the plugin', async () => {

@@ -107,10 +107,14 @@ export function dateFormatFrom(value: unknown): string {
   return format;
 }
 
-/** By its whole path: an app that was not opened from a terminal does not know where the others are. */
-export function programFrom(value: unknown): string {
+/**
+ * By its whole path: an app that was not opened from a terminal does not know where the others are. A path has to be
+ * one of those `expected`, when they are told apart.
+ */
+export function programFrom(value: unknown, expected = /./): string {
   const program = textOf(value);
-  if (program && !isAbsolute(program)) throw new RefusedSetting((messages) => messages.notAFullPath);
+  if (program && !(isAbsolute(program) && expected.test(program)))
+    throw new RefusedSetting((messages) => messages.notAFullPath);
   return program;
 }
 

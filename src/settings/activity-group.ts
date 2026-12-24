@@ -1,6 +1,6 @@
-import type { GitProgram } from '../activity/git-program';
+import { gitFrom, type GitProgram } from '../activity/git-program';
 import type { SettingsMessages } from './messages';
-import { programFrom, RefusedSetting, valueOrRefusal } from './setting-rules';
+import { RefusedSetting, valueOrRefusal } from './setting-rules';
 
 export interface ActivityGroupOptions {
   gitProgram: GitProgram;
@@ -12,7 +12,7 @@ const KEY = 'gitCommand';
 /** Where the days are counted from. It stays on this computer (docs/adr/0024). */
 export function activityGroup({ messages }: ActivityGroupOptions) {
   const validate = (value: string) => {
-    const checked = valueOrRefusal(() => programFrom(value));
+    const checked = valueOrRefusal(() => gitFrom(value));
     return checked instanceof RefusedSetting ? checked.reasonIn(messages) : undefined;
   };
   return {

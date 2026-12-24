@@ -4,7 +4,7 @@ The loan card and the registers count the notes by the dates of their files. Aft
 
 A setting now names git's program. It is empty by default, and nothing is started then: the plugin does not look for a repository either. Once it is named, the loan card counts the notes created each month and the registers the notes changed each day, as on the site, from the same reading of the history: Kasten's `readGitHead`, `readGitActivity` and `readGitCreations`, which take the program, the environment and how to stop it from their caller (its ADR 0050).
 
-**The program is named by its whole path and stays on this computer**, in the storage of the archivist's settings and for its reasons (0019): `data.json` is in the vault, and whoever writes there would choose what runs here. Typing the path starts nothing, since a path half typed can be another program's.
+**The program is named by its whole path and stays on this computer**, in the storage of the archivist's settings and for its reasons (0019): `data.json` is in the vault, and whoever writes there would choose what runs here. Typing the path starts nothing: it is refused until it ends with `git`, since a path half typed can be another program's, and coming back to the window reads the history.
 
 Git runs apart from Obsidian's thread. It is asked for the last commit when the desk or the registers open and when the user comes back to the pane, and the history is read only when that commit is a new one. Counting what it wrote does hold the thread: 7 ms for 10,000 commits of five notes, 38 ms for 50,000. Past 16 MB of history, some 60,000 commits, or 30 seconds, the reading stops. Until the first reading is done, the dates of the files count.
 
