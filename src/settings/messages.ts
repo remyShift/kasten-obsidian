@@ -1,6 +1,7 @@
 import type { TemplateMode } from '@/settings/config-values';
 import type { ArchivistMode } from '@/settings/user-config';
 import type { Language } from '@/shared/i18n/language';
+import type { PaneTab } from '../pane/tabs';
 
 const fr = {
   drawers: 'Tiroirs',
@@ -15,6 +16,9 @@ const fr = {
   pinned: 'Onglets épinglés',
   pinnedEmpty: 'Aucun. Un dossier épinglé a son propre onglet dans Kasten, après les autres.',
   addPinned: 'Épingler un dossier',
+  tabs: "Onglets de l'en-tête",
+  tabKinds: { section: 'Rubrique', pinned: 'Dossier épinglé' } satisfies Record<PaneTab['kind'], string>,
+  showTab: (label: string) => `Afficher « ${label} » dans l'en-tête`,
   projects: 'Projets',
   projectsFolder: 'Dossier des projets',
   projectsFolderHint:
@@ -91,6 +95,8 @@ const fr = {
   refused: 'Réglages refusés',
   notAList: "Ce n'est pas une liste.",
   notAnEntry: 'Il faut un dossier et un nom.',
+  notTheTabs: 'Il faut deux listes, order et hidden.',
+  notATab: "Ce n'est pas le nom d'un onglet.",
   noFolder: 'Il manque le dossier.',
   notInVault: (folder: string) => `« ${folder} » ne désigne pas un dossier visible du vault.`,
   alreadyListed: (folder: string) => `« ${folder} » est déjà dans la liste.`,
@@ -127,6 +133,9 @@ const en: SettingsMessages = {
   pinned: 'Pinned tabs',
   pinnedEmpty: 'None. A pinned folder has a tab of its own in Kasten, after the others.',
   addPinned: 'Pin a folder',
+  tabs: 'Header tabs',
+  tabKinds: { section: 'Section', pinned: 'Pinned folder' },
+  showTab: (label) => `Show “${label}” in the header`,
   projects: 'Projects',
   projectsFolder: 'Projects folder',
   projectsFolderHint:
@@ -200,6 +209,8 @@ const en: SettingsMessages = {
   refused: 'Settings refused',
   notAList: 'This is not a list.',
   notAnEntry: 'It takes a folder and a name.',
+  notTheTabs: 'It takes two lists, order and hidden.',
+  notATab: 'This is not the name of a tab.',
   noFolder: 'The folder is missing.',
   notInVault: (folder) => `“${folder}” names no visible folder of the vault.`,
   alreadyListed: (folder) => `“${folder}” is already in the list.`,

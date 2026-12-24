@@ -3,6 +3,7 @@ import { defaultCentre } from '@/features/corkboard/corkboard-data';
 import { I18nProvider } from '@/shared/i18n/I18nProvider';
 import type { FilledIndex, IndexSnapshot, LiveIndex, UnreadNote } from '../live-index/live-index';
 import type { Archivist } from '../archivist/archivist';
+import type { OwnSettings } from '../settings/own-settings';
 import { ArchivistPage } from './ArchivistPage';
 import { CorkboardPage } from './CorkboardPage';
 import { DeskPage } from './DeskPage';
@@ -23,6 +24,8 @@ export interface PaneProps extends LinkTargets, Omit<ProjectPageProps, 'index' |
   liveIndex: Pick<LiveIndex, 'subscribe' | 'getSnapshot' | 'rebuild' | 'catchUp'>;
   openTodaysDaily: (event: MouseEvent) => Promise<void>;
   archivist: Archivist;
+  /** The settings of the plugin, as they are now. */
+  ownSettings: () => OwnSettings;
   /** What the page shows has become this one, without going to it: the tab comes back to it. */
   keepPage: (page: Page) => void;
 }
@@ -47,7 +50,7 @@ export function Pane(props: ShownPaneProps) {
   return (
     <I18nProvider language={language}>
       <div onClick={follow} onAuxClick={follow}>
-        <PaneHeader page={page} index={index} />
+        <PaneHeader {...{ page, index, language }} ownSettings={props.ownSettings} />
         <Trouble snapshot={snapshot} messages={messages} rebuild={() => void liveIndex.rebuild()} />
         {index && <PageOfVault {...props} {...{ index, files }} />}
         {!index && problem === null && <p className="eyebrow mx-auto max-w-page px-gutter pt-7">{messages.reading}</p>}

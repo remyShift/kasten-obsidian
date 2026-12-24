@@ -8,7 +8,7 @@ import type { FakeVault } from '../testing/fake-vault';
 import { layOutByHand, type Layout } from '../testing/layout';
 import { archivistOf } from '../testing/archivist';
 import { liveVault } from '../testing/live-vault';
-import type { OwnSettings } from '../settings/own-settings';
+import { NO_OWN_SETTINGS, type OwnSettings } from '../settings/own-settings';
 import { NO_TEXTS } from '../testing/no-texts';
 import { mountPane, type MountedPane } from './mount-pane';
 import { DESK, drawerOn, pinnedOn, REGISTERS, type Page } from './pages';
@@ -43,10 +43,16 @@ afterEach(() => {
   host.remove();
   liveIndex.close();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
-async function opened(page: Page, { language = 'en', own }: { language?: Language; own?: Partial<OwnSettings> } = {}) {
+interface Opening {
+  language?: Language;
+  own?: Partial<OwnSettings>;
+}
+
+async function opened(page: Page, { language = 'en', own }: Opening = {}) {
   const configFiles = { 'templates.json': JSON.stringify({ folder: 'Templates' }) };
   const live = await liveVault(NOTES, { configFiles, ...(own && { own }) });
   ({ files, liveIndex } = live);
@@ -65,6 +71,7 @@ async function opened(page: Page, { language = 'en', own }: { language?: Languag
     hasFile: (path) => files.files().includes(path),
     askToDelete: () => Promise.resolve(false),
     openTodaysDaily: () => Promise.resolve(),
+    ownSettings: () => ({ ...NO_OWN_SETTINGS, ...own }),
     openSettings: () => {},
     openNote,
     openPage,
@@ -87,11 +94,15 @@ const settled = () =>
     await liveIndex.idle();
   });
 
+const tabsShown = () =>
+  within(drawn().getByRole('navigation', { name: 'Sections' }))
+    .queryAllByRole('link')
+    .map((tab) => tab.textContent);
+
 describe('the tabs of the pane', () => {
   it("are the site's, in its order, without what Obsidian already has", async () => {
     await opened(DESK);
-    const tabs = within(drawn().getByRole('navigation', { name: 'Sections' })).getAllByRole('link');
-    expect(tabs.map((tab) => tab.textContent)).toEqual([
+    expect(tabsShown()).toEqual([
       'The desk',
       'The drawer',
       'The corkboard',
@@ -110,6 +121,45 @@ describe('the tabs of the pane', () => {
     expect(openPage).toHaveBeenCalledExactlyOnceWith(page, expect.anything());
     show(page);
     expect(drawn().getByRole('link', { name }).getAttribute('aria-current')).toBe('page');
+  });
+
+  it('follow the order of the settings, pinned ones among them, then come those it does not name', async () => {
+    const pinned = [{ folder: 'Work', label: 'At work' }];
+    await opened(DESK, { own: { pinned, tabs: { order: ['pinned:Work', 'plugin:gone', 'projects'], hidden: [] } } });
+    expect(tabsShown()).toEqual([
+      ...['At work', 'The projects', 'The desk', 'The drawer', 'The corkboard', 'The archivist', 'The registers'],
+    ]);
+  });
+
+  it('leave out those the settings hide, whose pages open all the same', async () => {
+    const own = { tabs: { order: [], hidden: ['registers', 'corkboard', 'archivist', 'projects'] } };
+    await opened(REGISTERS, { own });
+    expect(tabsShown()).toEqual(['The desk', 'The drawer']);
+    expect(drawn().getByRole('group', { name: 'Days with new cards' })).toBeTruthy();
+  });
+
+  it('bring the current one into sight again once the settings moved it out', async () => {
+    // Tabs of 100 px in a strip of 200: jsdom lays nothing out.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      if (this.tagName !== 'A') return new DOMRect(0, 0, 200, 40);
+      const position = [...(this.parentElement?.children ?? [])].indexOf(this);
+      return new DOMRect(position * 100 - (this.parentElement?.scrollLeft ?? 0), 0, 100, 40);
+    });
+    const own = { tabs: { order: ['registers'], hidden: [] as string[] } };
+    await opened(REGISTERS, { own });
+    const strip = drawn().getByRole('navigation', { name: 'Sections' });
+    expect(strip.scrollLeft).toBe(0);
+    own.tabs = { order: [], hidden: [] };
+    await act(() => liveIndex.rebuild());
+    expect(strip.scrollLeft).toBe(400);
+  });
+
+  it('may all be hidden: the plate still leads to the desk', async () => {
+    const hidden = ['desk', 'drawer', 'corkboard', 'projects', 'archivist', 'registers'];
+    await opened(REGISTERS, { own: { tabs: { order: [], hidden } } });
+    expect(tabsShown()).toEqual([]);
+    fireEvent.click(drawn().getByRole('link', { name: /KASTEN/ }));
+    expect(openPage).toHaveBeenCalledExactlyOnceWith(DESK, expect.anything());
   });
 });
 

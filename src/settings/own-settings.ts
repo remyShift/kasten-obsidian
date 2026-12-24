@@ -1,3 +1,4 @@
+import type { TabsLayout } from '@/settings/header-tabs';
 import type { PinnedProject } from '@/settings/settings';
 import type { DrawerInput } from '@/vault-index/drawers';
 import type { SettingsMessages } from './messages';
@@ -9,6 +10,7 @@ import {
   pinnedFrom,
   RefusedSetting,
   shelfFrom,
+  tabIdFrom,
   valueOrRefusal,
   type ShelfInput,
 } from './setting-rules';
@@ -19,12 +21,14 @@ export interface OwnSettings extends ProjectChoices {
   drawers: DrawerInput[];
   excludedFolders: string[];
   shelves: ShelfInput[];
-  /** The folders with a tab of their own, in the order of their tabs. */
+  /** The folders with a tab of their own, in the order of their tabs when `tabs` gives none. */
   pinned: PinnedProject[];
+  /** The order of the tabs and those hidden, by their names (docs/adr/0021). */
+  tabs: TabsLayout;
 }
 
 export const NO_OWN_SETTINGS: OwnSettings = {
-  ...{ drawers: [], excludedFolders: [], shelves: [], pinned: [] },
+  ...{ drawers: [], excludedFolders: [], shelves: [], pinned: [], tabs: { order: [], hidden: [] } },
   ...NO_PROJECT_CHOICES,
 };
 
@@ -41,8 +45,9 @@ export function readOwnSettings(saved: unknown, messages: SettingsMessages): Rea
   const excludedFolders = readList<string>(fields.excludedFolders, folderFrom);
   const shelves = readList(fields.shelves, shelfFrom);
   const pinned = readList(fields.pinned, pinnedFrom);
+  const tabs = readTabs(fields.tabs);
   const projects = readProjectChoices(fields);
-  const reasonsOf = (name: keyof OwnSettings, refusals: Refusal[]) =>
+  const reasonsOf = (name: string, refusals: Refusal[]) =>
     refusals.map(({ position, setting }) => {
       const place = position === null ? name : `${name}, ${position + 1}`;
       return `${place}: ${setting.reasonIn(messages)}`;
@@ -53,6 +58,7 @@ export function readOwnSettings(saved: unknown, messages: SettingsMessages): Rea
       excludedFolders: excludedFolders.kept,
       shelves: shelves.kept,
       pinned: pinned.kept,
+      tabs: tabs.kept,
       ...projects.choices,
     },
     refused: [
@@ -60,7 +66,24 @@ export function readOwnSettings(saved: unknown, messages: SettingsMessages): Rea
       ...reasonsOf('excludedFolders', excludedFolders.refusals),
       ...reasonsOf('shelves', shelves.refusals),
       ...reasonsOf('pinned', pinned.refusals),
+      ...tabs.refusals.flatMap(({ place, refusals }) => reasonsOf(place, refusals)),
       ...projects.refusals.map(({ place, setting }) => `${place}: ${setting.reasonIn(messages)}`),
+    ],
+  };
+}
+
+function readTabs(saved: unknown): { kept: TabsLayout; refusals: { place: string; refusals: Refusal[] }[] } {
+  if (saved !== undefined && !isRecord(saved)) {
+    const refused = { position: null, setting: NOT_THE_TABS };
+    return { kept: NO_OWN_SETTINGS.tabs, refusals: [{ place: 'tabs', refusals: [refused] }] };
+  }
+  const order = readList(saved?.order, tabIdFrom);
+  const hidden = readList(saved?.hidden, tabIdFrom);
+  return {
+    kept: { order: order.kept, hidden: hidden.kept },
+    refusals: [
+      { place: 'tabs.order', refusals: order.refusals },
+      { place: 'tabs.hidden', refusals: hidden.refusals },
     ],
   };
 }
@@ -88,3 +111,4 @@ function readList<Entry>(
 }
 
 const NOT_A_LIST = new RefusedSetting((messages) => messages.notAList);
+const NOT_THE_TABS = new RefusedSetting((messages) => messages.notTheTabs);

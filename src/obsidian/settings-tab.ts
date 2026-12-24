@@ -22,6 +22,7 @@ export class KastenSettingTab extends PluginSettingTab {
     return settingsPage({
       ...this.kept,
       messages,
+      language: this.language,
       folders: () => this.app.vault.getAllFolders().map(({ path }) => path.normalize('NFC')),
       notes: () => this.app.vault.getMarkdownFiles().map(({ path }) => path.normalize('NFC')),
       pickFolder: (folders, picked) =>

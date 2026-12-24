@@ -51,7 +51,7 @@ export interface ProjectPlace {
 }
 
 export const DESK: Page = { page: 'desk' };
-export const PROJECTS: Page = { page: 'projects' };
+export const PROJECTS = { page: 'projects' } satisfies Page;
 export const REGISTERS: Page = { page: 'registers' };
 export const ARCHIVIST: ArchivistPlace = { page: 'archivist' };
 export const ASK: ArchivistPlace = { page: 'archivist', question: '' };

@@ -63,6 +63,12 @@ describe('what the user chose in the plugin', () => {
     expect((await readVaultSettings(configFiles({}), { ...NOTHING_CHOSEN, own })).projects.pinned).toEqual(pinned);
   });
 
+  it('orders and hides the tabs', async () => {
+    const tabs = { order: ['registers', 'pinned:Home'], hidden: ['corkboard'] };
+    const own = { ...NO_OWN_SETTINGS, tabs };
+    expect((await readVaultSettings(configFiles({}), { ...NOTHING_CHOSEN, own })).tabs).toEqual(tabs);
+  });
+
   it('leaves to Kasten what is not chosen of the projects, named in the language of Obsidian', async () => {
     const { projects } = await readVaultSettings(configFiles({}), { locale: 'fr', own: NO_OWN_SETTINGS });
     expect(projects).toEqual({

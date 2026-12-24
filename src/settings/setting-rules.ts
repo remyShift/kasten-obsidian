@@ -44,6 +44,13 @@ export function shelfFrom(entry: unknown, kept: ShelfInput[]): ShelfInput {
 export const pinnedFrom = (entry: unknown, kept: PinnedProject[]): PinnedProject =>
   namedFolderFrom(fieldsOf(entry), kept);
 
+/** Whether a tab still has this name is not looked at: the header leaves out the names no tab has (docs/adr/0021). */
+export function tabIdFrom(value: unknown): string {
+  const id = textOf(value);
+  if (!id) throw new RefusedSetting((messages) => messages.notATab);
+  return id;
+}
+
 function fieldsOf(entry: unknown): Record<string, unknown> {
   if (!isRecord(entry)) throw new RefusedSetting((messages) => messages.notAnEntry);
   return entry;

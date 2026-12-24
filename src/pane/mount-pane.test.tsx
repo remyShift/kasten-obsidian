@@ -75,6 +75,7 @@ function mountedIn(element: HTMLElement, language: Language) {
     vault: access,
     archivist: archivistOf({ liveIndex, vault: access }),
     keepPage: () => {},
+    ownSettings: () => own,
     hasFile,
     ...opened,
     ...ofThePanel,
@@ -106,6 +107,15 @@ describe('the pane', () => {
     expect(host.shadowRoot?.querySelector('style')?.textContent).toBe(CSS);
     expect(screen.queryByText(en.reading)).toBeNull();
     expect(drawn().getByText(en.reading)).toBeTruthy();
+  });
+
+  it('has the tabs of the settings before the vault is read, so that a hidden one never shows', () => {
+    own = { ...NO_OWN_SETTINGS, tabs: { order: ['projects'], hidden: ['corkboard'] } };
+    act(() => pane.show(PROJECTS));
+    const tabs = within(drawn().getByRole('navigation', { name: 'Sections' })).getAllByRole('link');
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      ...['The projects', 'The desk', 'The drawer', 'The archivist', 'The registers'],
+    ]);
   });
 
   it('draws nothing until it is told its page, so that a tab on the projects never shows the desk', () => {
