@@ -5,13 +5,13 @@ import { configuredSemanticSearch } from '@/archivist/configured-search';
 import { buildContext } from '@/archivist/context';
 import { availableModes } from '@/archivist/modes';
 import { closeMcpClients } from '@/archivist/semantic-search';
-import { noteFileName } from '@/authoring/note-name';
 import { InvalidNotePathError, NoteExistsError } from '@/authoring/vault-access';
 import type { AskedQuestion, Filed } from '@/features/archivist/archivist-host';
 import type { Draft } from '@/features/archivist/draft';
 import type { ArchivistMode } from '@/settings/user-config';
 import { searchAnyWord } from '@/vault-index/graph-queries';
 import { createLinkResolver } from '@/vault-index/link-resolver';
+import { fileCard } from '../capture/file-card';
 import type { FilledIndex } from '../live-index/live-index';
 import { noteHref } from '../pane/links';
 import { refusalFor, type ProjectsVault } from '../projects/answer';
@@ -21,7 +21,7 @@ import { archivistSettings, type ArchivistChoicesStore } from './archivist-choic
 export interface ArchivistOptions extends ProjectsVault {
   choices: ArchivistChoicesStore;
   history: AnswerHistory;
-  /** The folder Obsidian would put a new note of this name in, `/` for the top of the vault. */
+  /** The folder a new note of this name goes in, `/` for the top of the vault. */
   newNoteFolder: (fileName: string) => string;
 }
 
@@ -71,12 +71,14 @@ export class Archivist {
     yield* ask(question, mode, this.#answering(mode, index), AbortSignal.any([signal, this.#closing.signal]));
   }
 
+  /** Filed as a new card is: in the same folder, from the same template. */
   async file({ title, body }: Draft): Promise<Filed> {
-    const name = noteFileName(title);
-    if (!name) return { ok: false, refused: 'invalid-title' };
-    const folder = this.#options.newNoteFolder(name).replaceAll(/^\/+|\/+$/g, '');
+    const { liveIndex, vault, newNoteFolder } = this.#options;
+    const { index } = liveIndex.getSnapshot();
+    if (!index) return { ok: false, refused: 'failed' };
+    const filing = { vault, settings: index.settings, folderFor: newNoteFolder, now: new Date() };
     try {
-      const path = await this.#options.vault.createNote(folder ? `${folder}/${name}` : name, body);
+      const path = await fileCard({ title, text: body }, filing);
       return { ok: true, path, href: noteHref(path.normalize('NFC')) };
     } catch (error) {
       return { ok: false, refused: refusalFor(error, REFUSALS) };

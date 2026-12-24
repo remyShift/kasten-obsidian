@@ -67,6 +67,8 @@ describe('the settings kept in data.json', () => {
       { shelves: [{ folder: 'Ideas', label: 'Ideas', dateFormat: '[soon]' }] },
       `shelves, 1: ${en.notADateFormat('[soon]')}`,
     ],
+    ['a capture folder out of the vault', { captureFolder: '../In' }, `captureFolder: ${en.notInVault('../In')}`],
+    ['a hidden capture template', { captureTemplate: '.t.md' }, `captureTemplate: ${en.noSuchNote('.t.md')}`],
     ['patterns that are no list', { excludedPatterns: '**/_*.md' }, `excludedPatterns: ${en.notAList}`],
     ['an empty pattern', { excludedPatterns: [' '] }, `excludedPatterns, 1: ${en.noPattern}`],
     [

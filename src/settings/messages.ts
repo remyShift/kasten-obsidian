@@ -26,6 +26,14 @@ const fr = {
   excludedPatterns: 'Notes exclues',
   excludedPatternsHint:
     "Un motif par ligne. « * » remplace un bout de nom, « ** » des dossiers entiers : « **/_template.md » laisse de côté les notes de ce nom, où qu'elles soient.",
+  captureFolder: 'Dossier des captures',
+  captureFolderHint:
+    "Où vont les brouillons de l'archiviste que tu classes. Vide : le dossier des nouvelles notes d'Obsidian.",
+  captureFolderExample: 'Inbox',
+  captureTemplate: 'Modèle de capture',
+  captureTemplateHint:
+    'La note dont ils partent ; {{title}}, {{date}} et {{time}} y sont remplis, et le texte vient après. Vide : une page blanche.',
+  captureTemplateExample: 'Modèles/Capture',
   projects: 'Projets',
   projectsFolder: 'Dossier des projets',
   projectsFolderHint:
@@ -153,6 +161,13 @@ const en: SettingsMessages = {
   excludedPatterns: 'Excluded notes',
   excludedPatternsHint:
     'One pattern per line. “*” stands for a part of a name, “**” for whole folders: “**/_template.md” leaves out the notes of that name, wherever they are.',
+  captureFolder: 'Captures folder',
+  captureFolderHint: "Where the archivist's drafts you file go. Empty: Obsidian's folder for new notes.",
+  captureFolderExample: 'Inbox',
+  captureTemplate: 'Capture template',
+  captureTemplateHint:
+    'The note they start from; {{title}}, {{date}} and {{time}} are filled in, and the text comes after. Empty: a blank page.',
+  captureTemplateExample: 'Templates/Capture',
   projects: 'Projects',
   projectsFolder: 'Projects folder',
   projectsFolderHint:

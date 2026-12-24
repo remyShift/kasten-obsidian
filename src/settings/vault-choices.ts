@@ -1,4 +1,4 @@
-import { RefusedSetting, textOf } from './setting-rules';
+import { folderFrom, RefusedSetting, templateFrom, textOf } from './setting-rules';
 import { readChoices, readList, type ReadChoices, type Rules } from './saved-values';
 
 /** What the user chose for the vault as a whole. */
@@ -7,13 +7,22 @@ export interface VaultChoices {
   owner: string;
   /** Beside the excluded folders, which are names: the patterns of the notes left out (docs/adr/0006). */
   excludedPatterns: string[];
+  /** Where a card goes once filed. Empty: where Obsidian puts new notes. */
+  captureFolder: string;
+  /** The path of the note such a card starts from. Empty: a blank page. */
+  captureTemplate: string;
 }
 
-export const NO_VAULT_CHOICES: VaultChoices = { owner: '', excludedPatterns: [] };
+export const NO_VAULT_CHOICES: VaultChoices = {
+  ...{ owner: '', excludedPatterns: [] },
+  ...{ captureFolder: '', captureTemplate: '' },
+};
 
 const RULES: Rules<VaultChoices> = {
   owner: textOf,
   excludedPatterns: (value) => (Array.isArray(value) ? value.filter(textOf).map(patternFrom) : []),
+  captureFolder: (value) => textOf(value) && folderFrom(value, []),
+  captureTemplate: templateFrom,
 };
 
 /** The choices with this one made; throws the `RefusedSetting` of the rule it breaks. */

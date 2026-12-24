@@ -2,9 +2,8 @@ import { isPropertyName } from '@/features/projects/property-types';
 import { TEMPLATE_MODES, type TemplateMode } from '@/settings/config-values';
 import { isDayFormat } from '@/shared/dates';
 import { MAX_COLUMNS } from '@/shared/limits';
-import { vaultSegments } from '@/shared/vault-path';
 import { readChoices, type ReadChoices, type Rules } from './saved-values';
-import { folderFrom, RefusedSetting, textOf } from './setting-rules';
+import { folderFrom, RefusedSetting, templateFrom, textOf } from './setting-rules';
 
 /** What the user chose for the projects. Empty, a setting is left to Kasten. */
 export interface ProjectChoices {
@@ -73,12 +72,6 @@ const ONE_DATE = new RefusedSetting((messages) => messages.sameDates);
 
 const hasOneDate = ({ timelineStart, timelineEnd }: ProjectChoices) =>
   (timelineStart || TIMELINE.start) === (timelineEnd || TIMELINE.end);
-
-function templateFrom(value: unknown): string {
-  const path = textOf(value).normalize('NFC');
-  if (path && !vaultSegments(path)) throw new RefusedSetting((messages) => messages.noSuchNote(path));
-  return path;
-}
 
 function modeFrom(value: unknown): TemplateMode {
   const mode = TEMPLATE_MODES.find((known) => known === value);

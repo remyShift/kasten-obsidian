@@ -162,6 +162,35 @@ test('a draft becomes a note where Obsidian puts new ones, once it was read over
   await backToPane(page);
 });
 
+test('a draft goes in the captures folder, from the capture template, once the settings name them', async () => {
+  await page.evaluate(async () => {
+    await app.vault.createFolder('Inbox');
+    await app.vault.create('Templates/Capture.md', '---\nfrom: {{title}}\n---\nFiled at {{time:[noon]}}.\n');
+  });
+  const settings = await openSettings(page);
+  const field = (name: string) =>
+    settings.locator('.setting-item').filter({ has: settings.getByText(name, { exact: true }) });
+  await field('Captures folder').locator('input').fill('Inbox');
+  await field('Capture template').locator('.combobox-button').click();
+  await settings.keyboard.type('Templates/Capture');
+  await expect(settings.locator('.suggestion-item').first()).toHaveText('Templates/Capture');
+  await settings.keyboard.press('Enter');
+  const kept = join(obsidian.vaultDir, '.obsidian/plugins/kasten/data.json');
+  await expect(() => expect(readFileSync(kept, 'utf8')).toContain('Templates/Capture')).toPass();
+  await settings.close();
+  // The settings reach the archivist with the index, once the typing has settled.
+  await page.waitForTimeout(1_500);
+
+  await pane().getByRole('button', { name: 'Turn it into a card' }).click();
+  await pane().getByLabel('Card title').fill('From the template');
+  await pane().getByRole('button', { name: 'File it' }).click();
+  await expect(pane().getByRole('link', { name: 'Inbox/From the template.md' })).toBeVisible();
+  const note = readFileSync(join(obsidian.vaultDir, 'Inbox/From the template.md'), 'utf8');
+  expect(note).toMatch(
+    /^---\nfrom: From the template\n---\nFiled at noon\.\n\nIt is in your cards\. See \*\*\[\[Mundaneum\]\]\*\*:/,
+  );
+});
+
 test('an answer opens again from the list while a newer question has none', async () => {
   await expect(answer()).toContainText('See Mundaneum:');
   await question().fill('FAKE_SLOW Mundaneum');
