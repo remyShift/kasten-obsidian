@@ -15,9 +15,15 @@
 - **On this day:** the daily note of six months ago.
 - **Shelves:** the notes of the folders you choose, with those past their date flagged.
 
-The desk follows the vault as you write. A click opens a note in the desk's own tab, and Obsidian's Back returns to it; Cmd or Ctrl and a click opens a new tab. It is in French when Obsidian is, in English otherwise, and dark when Obsidian is.
+The desk follows the vault as you write. A click opens a note in the desk's own tab, and Obsidian's Back returns to it; Cmd or Ctrl and a click opens a new tab. It is in French when Obsidian is, in English otherwise, unless you choose its language in the settings, and dark when Obsidian is.
 
 Open it from the ribbon, or with the command **Kasten: Open the desk**. The command **Kasten: Read the whole vault again** starts its index afresh.
+
+## A new card
+
+![The dialog of a new card in an Obsidian tab, over the desk: a title, a text, and the button that files it](docs/images/new-card.png)
+
+**+ new card**, at the top of every page, or the command **Kasten: Write a new card**, takes a title and a text, and makes a note of them in your [captures folder](#settings). The dialog then links to it, and is ready for the next one.
 
 ## The drawers
 
@@ -112,8 +118,9 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 
 ## Settings
 
-![The settings tab: two drawers with their name and letter, a shelf with its date format, a pinned tab, and the tabs of the header with a switch each](docs/images/settings.png)
+![The settings tab: the language, two drawers with their name and letter, a shelf with its date format, a pinned tab, and the tabs of the header with a switch each](docs/images/settings.png)
 
+- **Language:** Obsidian's when it is French, English otherwise, or the one you choose. It is that of the pane and of the settings, at once; the commands and the ribbon's icon take it the next time Obsidian starts. What is written in your vault stays in Obsidian's language: the month in the path of a daily note, the names of the tasks folder and of the columns.
 - **Drawers:** the folders that sort your notes, each with its name, the letter on its cards and a colour given by its order. With none chosen, each folder at the root of the vault is a drawer.
 - **Shelves:** folders whose notes show on the desk. If their names start with a date, give its format to flag those past it.
 - **Pinned tabs:** folders with a tab of their own, each with its name.
@@ -124,7 +131,7 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 
 - **Name on the plate:** written at the top of the pane, after KASTEN.
 - **Excluded notes:** patterns, one per line, for the notes a folder does not tell apart. `**/_template.md` leaves out every note of that name, `Work/*.draft.md` the drafts of one folder.
-- **Captures folder** and **Capture template:** where a draft of the archivist goes once you file it, and the note it starts from. `{{title}}`, `{{date}}` and `{{time}}` are filled in as Obsidian's templates do, and the text comes after. Left empty, the draft goes where Obsidian puts new notes, with its text alone. The template is no card itself: Kasten leaves it out.
+- **Captures folder** and **Capture template:** where a new card goes, or a draft of the archivist you file, and the note it starts from. `{{title}}`, `{{date}}` and `{{time}}` are filled in as Obsidian's templates do, and the text comes after. Left empty, it goes where Obsidian puts new notes, with its text alone. The template is no card itself: Kasten leaves it out.
 
 ![The settings of the projects: their folder, the folder of their tasks, the templates, the columns, the two dates of the timeline, and the format of the dates](docs/images/settings-projects.png)
 
@@ -144,7 +151,7 @@ The settings of the archivist stay on this computer: they are not in your vault,
 - **Address**, **name** and **options of the local model:** for Ollama, `http://127.0.0.1:11434/v1/chat/completions` and the name of the model. The server has to accept requests from `app://obsidian.md`: Ollama does.
 - **Program that searches by meaning:** the whole path of an MCP server, its arguments, and the tool that searches. When it fails, the search goes by words.
 
-The rest comes from Obsidian: daily notes (Periodic Notes if you use it, else the core plugin), the templates folder, which is left out too, the language and the theme.
+The rest comes from Obsidian: daily notes (Periodic Notes if you use it, else the core plugin), the templates folder, which is left out too, the theme, and the language of what is written in the vault.
 
 ## What it reads, runs and writes
 
@@ -170,7 +177,7 @@ The rest comes from Obsidian: daily notes (Periodic Notes if you use it, else th
 | **Create the Obsidian view** | The project's Bases file |
 | **Create a template for this project** | The template's note, and a link to it in the project's note |
 | **Create** the general template | Its note, in the projects folder |
-| **File it**, under a draft of the archivist | A note with that title and that text, from the capture template if you chose one, in the captures folder or where Obsidian puts new notes |
+| **File it**, in the dialog of a new card or under a draft of the archivist | A note with that title and that text, from the capture template if you chose one, in the captures folder or where Obsidian puts new notes |
 
 Creating never writes over a file that is there. Changing a note touches only the lines of these properties, and leaves the rest as you wrote it.
 

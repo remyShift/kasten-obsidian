@@ -56,5 +56,4 @@ export const localDevice = (app: App): Device => ({
 });
 
 /** Where Obsidian's settings put a new note. "Beside the current file" is the top of the vault: a Kasten tab has none. */
-export const newNoteFolder = ({ fileManager }: App, fileName: string): string =>
-  fileManager.getNewFileParent('', fileName).path;
+export const newNoteFolder = ({ fileManager }: App): string => fileManager.getNewFileParent('').path;

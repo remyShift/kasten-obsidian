@@ -5,33 +5,22 @@ import { configuredSemanticSearch } from '@/archivist/configured-search';
 import { buildContext } from '@/archivist/context';
 import { availableModes } from '@/archivist/modes';
 import { closeMcpClients } from '@/archivist/semantic-search';
-import { InvalidNotePathError, NoteExistsError } from '@/authoring/vault-access';
 import type { AskedQuestion, Filed } from '@/features/archivist/archivist-host';
 import type { Draft } from '@/features/archivist/draft';
-import type { VaultSettings } from '@/settings/settings';
 import type { ArchivistMode } from '@/settings/user-config';
 import { searchAnyWord } from '@/vault-index/graph-queries';
 import { createLinkResolver } from '@/vault-index/link-resolver';
-import { fileCard } from '../capture/file-card';
+import type { FileCard } from '../capture/card-filing';
 import type { FilledIndex } from '../live-index/live-index';
-import { noteHref } from '../pane/links';
-import { refusalFor, type ProjectsVault } from '../projects/answer';
+import type { ProjectsVault } from '../projects/answer';
 import type { AnswerHistory } from './answer-history';
 import { archivistSettings, type ArchivistChoicesStore } from './archivist-choices';
 
 export interface ArchivistOptions extends ProjectsVault {
   choices: ArchivistChoicesStore;
   history: AnswerHistory;
-  /** The folder a new note of this name goes in, `/` for the top of the vault. */
-  newNoteFolder: (fileName: string) => string;
-  /** As they are now: the index has those it was read with, until the vault is read again. */
-  readSettings: () => Promise<VaultSettings>;
+  fileCard: FileCard;
 }
-
-const REFUSALS = [
-  [NoteExistsError, 'exists'],
-  [InvalidNotePathError, 'invalid-title'],
-] as const;
 
 /**
  * Answers questions from the vault. What it starts, `claude` and the search server, starts at a question and never
@@ -75,15 +64,8 @@ export class Archivist {
   }
 
   /** Filed as a new card is: in the same folder, from the same template. */
-  async file({ title, body }: Draft): Promise<Filed> {
-    const { vault, newNoteFolder, readSettings } = this.#options;
-    try {
-      const filing = { vault, settings: await readSettings(), folderFor: newNoteFolder, now: new Date() };
-      const path = await fileCard({ title, text: body }, filing);
-      return { ok: true, path, href: noteHref(path.normalize('NFC')) };
-    } catch (error) {
-      return { ok: false, refused: refusalFor(error, REFUSALS) };
-    }
+  file({ title, body }: Draft): Promise<Filed> {
+    return this.#options.fileCard({ title, text: body });
   }
 
   /** The path of the note a wikilink opens now, or null. */

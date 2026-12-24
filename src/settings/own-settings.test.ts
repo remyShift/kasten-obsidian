@@ -3,7 +3,11 @@ import { settingsMessagesFor } from './messages';
 import { NO_OWN_SETTINGS, readOwnSettings } from './own-settings';
 
 const en = settingsMessagesFor('en');
-const read = (saved: unknown) => readOwnSettings(saved, en);
+/** With what the settings tab says of each entry left out. */
+function read(saved: unknown) {
+  const { settings, refusals } = readOwnSettings(saved);
+  return { settings, refused: refusals.map(({ place, setting }) => `${place}: ${setting.reasonIn(en)}`) };
+}
 
 describe('the settings kept in data.json', () => {
   it('are all empty the first time', () => {
@@ -24,6 +28,7 @@ describe('the settings kept in data.json', () => {
       ],
       pinned: [{ folder: '/Work/Clients/', label: ' Clients ' }],
       tabs: { order: ['registers', 'plugin:from-a-later-version'], hidden: ['desk'] },
+      language: 'fr',
       owner: ' Sam ',
       excludedPatterns: [' /**/Modèle.md '.normalize('NFD'), '!(Work)/*.md'],
     };
@@ -41,6 +46,7 @@ describe('the settings kept in data.json', () => {
         ],
         pinned: [{ folder: 'Work/Clients', label: 'Clients' }],
         tabs: { order: ['registers', 'plugin:from-a-later-version'], hidden: ['desk'] },
+        language: 'fr',
         owner: 'Sam',
         excludedPatterns: ['**/Modèle.md'.normalize('NFC'), '!(Work)/*.md'],
       },
@@ -69,6 +75,7 @@ describe('the settings kept in data.json', () => {
     ],
     ['a capture folder out of the vault', { captureFolder: '../In' }, `captureFolder: ${en.notInVault('../In')}`],
     ['a hidden capture template', { captureTemplate: '.t.md' }, `captureTemplate: ${en.noSuchNote('.t.md')}`],
+    ['a language it does not speak', { language: 'de' }, `language: ${en.notAChoice}`],
     ['patterns that are no list', { excludedPatterns: '**/_*.md' }, `excludedPatterns: ${en.notAList}`],
     ['an empty pattern', { excludedPatterns: [' '] }, `excludedPatterns, 1: ${en.noPattern}`],
     [

@@ -1,13 +1,19 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
+import type { Language } from '@/shared/i18n/language';
 import { pageHref } from './links';
 import { withoutPanel, type Page } from './pages';
-import { Pane, type PaneProps } from './Pane';
+import type { CardDialog } from './NewCard';
+import { Pane, type PaneProps, type ShownPaneProps } from './Pane';
 
 export interface MountedPane {
   /** Nothing is drawn before the first page: Obsidian opens the view, then says where the tab was. */
   show: (page: Page) => void;
   setTheme: (theme: 'light' | 'dark') => void;
+  /** Everything on screen is written again, where it was. */
+  speak: (language: Language) => void;
+  /** Opens the dialog of a new card, over the page shown. */
+  writeCard: () => void;
   /** Obsidian moved the tab to another window, as it does without telling what is drawn in it. */
   moved: () => void;
   unmount: () => void;
@@ -20,33 +26,42 @@ export interface MountedPane {
  */
 export function mountPane(host: HTMLElement, { css, ...props }: PaneProps & { css: string }): MountedPane {
   const root = createRoot(host.attachShadow({ mode: 'open' }));
-  let shown: Page | null = null;
-  let moves = 0;
-  let visits = 0;
-  const draw = () => {
-    if (!shown) return;
-    root.render(
-      <>
-        <style>{css}</style>
-        <Scroller page={shown}>
-          <Pane {...props} page={shown} moves={moves} visits={visits} />
-        </Scroller>
-      </>,
-    );
+  let page: Page | null = null;
+  let state = { language: props.language, moves: 0, visits: 0, isWritingCard: false };
+  const writeCard = () => change({ isWritingCard: true });
+  const cardDialog = { open: writeCard, close: () => change({ isWritingCard: false }) };
+  const change = (changed: Partial<typeof state>) => {
+    state = { ...state, ...changed };
+    if (page) root.render(<Drawn {...props} {...state} {...{ css, page, cardDialog }} />);
   };
   return {
-    show: (page) => {
-      shown = page;
-      visits += 1;
-      draw();
+    show: (next) => {
+      page = next;
+      change({ visits: state.visits + 1 });
     },
-    moved: () => {
-      moves += 1;
-      draw();
-    },
+    speak: (language) => change({ language }),
+    writeCard,
+    moved: () => change({ moves: state.moves + 1 }),
     setTheme: (theme) => host.setAttribute('data-theme', theme),
     unmount: () => root.unmount(),
   };
+}
+
+interface DrawnProps extends Omit<ShownPaneProps, 'cardDialog'> {
+  css: string;
+  isWritingCard: boolean;
+  cardDialog: Omit<CardDialog, 'isOpen'>;
+}
+
+function Drawn({ css, isWritingCard, cardDialog, ...props }: DrawnProps) {
+  return (
+    <>
+      <style>{css}</style>
+      <Scroller page={props.page}>
+        <Pane {...props} cardDialog={{ ...cardDialog, isOpen: isWritingCard }} />
+      </Scroller>
+    </>
+  );
 }
 
 /** What scrolls is the pane's and not its page's: another page starts at its top, as on the site. */

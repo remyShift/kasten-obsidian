@@ -6,7 +6,7 @@ import { BATCH_DELAY_MS, type LiveIndex } from '../live-index/live-index';
 import type { FakeVault } from '../testing/fake-vault';
 import { layNothingOut } from '../testing/layout';
 import { NO_OWN_SETTINGS } from '../settings/own-settings';
-import { archivistOf } from '../testing/archivist';
+import { archivistOf, filingIn } from '../testing/archivist';
 import { liveVault } from '../testing/live-vault';
 import { mountPane, type MountedPane } from './mount-pane';
 import type { TextDrawer } from './note-text';
@@ -70,6 +70,7 @@ async function opened(page: Page, notes: Record<string, string> = {}) {
     language: 'en',
     ...live.projects,
     archivist: archivistOf(live.projects),
+    fileCard: filingIn(live.projects),
     keepPage: () => {},
     ownSettings: () => NO_OWN_SETTINGS,
     texts,

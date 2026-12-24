@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ArchivistChoicesStore } from '../archivist/archivist-choices';
+import type { Language } from '@/shared/i18n/language';
 import { FakeDevice } from '../testing/device';
 import { settingsMessagesFor } from './messages';
 import { NO_OWN_SETTINGS } from './own-settings';
@@ -16,12 +17,13 @@ const redraw = vi.fn();
 /** The folder the user picks next, among those offered. */
 let pick: (folders: string[]) => string;
 
-const page = () =>
+const page = (language: Language = 'en') =>
   settingsPage({
     store,
     choices: new ArchivistChoicesStore(new FakeDevice()),
-    messages: en,
-    language: 'en',
+    messages: settingsMessagesFor(language),
+    language,
+    languageOfObsidian: 'en',
     folders: () => ['Archive', 'Home', 'Work', 'Work/To publish'],
     notes: () => [],
     deducedDateFormat: () => 'YYYY-MM-DD',
@@ -107,11 +109,20 @@ function rowOf(heading: string, position: number) {
 beforeEach(() => {
   vi.clearAllMocks();
   save.mockResolvedValue();
-  store = new SettingsStore({ messages: en, save, apply: applied });
+  store = new SettingsStore({ save, apply: applied });
   store.load(null);
 });
 
 describe('the settings page', () => {
+  it('offers the languages first, each by its own name, and tells its refusals in the one chosen', () => {
+    expect(page()[0]).toMatchObject({
+      name: 'Language',
+      control: { type: 'dropdown', options: { obsidian: 'Same as Obsidian', fr: 'Français', en: 'English' } },
+    });
+    store.load({ drawers: 'auto' });
+    expect(page('fr').slice(0, 2)).toMatchObject([{ desc: "drawers: Ce n'est pas une liste." }, { name: 'Langue' }]);
+  });
+
   it('adds a picked folder under its own name, saves it, applies it, and no longer offers it', () => {
     pick = () => 'Work/To publish';
     listNamed(en.shelves).addItem.action();

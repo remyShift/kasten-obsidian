@@ -4,10 +4,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { ArchivistEvent } from '@/archivist/ask';
+import type { FileCard } from '../capture/card-filing';
 import { FakeDevice } from '../testing/device';
 import { liveVault } from '../testing/live-vault';
-import { NO_OWN_SETTINGS } from '../settings/own-settings';
-import { readVaultSettings } from '../settings/vault-settings';
 import { AnswerHistory } from './answer-history';
 import { Archivist } from './archivist';
 import { ArchivistChoicesStore, type ArchivistChoices } from './archivist-choices';
@@ -19,6 +18,8 @@ const NOTES = {
   'Knowledge/Garden.md': 'Tomatoes want sun.',
 };
 
+const FILED = { ok: true, path: 'Inbox/What is CQRS.md', href: '#' } as const;
+
 let archivist: Archivist | undefined;
 // The index waits by the timers of the window; the rest runs programs, which jsdom gets in the way of.
 beforeEach(() => void vi.stubGlobal('window', globalThis));
@@ -27,16 +28,15 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-async function hired(chosen: Partial<ArchivistChoices> = {}, newNoteFolder = 'Inbox') {
-  const { files, projects } = await liveVault(NOTES);
+async function hired(chosen: Partial<ArchivistChoices> = {}) {
+  const { projects } = await liveVault(NOTES);
   const device = new FakeDevice();
   const choices = new ArchivistChoicesStore(device);
   choices.change({ ...choices.choices, ...chosen });
   const history = new AnswerHistory(device);
-  const own = { ...NO_OWN_SETTINGS };
-  const readSettings = () => readVaultSettings(() => Promise.resolve(null), { locale: 'en', own });
-  archivist = new Archivist({ ...projects, choices, history, newNoteFolder: () => newNoteFolder, readSettings });
-  return { archivist, files, history, choices, own };
+  const fileCard = vi.fn<FileCard>().mockResolvedValue(FILED);
+  archivist = new Archivist({ ...projects, choices, history, fileCard });
+  return { archivist, history, choices, fileCard };
 }
 
 /** `servers` gives the process of each search server a question went to. */
@@ -159,30 +159,10 @@ describe('a question to the archivist', () => {
 });
 
 describe('a draft', () => {
-  it('becomes a note where Obsidian puts new ones', async () => {
-    const { archivist, files } = await hired();
+  it('is filed as a card, with its body as the text', async () => {
+    const { archivist, fileCard } = await hired();
     const filed = await archivist.file({ title: 'What is CQRS?', body: 'Apart.\n' });
-    expect(filed).toMatchObject({ ok: true, path: 'Inbox/What is CQRS.md' });
-    expect(files.contents['Inbox/What is CQRS.md']).toBe('Apart.\n');
-  });
-
-  it('starts from the template chosen just before, though the vault was not read again since', async () => {
-    const { archivist, files, own } = await hired();
-    files.write('Templates/Capture.md', 'From {{title}}.');
-    own.captureTemplate = 'Templates/Capture';
-    await archivist.file({ title: 'Now', body: 'Text.' });
-    expect(files.contents['Inbox/Now.md']).toBe('From Now.\n\nText.');
-  });
-
-  it('goes at the top of the vault when that is where Obsidian puts new notes', async () => {
-    const { archivist } = await hired({}, '/');
-    expect(await archivist.file({ title: 'Top', body: '' })).toMatchObject({ ok: true, path: 'Top.md' });
-  });
-
-  it('never replaces a note, and needs a title that makes a name', async () => {
-    const { archivist, files } = await hired({}, 'Knowledge');
-    expect(await archivist.file({ title: 'cqrs', body: 'x' })).toEqual({ ok: false, refused: 'exists' });
-    expect(await archivist.file({ title: ' ?? ', body: 'x' })).toEqual({ ok: false, refused: 'invalid-title' });
-    expect(files.contents['Knowledge/CQRS.md']).toBe(NOTES['Knowledge/CQRS.md']);
+    expect(fileCard).toHaveBeenCalledExactlyOnceWith({ title: 'What is CQRS?', text: 'Apart.\n' });
+    expect(filed).toEqual(FILED);
   });
 });

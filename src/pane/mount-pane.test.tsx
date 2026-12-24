@@ -8,7 +8,8 @@ import { UnusableDailyError } from '../daily/todays-daily';
 import { BATCH_DELAY_MS, LiveIndex } from '../live-index/live-index';
 import { NO_OWN_SETTINGS, type OwnSettings } from '../settings/own-settings';
 import { readVaultSettings } from '../settings/vault-settings';
-import { archivistOf } from '../testing/archivist';
+import { archivistOf, filingIn } from '../testing/archivist';
+import { giveDialogsTo } from '../testing/dialogs';
 import { FakeVault } from '../testing/fake-vault';
 import { layOutByHand, type Layout } from '../testing/layout';
 import { NO_TEXTS } from '../testing/no-texts';
@@ -74,6 +75,7 @@ function mountedIn(element: HTMLElement, language: Language) {
     language,
     vault: access,
     archivist: archivistOf({ liveIndex, vault: access }),
+    fileCard: filingIn({ vault: access }),
     keepPage: () => {},
     ownSettings: () => own,
     hasFile,
@@ -177,6 +179,7 @@ describe('the pane', () => {
     const frame = document.body.appendChild(document.createElement('iframe'));
     const ownWindow = frame.contentWindow!;
     const ownLayout = layOutByHand(ownWindow);
+    giveDialogsTo((ownWindow as unknown as typeof globalThis).HTMLDialogElement);
     const other = ownWindow.document.body.appendChild(ownWindow.document.createElement('div'));
     const desk = mountedIn(other, 'en');
     act(() => desk.show(DESK));

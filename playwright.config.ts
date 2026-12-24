@@ -23,6 +23,8 @@ export default defineConfig({
         'dates.spec.ts',
         'tabs.spec.ts',
         'vault-settings.spec.ts',
+        'language.spec.ts',
+        'new-card.spec.ts',
       ],
     },
     { name: 'measure', testMatch: 'measure.spec.ts' },
