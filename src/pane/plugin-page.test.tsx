@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Language } from '@/shared/i18n/language';
 import type { LiveIndex } from '../live-index/live-index';
 import { NO_OWN_SETTINGS, type OwnSettings } from '../settings/own-settings';
-import { archivistOf } from '../testing/archivist';
+import { archivistOf, filingIn } from '../testing/archivist';
 import type { FakeVault } from '../testing/fake-vault';
 import { layOutByHand, type Layout } from '../testing/layout';
 import { liveVault } from '../testing/live-vault';
@@ -68,6 +68,7 @@ async function opened(page: Page, { own = SET_UP, language = 'en', locale = 'en'
     language,
     ...live.projects,
     archivist: archivistOf(live.projects),
+    fileCard: filingIn(live.projects),
     ownSettings: () => ({ ...NO_OWN_SETTINGS, ...own }),
     keepPage: () => {},
     texts: NO_TEXTS,

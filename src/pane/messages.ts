@@ -9,6 +9,7 @@ const fr = {
   openDesk: 'Ouvrir le bureau',
   openProjects: 'Ouvrir les projets',
   askArchivist: "Demander à l'archiviste",
+  writeCard: 'Écrire une nouvelle fiche',
   pluginNames: { tracking: 'Suivi', timetable: 'Emploi du temps' } satisfies Record<PluginId, string>,
   openPlugin: { tracking: 'Ouvrir le suivi', timetable: "Ouvrir l'emploi du temps" } satisfies Record<PluginId, string>,
   /** As the plugin itself would name it. */
@@ -51,6 +52,7 @@ const en: PaneMessages = {
   openDesk: 'Open the desk',
   openProjects: 'Open the projects',
   askArchivist: 'Ask the archivist',
+  writeCard: 'Write a new card',
   pluginNames: { tracking: 'Tracking', timetable: 'Timetable' },
   openPlugin: { tracking: 'Open the tracking', timetable: 'Open the timetable' },
   timetableNote: 'Timetable',

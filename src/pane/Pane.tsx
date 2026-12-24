@@ -4,6 +4,7 @@ import type { NoteEditingAccess } from '@/authoring/vault-access';
 import { I18nProvider } from '@/shared/i18n/I18nProvider';
 import type { FilledIndex, IndexSnapshot, LiveIndex, UnreadNote } from '../live-index/live-index';
 import type { Archivist } from '../archivist/archivist';
+import type { FileCard } from '../capture/card-filing';
 import type { OwnSettings } from '../settings/own-settings';
 import { ArchivistPage } from './ArchivistPage';
 import { CorkboardPage } from './CorkboardPage';
@@ -11,6 +12,7 @@ import { DeskPage } from './DeskPage';
 import { DrawerPage } from './DrawerPage';
 import { followLinks, type LinkTargets } from './links';
 import { paneMessagesFor, type PaneMessages } from './messages';
+import type { CardDialog } from './NewCard';
 import { corkboardOn, pluginOn, type Page } from './pages';
 import { PaneHeader } from './PaneHeader';
 import { PinnedTabPage } from './PinnedTabPage';
@@ -33,22 +35,24 @@ export interface PaneProps extends LinkTargets, Omit<ProjectPageProps, 'index' |
   vault: NoteEditingAccess;
   /** An `http` or `https` address, in the browser. */
   openLink: (url: string) => void;
+  fileCard: FileCard;
   /** The settings of the plugin, as they are now. */
   ownSettings: () => OwnSettings;
   /** What the page shows has become this one, without going to it: the tab comes back to it. */
   keepPage: (page: Page) => void;
 }
 
-interface ShownPaneProps extends PaneProps {
+export interface ShownPaneProps extends PaneProps {
   page: Page;
   /** How many times the tab went from a window to another. */
   moves: number;
   /** How many times a page was gone to. */
   visits: number;
+  cardDialog: CardDialog;
 }
 
 export function Pane(props: ShownPaneProps) {
-  const { page, liveIndex, language } = props;
+  const { page, liveIndex, language, cardDialog, fileCard, followDialog } = props;
   const snapshot = useSyncExternalStore(liveIndex.subscribe, liveIndex.getSnapshot);
   const { index, problem, files } = snapshot;
   const messages = paneMessagesFor(language);
@@ -64,7 +68,11 @@ export function Pane(props: ShownPaneProps) {
         className={FILLS_THE_PANE.has(tabIdOf(page)) ? 'flex h-[100cqh] flex-col *:w-full' : ''}
       >
         <div>
-          <PaneHeader {...{ page, index, language }} ownSettings={props.ownSettings} />
+          <PaneHeader
+            {...{ page, index, language }}
+            ownSettings={props.ownSettings}
+            newCard={{ cardDialog, fileCard, followDialog }}
+          />
           <Trouble snapshot={snapshot} messages={messages} rebuild={() => void liveIndex.rebuild()} />
         </div>
         {index && <PageOfVault {...props} {...{ index, files }} />}

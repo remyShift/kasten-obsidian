@@ -9,6 +9,7 @@ import type { FilledIndex } from '../live-index/live-index';
 import type { OwnSettings } from '../settings/own-settings';
 import { tabbedFolders } from '../settings/tabs-list';
 import { pageHref } from './links';
+import { NewCard, type NewCardProps } from './NewCard';
 import { DESK, type Page } from './pages';
 import { PlainLink } from './PlainLink';
 import { tabIdOf, tabsOf } from './tabs';
@@ -19,10 +20,11 @@ interface PaneHeaderProps {
   language: Language;
   /** Those in force, while the vault is not read yet: a hidden tab would show for an instant. */
   ownSettings: () => OwnSettings;
+  newCard: NewCardProps;
 }
 
-/** The site's header, without what Obsidian already has: its search, its new note, its theme and its settings. */
-export function PaneHeader({ page, index, language, ownSettings }: PaneHeaderProps) {
+/** The site's header, without what Obsidian already has: its search, its theme and its settings. */
+export function PaneHeader({ page, index, language, ownSettings, newCard }: PaneHeaderProps) {
   const messages = useSharedMessages();
   const count = useMemo(() => (index ? noteCount(index.db) : null), [index]);
   const { owner, layout, folders } = index ? readSettings(index) : chosenSettings(ownSettings());
@@ -37,7 +39,10 @@ export function PaneHeader({ page, index, language, ownSettings }: PaneHeaderPro
   }, [current, strip]);
   return (
     <header ref={header} className="mx-auto max-w-page px-gutter pt-4.5">
-      <NamePlate {...{ owner, messages }} noteCount={count} href={pageHref(DESK)} Link={PlainLink} />
+      <div className="flex flex-wrap items-center justify-between gap-3.5">
+        <NamePlate {...{ owner, messages }} noteCount={count} href={pageHref(DESK)} Link={PlainLink} />
+        <NewCard {...newCard} />
+      </div>
       <TabStrip label={messages.header.sectionsLabel} tabs={tabs} Link={PlainLink} />
     </header>
   );

@@ -98,6 +98,20 @@ describe('what the user chose in the plugin', () => {
     expect((await readVaultSettings(configFiles({}), { ...NOTHING_CHOSEN, own })).owner).toBe('Sam');
   });
 
+  it('gives a card its folder and its template, which is no card itself', async () => {
+    const read = configFiles({
+      'app.json': JSON.stringify({ newFileLocation: 'folder', newFileFolderPath: 'New' }),
+    });
+    const own = { ...NO_OWN_SETTINGS, captureFolder: 'Inbox', captureTemplate: 'Meta/Capture' };
+    expect(await readVaultSettings(read, { ...NOTHING_CHOSEN, own })).toMatchObject({
+      captureFolder: 'Inbox',
+      captureTemplate: 'Meta/Capture',
+      exclude: ['Meta/Capture.md'],
+    });
+    const left = await readVaultSettings(read, NOTHING_CHOSEN);
+    expect(left).toMatchObject({ captureFolder: 'New', captureTemplate: null });
+  });
+
   it('orders and hides the tabs', async () => {
     const tabs = { order: ['registers', 'pinned:Home'], hidden: ['corkboard'] };
     const own = { ...NO_OWN_SETTINGS, tabs };

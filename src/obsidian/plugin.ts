@@ -3,6 +3,7 @@ import { isLanguage, type Language } from '@/shared/i18n/language';
 import { AnswerHistory } from '../archivist/answer-history';
 import { Archivist } from '../archivist/archivist';
 import { ArchivistChoicesStore } from '../archivist/archivist-choices';
+import { cardFiling } from '../capture/card-filing';
 import { todaysDaily } from '../daily/todays-daily';
 import { LiveIndex } from '../live-index/live-index';
 import type { VaultEvent } from '../live-index/vault-notes';
@@ -38,12 +39,17 @@ export default class KastenPlugin extends Plugin {
     save: (saved) => this.saveData(saved).catch(() => void new Notice(this.messages.settingsNotSaved)),
     apply: debounce(() => void this.liveIndex.rebuild(), TYPING_PAUSE_MS, true),
   });
+  private readonly fileCard = cardFiling({
+    vault: this.vaultAccess,
+    readSettings: () => this.readSettings(),
+    folder: () => this.store.settings.captureFolder || newNoteFolder(this.app),
+  });
   private readonly archivist = new Archivist({
     liveIndex: this.liveIndex,
     vault: this.vaultAccess,
     choices: new ArchivistChoicesStore(localDevice(this.app)),
     history: new AnswerHistory(localDevice(this.app)),
-    newNoteFolder: (fileName) => newNoteFolder(this.app, fileName),
+    fileCard: this.fileCard,
   });
   /** Not `settingTab`: Obsidian keeps its own under that name, and empties it when the plugin is turned off. */
   private readonly settingsOnScreen = new KastenSettingTab(
@@ -79,6 +85,7 @@ export default class KastenPlugin extends Plugin {
       liveIndex,
       vault: this.vaultAccess,
       archivist,
+      fileCard: this.fileCard,
       ownSettings: () => store.settings,
       texts: textDrawer(this.app),
       hasFile: (path) => this.app.vault.getFileByPath(path) !== null,
@@ -145,6 +152,7 @@ export default class KastenPlugin extends Plugin {
     this.addCommand({ id: 'open-desk', name: messages.openDesk, callback: () => void this.openTab(DESK) });
     this.addCommand({ id: 'open-projects', name: messages.openProjects, callback: () => void this.openTab(PROJECTS) });
     this.addCommand({ id: 'ask-archivist', name: messages.askArchivist, callback: () => void this.openTab(ASK) });
+    this.addCommand({ id: 'new-card', name: messages.writeCard, callback: () => void this.writeCard() });
     this.addCommand({
       id: 'show-on-corkboard',
       name: messages.showOnCorkboard,
@@ -253,6 +261,18 @@ export default class KastenPlugin extends Plugin {
     if (leaf.view instanceof KastenView && !(await leaf.view.mayLeave())) return;
     await leaf.setViewState(tabOn(page));
     await workspace.revealLeaf(leaf);
+  }
+
+  /** Over the page of the tab in front, else of another one of Kasten's, else over the desk. */
+  private async writeCard() {
+    const { workspace } = this.app;
+    const inFront = workspace.getActiveViewOfType(KastenView);
+    if (inFront) return inFront.writeCard();
+    if (workspace.getLeavesOfType(VIEW_TYPE).length === 0) await this.openTab(DESK);
+    const [leaf] = workspace.getLeavesOfType(VIEW_TYPE);
+    if (!leaf) return;
+    await workspace.revealLeaf(leaf);
+    if (leaf.view instanceof KastenView) leaf.view.writeCard();
   }
 }
 

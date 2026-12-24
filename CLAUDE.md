@@ -24,6 +24,7 @@ A new architectural decision gets its own ADR, next number, same shape as the ex
 - `src/vault-access/`: the vault as Kasten's authoring reads and writes it, over the few calls of Obsidian's that `src/obsidian/` gives.
 - `src/archivist/`: what the archivist's page asks: its answers over Kasten's, the choices and the history kept on this computer (0019).
 - `src/daily/`: finding and creating today's daily.
+- `src/capture/`: what files a card, a new one or a draft of the archivist's, through Kasten's `captureNote`.
 - `src/plugins/`: what Kasten's two official plugins ask, answered for their folder, and its changes told to them (0023). Their own code is in `kasten-plugins`, at the commit `package.json` names.
 - `src/projects/`: what the project pages change in the vault.
 - `src/pane/`: what the tab draws: its pages (`pages.ts`, the tab's state, 0011), the tabs that lead there (`tabs.ts`, 0021), their links, what Kasten's `Desk`, `Drawer` and `Registers` (0017), `PinnedFolder` (0018), `Corkboard` (0015, 0016), `Archivist` (0019) and project pages ask of their host, Tracking and Timetable (`PluginPage.tsx`, 0023), the answers of a model (`AnswerText.tsx`, `answer-blocks.ts`), the panel open in a tab (`tab-panel.ts`) and its note's text (`note-text.ts`, 0013), the pane's strings in French and English (`messages.ts`), its stylesheet.

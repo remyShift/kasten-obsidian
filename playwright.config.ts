@@ -24,6 +24,7 @@ export default defineConfig({
         'tabs.spec.ts',
         'vault-settings.spec.ts',
         'language.spec.ts',
+        'new-card.spec.ts',
         'plugin-pages.spec.ts',
       ],
     },

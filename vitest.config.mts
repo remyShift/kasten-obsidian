@@ -12,6 +12,7 @@ export default defineConfig({
     // Their packages are sources, which Node does not read from `node_modules`.
     server: { deps: { inline: [/@kasten-plugins/] } },
     environment: 'node',
+    setupFiles: ['src/testing/dialogs.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
   },
 });

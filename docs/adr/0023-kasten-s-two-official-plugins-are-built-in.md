@@ -14,7 +14,7 @@ Timetable takes the height the header leaves of the pane, and scrolls inside. Tr
 
 ## The weight of `main.js`
 
-It goes from 636 to 708 KB. The two plugins weigh 55 of them, their stylesheet and what answers them the rest. The limit goes from 650 to 720: that is this, and what is already written and waits for a release of Kasten, the form of a new card and the days counted from git, some 10 KB.
+It goes from 642 to 714 KB. The two plugins weigh 55 of them, their stylesheet and what answers them the rest. The limit goes from 650 to 720: that is this, and the days counted from git, already written, some 5 KB.
 
 ## Considered Options
 

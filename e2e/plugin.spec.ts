@@ -109,7 +109,7 @@ test("the pane follows Obsidian's theme", async () => {
 test('the pane follows its own width, not the window', async () => {
   const onOneRow = async () => {
     const tops = await Promise.all(
-      [pane().locator('form'), card('DAILY ·')].map((shown) =>
+      [pane().locator('form', { hasText: 'QUESTION CARD' }), card('DAILY ·')].map((shown) =>
         shown.evaluate((node) => node.getBoundingClientRect().top),
       ),
     );
