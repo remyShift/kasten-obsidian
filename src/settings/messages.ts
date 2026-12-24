@@ -55,6 +55,11 @@ const fr = {
   dateFormat: 'Format des dates',
   dateFormatHint:
     "Comment tes notes écrivent une date dans leurs propriétés. La frise les lit ainsi, et une nouvelle date s'écrit ainsi ; YYYY-MM-DD est toujours compris. Vide : déduit de tes notes.",
+  activity: "L'activité",
+  gitCommand: 'Programme de git',
+  gitCommandHint:
+    "Le chemin complet de « git », comme le donne « which git » dans un terminal, pour un vault gardé dans un dépôt. La fiche de prêt et les registres comptent alors d'après son historique, que git lit sans rien y écrire quand tu ouvres ces pages ou que tu y reviens. Ce réglage reste sur cet ordinateur. Vide : les dates des fichiers, et rien n'est lancé.",
+  gitCommandExample: '/usr/bin/git',
   archivist: "L'archiviste",
   archivistHere: 'Ces réglages restent sur cet ordinateur',
   archivistHereHint:
@@ -183,6 +188,11 @@ const en: SettingsMessages = {
   dateFormat: 'Date format',
   dateFormatHint:
     'How your notes write a date in their properties. The timeline reads them that way, and a new date is written that way; YYYY-MM-DD is always understood. Empty: deduced from your notes.',
+  activity: 'Activity',
+  gitCommand: "Git's program",
+  gitCommandHint:
+    'The whole path of “git”, as “which git” gives it in a terminal, for a vault kept in a repository. The loan card and the registers then count from its history, which git reads without writing anything when you open these pages or come back to them. This setting stays on this computer. Empty: the dates of the files, and nothing is started.',
+  gitCommandExample: '/usr/bin/git',
   archivist: 'The archivist',
   archivistHere: 'These settings stay on this computer',
   archivistHereHint:

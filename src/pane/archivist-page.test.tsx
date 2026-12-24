@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Archivist } from '../archivist/archivist';
 import type { LiveIndex } from '../live-index/live-index';
 import { NO_OWN_SETTINGS } from '../settings/own-settings';
+import { noGit } from '../testing/no-git';
 import { archivistOf } from '../testing/archivist';
 import { layOutByHand } from '../testing/layout';
 import type { FakeVault } from '../testing/fake-vault';
@@ -62,6 +63,7 @@ async function opened(page: Page) {
     openNote: () => {},
     openPage,
     keepPage,
+    gitHistory: noGit(),
     ownSettings: () => NO_OWN_SETTINGS,
   });
   show(page);

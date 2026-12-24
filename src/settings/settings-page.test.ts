@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { GitProgram } from '../activity/git-program';
 import { ArchivistChoicesStore } from '../archivist/archivist-choices';
 import { FakeDevice } from '../testing/device';
 import { settingsMessagesFor } from './messages';
@@ -20,6 +21,7 @@ const page = () =>
   settingsPage({
     store,
     choices: new ArchivistChoicesStore(new FakeDevice()),
+    gitProgram: new GitProgram(new FakeDevice()),
     messages: en,
     language: 'en',
     folders: () => ['Archive', 'Home', 'Work', 'Work/To publish'],

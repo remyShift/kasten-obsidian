@@ -13,6 +13,8 @@ const fr = {
   reading: 'Lecture du vault…',
   unreadable: "Le vault n'a pas pu être lu.",
   outdated: "L'index ne suit plus le vault : ce qui s'affiche date d'avant.",
+  gitUnread: "L'historique git n'a pas pu être lu : les jours sont comptés d'après les dates des fichiers.",
+  tryAgain: 'Réessayer',
   leftOut: (count: number) =>
     count > 1
       ? `${count.toLocaleString('fr')} notes illisibles manquent dans Kasten.`
@@ -49,6 +51,8 @@ const en: PaneMessages = {
   reading: 'Reading the vault…',
   unreadable: 'The vault could not be read.',
   outdated: 'The index no longer follows the vault: what you see dates from before.',
+  gitUnread: 'The git history could not be read: the days are counted from the dates of the files.',
+  tryAgain: 'Try again',
   leftOut: (count) =>
     count === 1
       ? 'One note that cannot be read is missing from Kasten.'

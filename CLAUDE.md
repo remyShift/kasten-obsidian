@@ -11,7 +11,7 @@ Each one has its ADR in `docs/adr/`; read it before touching the area.
 - **The index is in memory and follows the vault's events.** A note that cannot be read is left out and named on the pane; an update that fails keeps the last index on screen, says so, and a rebuild catches up (0002).
 - **Kasten's modules are used as they are**: no copy, no module replaced at build time. When one does not fit, the change is made in Kasten and released: stop and explain it to the owner (0003).
 - **The plugin opens no file by itself**: Obsidian's API reads and writes everything, and no text is run as code (0009).
-- **Only the archivist starts programs or sends anything**, those the user named, once a question is asked. Its settings and its history stay on this computer, never in the vault, and what a model wrote is never drawn by Obsidian (0019).
+- **Only the archivist sends anything, and only it and git's history start programs**, those the user named by their whole path: once a question is asked (0019), or when a page that counts the days opens (0022). These settings and the archivist's history stay on this computer, never in the vault, and what a model wrote is never drawn by Obsidian (0019).
 - **Nothing leaks, either way**: the pane draws in a shadow root, and `styles.css` styles nothing of Obsidian's (0004).
 
 A new architectural decision gets its own ADR, next number, same shape as the existing ones (decision as title, a paragraph, `## Considered Options`, `## Consequences` when there are some).
@@ -20,9 +20,10 @@ A new architectural decision gets its own ADR, next number, same shape as the ex
 
 - `src/obsidian/`: the plugin, its tab, its settings tab, the vault's files, the text of a note and the questions, as Obsidian has them. `src/main.ts` only gives the plugin.
 - `src/live-index/`: the index and the date format found in the notes (0020), the vault as it sees it (`vault-notes.ts`), and how a batch of events becomes changes (`change-plan.ts`).
-- `src/settings/`: the settings of the vault and of the plugin, the rules they are checked by (by hand: no zod, 0003 and 0006), the settings tab as data (`settings-page.ts`, and `projects-group.ts` for the projects, `archivist-group.ts` for the archivist, `tabs-list.ts` for the tabs, `vault-group.ts` for the vault as a whole), and which notes the index holds.
+- `src/settings/`: the settings of the vault and of the plugin, the rules they are checked by (by hand: no zod, 0003 and 0006), the settings tab as data (`settings-page.ts`, and `projects-group.ts` for the projects, `archivist-group.ts` for the archivist, `activity-group.ts` for git, `tabs-list.ts` for the tabs, `vault-group.ts` for the vault as a whole), and which notes the index holds.
 - `src/vault-access/`: the vault as Kasten's authoring reads and writes it, over the few calls of Obsidian's that `src/obsidian/` gives.
 - `src/archivist/`: what the archivist's page asks: its answers over Kasten's, the choices and the history kept on this computer (0019).
+- `src/activity/`: the days counted from git's history, once the user names its program (0022).
 - `src/daily/`: finding and creating today's daily.
 - `src/projects/`: what the project pages change in the vault.
 - `src/pane/`: what the tab draws: its pages (`pages.ts`, the tab's state, 0011), the tabs that lead there (`tabs.ts`, 0021), their links, what Kasten's `Desk`, `Drawer` and `Registers` (0017), `PinnedFolder` (0018), `Corkboard` (0015, 0016), `Archivist` (0019) and project pages ask of their host, the answers of a model (`AnswerText.tsx`, `answer-blocks.ts`), the panel open in a tab (`tab-panel.ts`) and its note's text (`note-text.ts`, 0013), the pane's strings in French and English (`messages.ts`), its stylesheet.

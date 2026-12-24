@@ -9,7 +9,7 @@
 - **Question card:** a question for [the archivist](#the-archivist), which waits on its page for you to ask it.
 - **Daily:** today's daily note, or a button that creates it from your template.
 - **To file:** the orphans, notes that no other note links to and that link to none.
-- **Loan card:** how many notes were created each month, over a year, from the dates of their files. A copy of a vault, such as a `git clone`, can give every file the day it was made.
+- **Loan card:** how many notes were created each month, over a year, from the dates of their files, or from [the history of git](#settings) if you name its program. A copy of a vault, such as a `git clone`, can give every file the day it was made.
 - **On the pile:** the last changed notes.
 - **Most cited:** the notes with the most backlinks.
 - **On this day:** the daily note of six months ago.
@@ -98,7 +98,7 @@ The search can also go by meaning, for all three, if you have an MCP server that
 
 **The registers** count what is in the vault: its notes, words and links, the days notes were created, each drawer, the most cited notes, the state of the links, the records and the daily notes. They also list the notes to write, those a link asks for and that do not exist.
 
-The days come from the dates of the files, as on the loan card of the desk: after a `git clone`, they can all be the same one.
+The days come from the dates of the files, as on the loan card of the desk: after a `git clone`, they can all be the same one. In a vault kept with git, name its program in the settings: the registers then count the notes changed each day, and the loan card those created, from the history.
 
 ## Install
 
@@ -134,6 +134,10 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 - **Start** and **End on the timeline:** the two date properties a bar runs between, `start` and `due` unless you name others.
 - **Date format:** how your notes write a date in their properties, such as `DD-MM-YYYY`. Left empty, it is deduced from your notes, and shown in grey. `YYYY-MM-DD` is always read too. In the panel of a task, a date you change keeps the format it had, and a new one takes this format.
 
+![The settings of the activity: the program of git, and what it is used for](docs/images/settings-activity.png)
+
+- **Git's program:** the whole path of `git`, as `which git` gives it in a terminal, for a vault kept in a repository. It stays on this computer, like the settings of the archivist. Left empty, nothing is started. When the history cannot be read, the page says why and counts from the dates of the files.
+
 ![The settings of the archivist: who answers, the program and the model of Claude, the address of a local model, and the program that searches by meaning](docs/images/settings-archivist.png)
 
 The settings of the archivist stay on this computer: they are not in your vault, so a sync does not carry them, and nobody can slip in a program for you to run.
@@ -151,8 +155,8 @@ The rest comes from Obsidian: daily notes (Periodic Notes if you use it, else th
 - **Notes:** read through Obsidian, and indexed in memory only. The index is gone when Obsidian closes.
 - **Other files:** only their names, so that the registers do not take a linked image for a note to write.
 - **Obsidian's settings:** read through Obsidian too, in your vault's configuration folder (`.obsidian`, or the name you gave it), never written: `app.json`, `core-plugins.json`, `daily-notes.json`, `templates.json`, and the `data.json` of Periodic Notes and of Dataview.
-- **Programs:** none, unless you set up the archivist. It then starts the two you named, and only when you ask a question: `claude`, for one answer, and the server that searches by meaning, which is given the question, and stays until its settings change or the plugin stops. What each does with it is its own: `claude` follows your Claude Code settings, and keeps its sessions in its own folder, `~/.claude`, with the question and the excerpts.
-- **On this computer, outside the vault:** the settings of the archivist and its last fifty answers, in Obsidian's own storage. Turning the plugin off leaves them there.
+- **Programs:** none, unless you name some. **Git**, if you named its program, is asked for the last commit when the desk or the registers open and when you come back to the pane, and for the history when that commit is new. It only reads (`git rev-parse` and `git log`), and starts nothing that the repository's own settings name. The **archivist** starts the two you named, and only when you ask a question: `claude`, for one answer, and the server that searches by meaning, which is given the question, and stays until its settings change or the plugin stops. What each does with it is its own: `claude` follows your Claude Code settings, and keeps its sessions in its own folder, `~/.claude`, with the question and the excerpts.
+- **On this computer, outside the vault:** the settings of the archivist and its last fifty answers, and the path of git's program, in Obsidian's own storage. Turning the plugin off leaves them there.
 - **Other files outside the vault:** none. The plugin opens no file by itself: Obsidian reads and writes them all.
 - **Writing:** only on a click or a key of yours, listed below, and the plugin's own settings, in its `data.json`.
 

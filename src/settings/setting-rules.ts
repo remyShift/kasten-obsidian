@@ -1,3 +1,4 @@
+import { isAbsolute } from 'node:path';
 import { formatDate } from '@/shared/dates';
 import { vaultSegments } from '@/shared/vault-path';
 import type { PinnedProject } from '@/settings/settings';
@@ -97,6 +98,13 @@ export function dateFormatFrom(value: unknown): string {
   if (format && formatDate(ONE_DAY, format) === formatDate(ANOTHER_DAY, format))
     throw new RefusedSetting((messages) => messages.notADateFormat(format));
   return format;
+}
+
+/** By its whole path: an app that was not opened from a terminal does not know where the others are. */
+export function programFrom(value: unknown): string {
+  const program = textOf(value);
+  if (program && !isAbsolute(program)) throw new RefusedSetting((messages) => messages.notAFullPath);
+  return program;
 }
 
 /** Empty when it is no text. */

@@ -1,7 +1,8 @@
-import { useSyncExternalStore, type ReactNode } from 'react';
+import { useSyncExternalStore } from 'react';
 import { defaultCentre } from '@/features/corkboard/corkboard-data';
 import { I18nProvider } from '@/shared/i18n/I18nProvider';
 import type { FilledIndex, IndexSnapshot, LiveIndex, UnreadNote } from '../live-index/live-index';
+import type { GitHistory } from '../activity/git-history';
 import type { Archivist } from '../archivist/archivist';
 import type { OwnSettings } from '../settings/own-settings';
 import { ArchivistPage } from './ArchivistPage';
@@ -16,6 +17,7 @@ import { PinnedTabPage } from './PinnedTabPage';
 import { ProjectPage, type ProjectPageProps } from './ProjectPage';
 import { ProjectsPage } from './ProjectsPage';
 import { RegistersPage } from './RegistersPage';
+import { Warning } from './Warning';
 
 /** More would push the page out of sight. */
 const NOTES_NAMED = 5;
@@ -24,6 +26,7 @@ export interface PaneProps extends LinkTargets, Omit<ProjectPageProps, 'index' |
   liveIndex: Pick<LiveIndex, 'subscribe' | 'getSnapshot' | 'rebuild' | 'catchUp'>;
   openTodaysDaily: (event: MouseEvent) => Promise<void>;
   archivist: Archivist;
+  gitHistory: GitHistory;
   /** The settings of the plugin, as they are now. */
   ownSettings: () => OwnSettings;
   /** What the page shows has become this one, without going to it: the tab comes back to it. */
@@ -71,15 +74,15 @@ function withCentre(page: Page, { db }: FilledIndex): Page {
 
 /** Only the page shown is worked out. */
 function PageOfVault({ page, moves, visits, ...props }: ShownPaneProps & { index: FilledIndex; files: string[] }) {
-  const { index, language, openTodaysDaily, files, texts, archivist, keepPage, ...projects } = props;
+  const { index, language, openTodaysDaily, files, texts, archivist, gitHistory, keepPage, ...projects } = props;
   const { openNote, openPage } = props;
-  if (page.page === 'desk') return <DeskPage {...{ index, language, openTodaysDaily, openPage }} />;
+  if (page.page === 'desk') return <DeskPage {...{ index, language, gitHistory, openTodaysDaily, openPage }} />;
   // Keyed by the visit: the tab is kept on the answer to a question, while the page it was asked from is still there.
   if (page.page === 'archivist')
     return <ArchivistPage key={visits} place={page} {...{ index, language, archivist, keepPage }} />;
   if (page.page === 'drawer') return <DrawerPage folder={page.folder} {...{ index, language }} />;
   if (page.page === 'pinned') return <PinnedTabPage place={page} {...{ index, language }} />;
-  if (page.page === 'registers') return <RegistersPage {...{ index, language, files }} />;
+  if (page.page === 'registers') return <RegistersPage {...{ index, language, files, gitHistory }} />;
   if (page.page === 'corkboard') {
     // The board is measured by the window it was first drawn in: in another one it is drawn anew.
     return <CorkboardPage key={moves} place={page} {...{ index, language, openNote, openPage }} />;
@@ -99,37 +102,16 @@ interface TroubleProps {
 function Trouble({ snapshot: { index, problem, unread }, messages, rebuild }: TroubleProps) {
   if (problem !== null)
     return (
-      <Warning messages={messages} rebuild={rebuild}>
+      <Warning act={rebuild} action={messages.rebuildIndex}>
         {index ? messages.outdated : messages.unreadable}
         <span className="block text-13 text-muted">{problem}</span>
       </Warning>
     );
   if (unread.length === 0) return null;
   return (
-    <Warning messages={messages} rebuild={rebuild}>
+    <Warning act={rebuild} action={messages.rebuildIndex}>
       <LeftOut notes={unread} messages={messages} />
     </Warning>
-  );
-}
-
-function Warning({
-  messages,
-  rebuild,
-  children,
-}: {
-  messages: PaneMessages;
-  rebuild: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <div className="mx-auto max-w-page px-gutter pt-7">
-      <div role="alert" className="kraft flex flex-wrap items-center gap-4 border-t-6 border-t-stamp px-5 py-4">
-        <div className="min-w-0 flex-[1_1_300px]">{children}</div>
-        <button type="button" className="btn" onClick={rebuild}>
-          {messages.rebuildIndex}
-        </button>
-      </div>
-    </div>
   );
 }
 

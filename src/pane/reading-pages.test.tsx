@@ -4,11 +4,13 @@ import { fireEvent, within } from '@testing-library/dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Language } from '@/shared/i18n/language';
 import { BATCH_DELAY_MS, type LiveIndex } from '../live-index/live-index';
+import type { GitHistory, GitSnapshot } from '../activity/git-history';
 import type { FakeVault } from '../testing/fake-vault';
 import { layOutByHand, type Layout } from '../testing/layout';
 import { archivistOf } from '../testing/archivist';
 import { liveVault } from '../testing/live-vault';
 import { NO_OWN_SETTINGS, type OwnSettings } from '../settings/own-settings';
+import { noGit } from '../testing/no-git';
 import { NO_TEXTS } from '../testing/no-texts';
 import { mountPane, type MountedPane } from './mount-pane';
 import { DESK, drawerOn, pinnedOn, REGISTERS, type Page } from './pages';
@@ -50,9 +52,10 @@ afterEach(() => {
 interface Opening {
   language?: Language;
   own?: Partial<OwnSettings>;
+  gitHistory?: GitHistory;
 }
 
-async function opened(page: Page, { language = 'en', own }: Opening = {}) {
+async function opened(page: Page, { language = 'en', own, gitHistory = noGit() }: Opening = {}) {
   const configFiles = { 'templates.json': JSON.stringify({ folder: 'Templates' }) };
   const live = await liveVault(NOTES, { configFiles, ...(own && { own }) });
   ({ files, liveIndex } = live);
@@ -71,6 +74,7 @@ async function opened(page: Page, { language = 'en', own }: Opening = {}) {
     hasFile: (path) => files.files().includes(path),
     askToDelete: () => Promise.resolve(false),
     openTodaysDaily: () => Promise.resolve(),
+    gitHistory,
     ownSettings: () => ({ ...NO_OWN_SETTINGS, ...own }),
     openSettings: () => {},
     openNote,
@@ -250,6 +254,64 @@ describe('a pinned tab', () => {
     expect(drawn().getByRole('alert').textContent).toBe('This folder no longer has a tab of its own.');
     fireEvent.click(drawn().getByRole('link', { name: 'See it in the drawer' }));
     expect(openPage).toHaveBeenLastCalledWith(drawerOn('Work/Site'), expect.anything());
+  });
+});
+
+/** What git answers, without starting one: `src/activity/git-history.test.ts` starts it. */
+function gitAnswering(answers: GitSnapshot[]) {
+  const listeners = new Set<() => void>();
+  let snapshot: GitSnapshot = { days: null, problem: null };
+  const look = vi.fn(() => {
+    snapshot = answers.shift() ?? snapshot;
+    for (const listener of listeners) listener();
+    return Promise.resolve();
+  });
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  };
+  const history: Pick<GitHistory, 'look' | 'lookAgain' | 'subscribe' | 'getSnapshot'> = {
+    ...{ look, lookAgain: look, subscribe },
+    getSnapshot: () => snapshot,
+  };
+  return { look, gitHistory: history as GitHistory };
+}
+
+describe('the git history', () => {
+  const days = {
+    activity: new Map([['2026-12-10', 7]]),
+    creations: new Map([['2026-11-10', 3]]),
+  };
+
+  it('stamps the days of the registers with the notes changed', async () => {
+    const { gitHistory, look } = gitAnswering([{ days, problem: null }]);
+    await opened(REGISTERS, { gitHistory });
+    expect(look).toHaveBeenCalledOnce();
+    expect(drawn().getByRole('group', { name: 'Active days' })).toBeTruthy();
+    expect(drawn().getByTitle(/December 10.*: 7 visits/)).toBeTruthy();
+  });
+
+  it('stamps the loan card of the desk with the notes created', async () => {
+    const { gitHistory } = gitAnswering([{ days, problem: null }]);
+    await opened(DESK, { gitHistory });
+    expect(drawn().getByTitle('3 notes created in November 2026')).toBeTruthy();
+    expect(drawn().queryByRole('alert')).toBeNull();
+  });
+
+  it.each([
+    { page: DESK, counted: () => drawn().getByTitle('3 notes created in December 2026') },
+    { page: REGISTERS, counted: () => drawn().getByRole('group', { name: 'Days with new cards' }) },
+  ])('leaves the files to count when it cannot be read, and says so on $page.page', async ({ page, counted }) => {
+    const problem = 'fatal: not a git repository';
+    const { gitHistory } = gitAnswering([
+      { days: null, problem },
+      { days, problem: null },
+    ]);
+    await opened(page, { gitHistory });
+    expect(drawn().getByRole('alert').textContent).toContain(problem);
+    expect(counted()).toBeTruthy();
+    act(() => void fireEvent.click(drawn().getByRole('button', { name: 'Try again' })));
+    expect(drawn().queryByRole('alert')).toBeNull();
   });
 });
 

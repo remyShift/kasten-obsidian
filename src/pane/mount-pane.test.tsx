@@ -7,6 +7,7 @@ import type { Language } from '@/shared/i18n/language';
 import { UnusableDailyError } from '../daily/todays-daily';
 import { BATCH_DELAY_MS, LiveIndex } from '../live-index/live-index';
 import { NO_OWN_SETTINGS, type OwnSettings } from '../settings/own-settings';
+import { noGit } from '../testing/no-git';
 import { readVaultSettings } from '../settings/vault-settings';
 import { archivistOf } from '../testing/archivist';
 import { FakeVault } from '../testing/fake-vault';
@@ -75,6 +76,7 @@ function mountedIn(element: HTMLElement, language: Language) {
     vault: access,
     archivist: archivistOf({ liveIndex, vault: access }),
     keepPage: () => {},
+    gitHistory: noGit(),
     ownSettings: () => own,
     hasFile,
     ...opened,

@@ -1,5 +1,7 @@
 import type { DrawerInput } from '@/vault-index/drawers';
 import type { ArchivistChoicesStore } from '../archivist/archivist-choices';
+import type { GitProgram } from '../activity/git-program';
+import { activityGroup } from './activity-group';
 import { archivistGroup } from './archivist-group';
 import type { OwnSettings } from './own-settings';
 import { projectsGroup, type ProjectsGroupOptions } from './projects-group';
@@ -9,8 +11,9 @@ import { vaultGroup } from './vault-group';
 import { tabsList, type TabsListOptions } from './tabs-list';
 
 export interface SettingsPageOptions extends ProjectsGroupOptions, TabsListOptions {
-  /** Kept apart from the store: they stay on this computer. */
+  /** Both kept apart from the store: they stay on this computer. */
   choices: ArchivistChoicesStore;
+  gitProgram: GitProgram;
   /** Asks the user for one of these folders. */
   pickFolder: (folders: string[], picked: (folder: string) => void) => void;
   /** Draws the page again, once its lists have changed. */
@@ -56,6 +59,7 @@ export function settingsPage(options: SettingsPageOptions) {
     excludedList(options),
     vaultGroup(options),
     projectsGroup(options),
+    activityGroup(options),
     archivistGroup(options),
     { name: messages.fromObsidian, desc: messages.fromObsidianHint },
   ];

@@ -1,5 +1,7 @@
 import { debounce, FileView, getLanguage, Keymap, moment, Notice, Plugin, Scope, TFile, type App } from 'obsidian';
 import { isLanguage, type Language } from '@/shared/i18n/language';
+import { GitHistory } from '../activity/git-history';
+import { GitProgram } from '../activity/git-program';
 import { AnswerHistory } from '../archivist/answer-history';
 import { Archivist } from '../archivist/archivist';
 import { ArchivistChoicesStore } from '../archivist/archivist-choices';
@@ -15,7 +17,7 @@ import { readVaultSettings } from '../settings/vault-settings';
 import { vaultAccess } from '../vault-access/vault-access';
 import { KastenSettingTab } from './settings-tab';
 import { textDrawer } from './text-drawer';
-import { localDevice, newNoteFolder, noteAt, vaultFile, vaultFiles } from './vault-files';
+import { folderOf, localDevice, newNoteFolder, noteAt, vaultFile, vaultFiles } from './vault-files';
 import { ICON, KastenView, tabOn, VIEW_TYPE, type TabProps } from './view';
 
 /** A name being typed changes the settings at each key: the vault is read again once it stops. */
@@ -45,22 +47,29 @@ export default class KastenPlugin extends Plugin {
     history: new AnswerHistory(localDevice(this.app)),
     newNoteFolder: (fileName) => newNoteFolder(this.app, fileName),
   });
+  private readonly gitProgram = new GitProgram(localDevice(this.app));
+  private readonly gitHistory = new GitHistory({
+    program: this.gitProgram,
+    vaultFolder: () => folderOf(this.app.vault),
+  });
   /** Not `settingTab`: Obsidian keeps its own under that name, and empties it when the plugin is turned off. */
   private readonly settingsOnScreen = new KastenSettingTab(
     this,
     {
       store: this.store,
       choices: this.archivist.choices,
+      gitProgram: this.gitProgram,
       deducedDateFormat: () => this.deducedDateFormat(),
     },
     this.language,
   );
 
   override async onload() {
-    const { liveIndex, messages, language, store, archivist } = this;
+    const { liveIndex, messages, language, store, archivist, gitHistory } = this;
     teachDatesOf(moment.locale(), moment.localeData());
     this.register(() => liveIndex.close());
     this.register(() => void archivist.close());
+    this.register(() => gitHistory.close());
     this.registerEvent(this.app.workspace.on('quit', (tasks) => tasks.add(() => archivist.close())));
     store.load(await this.loadData());
 
@@ -69,6 +78,7 @@ export default class KastenPlugin extends Plugin {
       language,
       vault: this.vaultAccess,
       archivist,
+      gitHistory,
       ownSettings: () => store.settings,
       texts: textDrawer(this.app),
       hasFile: (path) => this.app.vault.getFileByPath(path) !== null,
@@ -78,7 +88,10 @@ export default class KastenPlugin extends Plugin {
       openSettings: () => this.openSettings(),
       followDialog: () => this.silenceShortcuts(),
     };
-    const comeBack = () => void liveIndex.followSettings();
+    const comeBack = () => {
+      void liveIndex.followSettings();
+      void gitHistory.look();
+    };
     this.registerView(VIEW_TYPE, (leaf) => new KastenView(leaf, { pane, messages, comeBack }));
     this.addRibbonIcon(ICON, messages.openDesk, () => void this.openTab(DESK));
     this.addCommands();

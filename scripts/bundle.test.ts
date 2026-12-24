@@ -50,7 +50,7 @@ describe('the bundle', () => {
     expect(bundled().filter((path) => /node_modules\/next\/|\/authoring\/writer\.ts$/.test(path))).toEqual([]);
   });
 
-  it('asks for nothing that reads a file, and starts programs for the archivist alone (docs/adr/0009, 0019)', () => {
+  it('asks for nothing that reads a file, and starts programs for the archivist and git alone (docs/adr/0009, 0019, 0022)', () => {
     const asked = new Set([...bundle.code.matchAll(/\brequire\("([^"]+)"\)/g)].map(([, name]) => name));
     const allowed = ['node:child_process', 'node:path', 'node:sqlite', 'node:util', 'obsidian'];
     expect([...asked].toSorted()).toEqual(allowed);
@@ -58,7 +58,16 @@ describe('the bundle', () => {
       ([path, { imports }]) => bundled().includes(path) && imports.some((asks) => asks.path === 'node:child_process'),
     );
     const files = starting.map(([path]) => path.split('/src/').at(-1));
-    expect(files.toSorted()).toEqual(['archivist/claude-answerer.ts', 'archivist/mcp-client.ts']);
+    expect(files.toSorted()).toEqual([
+      ...['archivist/claude-answerer.ts', 'archivist/mcp-client.ts', 'src/activity/git-history.ts'],
+      // Kasten's, taken for `parseGitLog`: what starts git there is left out, as the next test says.
+      'vault-index/activity.ts',
+    ]);
+  });
+
+  it('starts git by the whole path the user named, never by its name (docs/adr/0022)', () => {
+    expect(bundle.code).not.toMatch(/["'`]git["'`]/);
+    expect(bundle.code).toContain('rev-parse');
   });
 
   it('runs no code made from text (docs/adr/0009)', () => {

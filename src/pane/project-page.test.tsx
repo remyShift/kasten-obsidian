@@ -7,6 +7,7 @@ import { BATCH_DELAY_MS, type LiveIndex } from '../live-index/live-index';
 import type { FakeVault } from '../testing/fake-vault';
 import { layNothingOut } from '../testing/layout';
 import { NO_OWN_SETTINGS } from '../settings/own-settings';
+import { noGit } from '../testing/no-git';
 import { archivistOf } from '../testing/archivist';
 import { liveVault } from '../testing/live-vault';
 import type { OwnSettings } from '../settings/own-settings';
@@ -79,6 +80,7 @@ async function opened(page: Page = BOARD, language: Language = 'en', { notes = {
     ...links,
     archivist: archivistOf(live.projects),
     keepPage: () => {},
+    gitHistory: noGit(),
     ownSettings: () => NO_OWN_SETTINGS,
     ...ofThePanel,
   });

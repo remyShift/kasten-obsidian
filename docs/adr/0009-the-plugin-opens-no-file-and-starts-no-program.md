@@ -1,6 +1,6 @@
 # The plugin opens no file and starts no program
 
-> Since 0019, the archivist starts the programs the user names. The rest stands.
+> Since 0019, the archivist starts the programs the user names, and since 0022, the days are counted from git when the user names its program. The rest stands.
 
 Obsidian's directory shows, on a plugin's page, what its `main.js` could do. 0.1.2 was listed there as able to read and write any file, to run any command, and to run code made from text. Little of it was used: six settings files were read, `git log` counted the notes created each month, and the library that read the frontmatter could have run JavaScript found in it. A reader cannot tell that from the page, and has no reason to trust it.
 
