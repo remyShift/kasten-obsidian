@@ -43,6 +43,7 @@ afterEach(() => {
   host.remove();
   liveIndex.close();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -135,6 +136,22 @@ describe('the tabs of the pane', () => {
     await opened(REGISTERS, { own });
     expect(tabsShown()).toEqual(['The desk', 'The drawer']);
     expect(drawn().getByRole('group', { name: 'Days with new cards' })).toBeTruthy();
+  });
+
+  it('bring the current one into sight again once the settings moved it out', async () => {
+    // Tabs of 100 px in a strip of 200: jsdom lays nothing out.
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      if (this.tagName !== 'A') return new DOMRect(0, 0, 200, 40);
+      const position = [...(this.parentElement?.children ?? [])].indexOf(this);
+      return new DOMRect(position * 100 - (this.parentElement?.scrollLeft ?? 0), 0, 100, 40);
+    });
+    const own = { tabs: { order: ['registers'], hidden: [] as string[] } };
+    await opened(REGISTERS, { own });
+    const strip = drawn().getByRole('navigation', { name: 'Sections' });
+    expect(strip.scrollLeft).toBe(0);
+    own.tabs = { order: [], hidden: [] };
+    await act(() => liveIndex.rebuild());
+    expect(strip.scrollLeft).toBe(400);
   });
 
   it('may all be hidden: the plate still leads to the desk', async () => {

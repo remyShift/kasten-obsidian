@@ -37,12 +37,12 @@ export function settingsPage(options: SettingsPageOptions) {
   const refused = store.refused.length > 0 ? [{ name: messages.refused, desc: store.refused.join('\n') }] : [];
   return [
     ...refused,
-    namedList(options, {
+    orderedList(options, {
       list: 'drawers',
       texts: { heading: messages.drawers, emptyState: messages.drawersEmpty, add: messages.addDrawer },
       detail: { field: 'key', name: messages.letter, example: ({ label }) => label.slice(0, 1).toUpperCase() },
     }),
-    namedList(options, {
+    orderedList(options, {
       list: 'shelves',
       texts: { heading: messages.shelves, emptyState: messages.shelvesEmpty, add: messages.addShelf },
       detail: { field: 'dateFormat', name: messages.shelfDateFormat, example: () => messages.shelfDateFormatExample },
@@ -84,8 +84,22 @@ interface ListTexts {
   add: string;
 }
 
+/** With a handle on each row. The pinned folders have none: the list of the tabs orders them (docs/adr/0021). */
+function orderedList(options: SettingsPageOptions, shape: NamedListShape) {
+  const { store, redraw } = options;
+  const { list } = shape;
+  return {
+    ...namedList(options, shape),
+    onReorder: (from: number, to: number) => {
+      const entries = entriesOf(store, list);
+      void store.change({ [list]: entries.toSpliced(from, 1).toSpliced(to, 0, ...entries.slice(from, from + 1)) });
+      redraw();
+    },
+  };
+}
+
 function namedList(options: SettingsPageOptions, { list, texts, detail }: NamedListShape) {
-  const { store, messages, redraw } = options;
+  const { store, messages } = options;
   // Asked for again by each action: a name typed since the page was drawn does not draw it again.
   const entries = () => entriesOf(store, list);
   const label: EntryField = { field: 'label', name: messages.label, example: () => messages.label };
@@ -102,11 +116,6 @@ function namedList(options: SettingsPageOptions, { list, texts, detail }: NamedL
       render: (row: SettingRow) =>
         fillRow(options, row, { list, position, fields: detail ? [label, detail] : [label] }),
     })),
-    onReorder: (from: number, to: number) => {
-      const others = entries().toSpliced(from, 1);
-      void store.change({ [list]: others.toSpliced(to, 0, ...entries().slice(from, from + 1)) });
-      redraw();
-    },
   };
 }
 

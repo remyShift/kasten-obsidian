@@ -43,6 +43,13 @@ function listNamed(heading: string): FoldersList {
   return list;
 }
 
+/** What Obsidian calls once a row was dragged. */
+function reorderingOf(heading: string) {
+  const list = listNamed(heading);
+  if (!('onReorder' in list)) throw new Error(`The rows of ${heading} have no handle`);
+  return list.onReorder as (from: number, to: number) => void;
+}
+
 function tabsList(): TabsList {
   const list = page().filter(isList).find(isTabs);
   if (!list) throw new Error('No list of the tabs');
@@ -127,8 +134,7 @@ describe('the settings page', () => {
 
   it('removes and reorders the entries', () => {
     store.load({ drawers: ['Home', 'Work', 'Archive'].map((folder) => ({ folder, label: folder })) });
-    const drawers = listNamed(en.drawers);
-    if (drawers.id === 'drawers') drawers.onReorder(2, 0);
+    reorderingOf(en.drawers)(2, 0);
     expect(store.settings.drawers.map(({ folder }) => folder)).toEqual(['Archive', 'Home', 'Work']);
     listNamed(en.drawers).onDelete(1);
     expect(store.settings.drawers.map(({ folder }) => folder)).toEqual(['Archive', 'Work']);
@@ -176,6 +182,11 @@ describe('the settings page', () => {
     rowOf(en.pinned, 0).fields.get(en.label)?.type('At home');
     expect(rows.map(({ name }) => name).slice(-2)).toEqual(['The registers', 'At home']);
     expect(redraw).not.toHaveBeenCalled();
+  });
+
+  it('has one place to order the pinned tabs: the list of all the tabs', () => {
+    expect(listNamed(en.pinned)).not.toHaveProperty('onReorder');
+    expect(listNamed(en.shelves)).toHaveProperty('onReorder');
   });
 
   it('puts a folder pinned since the tabs were moved last, and shown', () => {
@@ -229,10 +240,9 @@ describe('the settings page', () => {
     drawn.addItem.action();
     expect(store.settings.drawers.map(({ label }) => label)).toEqual(['Office', 'Archive', 'Home']);
 
-    const redrawn = listNamed(en.drawers);
-    if (redrawn.id !== 'drawers') throw new Error('Not the drawers');
+    const reorder = reorderingOf(en.drawers);
     rowOf(en.drawers, 2).fields.get(en.label)?.type('House');
-    redrawn.onReorder(2, 0);
+    reorder(2, 0);
     expect(store.settings.drawers.map(({ label }) => label)).toEqual(['House', 'Office', 'Archive']);
 
     const last = listNamed(en.drawers);

@@ -13,6 +13,7 @@ The header takes its tabs from the settings the index was read with, like the pa
 ## Considered Options
 
 - **A switch in the list of pinned folders, and another list for the pages:** rejected. The order is one for all of them.
+- **A handle in the list of pinned folders too:** taken away. Once the order is saved, it would move nothing.
 - **Hiding a tab by a menu on it:** left out. The site has none, and it would take a second place to bring the tab back from.
 - **The tabs always taken from the settings, so that a change shows at once:** rejected. A tab just pinned would lead to a page that does not know its folder yet, until the vault is read again.
 

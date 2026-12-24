@@ -33,9 +33,10 @@ export function PaneHeader({ page, index, language, ownSettings }: PaneHeaderPro
     .filter(({ hidden }) => !hidden)
     .map((tab) => ({ href: pageHref(tab.page), label: tab.label, current: tab.id === current }));
   const header = useRef<HTMLElement>(null);
+  const strip = tabs.map(({ href }) => href).join();
   useLayoutEffect(() => {
     if (header.current) showCurrentTab(header.current);
-  }, [current]);
+  }, [current, strip]);
   return (
     <header ref={header} className="mx-auto max-w-page px-gutter pt-4.5">
       <NamePlate owner={NO_OWNER} noteCount={count} href={pageHref(DESK)} messages={messages} Link={PlainLink} />
