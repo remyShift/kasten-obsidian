@@ -120,6 +120,11 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 - **Header tabs:** every tab, to drag into the order you like, with a switch that hides it. The page of a hidden tab still opens from its command, from a link or from Back.
 - **Excluded folders:** left out of everything Kasten shows.
 
+![The settings of the vault: the name on the plate, and a pattern of excluded notes](docs/images/settings-vault.png)
+
+- **Name on the plate:** written at the top of the pane, after KASTEN.
+- **Excluded notes:** patterns, one per line, for the notes a folder does not tell apart. `**/_template.md` leaves out every note of that name, `Work/*.draft.md` the drafts of one folder.
+
 ![The settings of the projects: their folder, the folder of their tasks, the templates, the columns, the two dates of the timeline, and the format of the dates](docs/images/settings-projects.png)
 
 - **Projects folder:** each of its subfolders is a project.

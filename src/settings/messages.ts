@@ -19,6 +19,13 @@ const fr = {
   tabs: "Onglets de l'en-tête",
   tabKinds: { section: 'Rubrique', pinned: 'Dossier épinglé' } satisfies Record<PaneTab['kind'], string>,
   showTab: (label: string) => `Afficher « ${label} » dans l'en-tête`,
+  vault: 'Le vault',
+  owner: 'Nom sur la plaque',
+  ownerHint: 'Écrit en haut du volet, après KASTEN. Vide : KASTEN tout seul.',
+  ownerExample: 'Camille',
+  excludedPatterns: 'Notes exclues',
+  excludedPatternsHint:
+    "Un motif par ligne. « * » remplace un bout de nom, « ** » des dossiers entiers : « **/_template.md » laisse de côté les notes de ce nom, où qu'elles soient.",
   projects: 'Projets',
   projectsFolder: 'Dossier des projets',
   projectsFolderHint:
@@ -97,6 +104,9 @@ const fr = {
   notAnEntry: 'Il faut un dossier et un nom.',
   notTheTabs: 'Il faut deux listes, order et hidden.',
   notATab: "Ce n'est pas le nom d'un onglet.",
+  noPattern: 'Il manque le motif.',
+  bringsBack: (pattern: string) =>
+    `« ${pattern} » : un motif laisse des notes de côté, il ne peut pas en faire revenir avec « ! ».`,
   noFolder: 'Il manque le dossier.',
   notInVault: (folder: string) => `« ${folder} » ne désigne pas un dossier visible du vault.`,
   alreadyListed: (folder: string) => `« ${folder} » est déjà dans la liste.`,
@@ -136,6 +146,13 @@ const en: SettingsMessages = {
   tabs: 'Header tabs',
   tabKinds: { section: 'Section', pinned: 'Pinned folder' },
   showTab: (label) => `Show “${label}” in the header`,
+  vault: 'The vault',
+  owner: 'Name on the plate',
+  ownerHint: 'Written at the top of the pane, after KASTEN. Empty: KASTEN alone.',
+  ownerExample: 'Sam',
+  excludedPatterns: 'Excluded notes',
+  excludedPatternsHint:
+    'One pattern per line. “*” stands for a part of a name, “**” for whole folders: “**/_template.md” leaves out the notes of that name, wherever they are.',
   projects: 'Projects',
   projectsFolder: 'Projects folder',
   projectsFolderHint:
@@ -211,6 +228,8 @@ const en: SettingsMessages = {
   notAnEntry: 'It takes a folder and a name.',
   notTheTabs: 'It takes two lists, order and hidden.',
   notATab: 'This is not the name of a tab.',
+  noPattern: 'The pattern is missing.',
+  bringsBack: (pattern) => `“${pattern}”: a pattern leaves notes out, it cannot bring some back with “!”.`,
   noFolder: 'The folder is missing.',
   notInVault: (folder) => `“${folder}” names no visible folder of the vault.`,
   alreadyListed: (folder) => `“${folder}” is already in the list.`,

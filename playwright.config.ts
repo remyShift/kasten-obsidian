@@ -22,6 +22,7 @@ export default defineConfig({
         'archivist.spec.ts',
         'dates.spec.ts',
         'tabs.spec.ts',
+        'vault-settings.spec.ts',
       ],
     },
     { name: 'measure', testMatch: 'measure.spec.ts' },

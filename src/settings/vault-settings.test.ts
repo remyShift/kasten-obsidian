@@ -63,6 +63,23 @@ describe('what the user chose in the plugin', () => {
     expect((await readVaultSettings(configFiles({}), { ...NOTHING_CHOSEN, own })).projects.pinned).toEqual(pinned);
   });
 
+  it('leaves out the notes of a pattern, beside the folders, which stay names', async () => {
+    const own = {
+      ...NO_OWN_SETTINGS,
+      excludedFolders: ['Notes [old]'],
+      excludedPatterns: ['**/_*.md', 'Work/*/Log.md'],
+    };
+    const { exclude } = await readVaultSettings(configFiles({}), { ...NOTHING_CHOSEN, own });
+    const left = ['Work/Plan.md', 'Work/Log.md', 'Notes o/Kept.md'];
+    const out = ['_template.md', 'Work/_template.md', 'Work/Site/Log.md', 'Notes [old]/Gone.md'];
+    expect([...out, ...left].filter(indexedNotes(exclude))).toEqual(left);
+  });
+
+  it('names who the vault belongs to', async () => {
+    const own = { ...NO_OWN_SETTINGS, owner: 'Sam' };
+    expect((await readVaultSettings(configFiles({}), { ...NOTHING_CHOSEN, own })).owner).toBe('Sam');
+  });
+
   it('orders and hides the tabs', async () => {
     const tabs = { order: ['registers', 'pinned:Home'], hidden: ['corkboard'] };
     const own = { ...NO_OWN_SETTINGS, tabs };

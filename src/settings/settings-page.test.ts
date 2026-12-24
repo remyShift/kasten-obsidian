@@ -184,6 +184,14 @@ describe('the settings page', () => {
     expect(redraw).not.toHaveBeenCalled();
   });
 
+  it('leaves alone the rows of a page drawn before, which Obsidian may close without a word', () => {
+    store.load({ pinned: [{ folder: 'Home', label: 'Home' }] });
+    const former = tabRows();
+    const shown = tabRows();
+    rowOf(en.pinned, 0).fields.get(en.label)?.type('At home');
+    expect([former.at(-1)?.name, shown.at(-1)?.name]).toEqual(['Home', 'At home']);
+  });
+
   it('has one place to order the pinned tabs: the list of all the tabs', () => {
     expect(listNamed(en.pinned)).not.toHaveProperty('onReorder');
     expect(listNamed(en.shelves)).toHaveProperty('onReorder');

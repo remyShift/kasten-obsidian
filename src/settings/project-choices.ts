@@ -3,7 +3,8 @@ import { TEMPLATE_MODES, type TemplateMode } from '@/settings/config-values';
 import { isDayFormat } from '@/shared/dates';
 import { MAX_COLUMNS } from '@/shared/limits';
 import { vaultSegments } from '@/shared/vault-path';
-import { folderFrom, RefusedSetting, textOf, valueOrRefusal } from './setting-rules';
+import { readChoices, type ReadChoices, type Rules } from './saved-values';
+import { folderFrom, RefusedSetting, textOf } from './setting-rules';
 
 /** What the user chose for the projects. Empty, a setting is left to Kasten. */
 export interface ProjectChoices {
@@ -37,9 +38,7 @@ export const NO_PROJECT_CHOICES: ProjectChoices = {
 export const TIMELINE = { start: 'start', end: 'due' };
 const PROJECT_FOLDER_ITSELF = '/';
 
-type Rules = { [Key in keyof ProjectChoices]: (value: unknown) => ProjectChoices[Key] };
-
-const RULES: Rules = {
+const RULES: Rules<ProjectChoices> = {
   projectsFolder: (value) => textOf(value) && folderFrom(value, []),
   tasksFolder: (value) =>
     /^\/+$/.test(textOf(value)) ? PROJECT_FOLDER_ITSELF : textOf(value) && folderFrom(value, []),
@@ -53,45 +52,22 @@ const RULES: Rules = {
 
 /** The choices with this one made; throws the `RefusedSetting` of the rule it breaks. */
 export function withChoice(choices: ProjectChoices, key: keyof ProjectChoices, value: unknown): ProjectChoices {
-  const changed = checked(choices, key, value);
+  const changed = { ...choices, [key]: RULES[key](value) };
   if (hasOneDate(changed)) throw ONE_DATE;
   return changed;
 }
 
-export interface ReadChoices {
-  choices: ProjectChoices;
-  /** Where each value left out was, and the rule it broke. */
-  refusals: { place: string; setting: RefusedSetting }[];
-}
-
-const KEYS = Object.keys(NO_PROJECT_CHOICES) as (keyof ProjectChoices)[];
-
 /** Those of a file, where one that is refused does not take the others down. */
-export function readProjectChoices(saved: Record<string, unknown>): ReadChoices {
-  const { refusals, ...read } = readEach(saved);
+export function readProjectChoices(saved: Record<string, unknown>): ReadChoices<ProjectChoices> {
+  const read = readChoices(RULES, NO_PROJECT_CHOICES, saved);
   // Only once both are read: each could be the name the other has when it is left to Kasten.
-  if (!hasOneDate(read.choices)) return { ...read, refusals };
+  if (!hasOneDate(read.choices)) return read;
   const { timelineStart, timelineEnd } = NO_PROJECT_CHOICES;
   return {
     choices: { ...read.choices, timelineStart, timelineEnd },
-    refusals: [...refusals, { place: 'timelineStart, timelineEnd', setting: ONE_DATE }],
+    refusals: [...read.refusals, { place: 'timelineStart, timelineEnd', setting: ONE_DATE }],
   };
 }
-
-function readEach(saved: Record<string, unknown>): ReadChoices {
-  const read: ReadChoices = { choices: NO_PROJECT_CHOICES, refusals: [] };
-  for (const key of KEYS.filter((known) => saved[known] !== undefined)) {
-    const changed = valueOrRefusal(() => checked(read.choices, key, saved[key]));
-    if (changed instanceof RefusedSetting) read.refusals.push({ place: key, setting: changed });
-    else read.choices = changed;
-  }
-  return read;
-}
-
-const checked = (choices: ProjectChoices, key: keyof ProjectChoices, value: unknown): ProjectChoices => ({
-  ...choices,
-  [key]: RULES[key](value),
-});
 
 const ONE_DATE = new RefusedSetting((messages) => messages.sameDates);
 

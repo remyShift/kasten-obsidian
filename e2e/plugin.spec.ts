@@ -9,6 +9,7 @@ import {
   copyVault,
   installPlugin,
   openObsidian,
+  openSettings,
   restart,
   TEST_VAULT,
   type OpenedObsidian,
@@ -409,7 +410,7 @@ test("the daily follows Obsidian's settings when their folder has another name",
 });
 
 test('the settings give drawers, shelves, pinned tabs and excluded folders, refuse a wrong value and keep the desk', async () => {
-  const settings = await openSettings();
+  const settings = await openSettings(page);
   const list = (heading: string) =>
     settings.locator('.setting-group').filter({ has: settings.getByText(heading, { exact: true }) });
   const add = async (button: string, folder: string) => {
@@ -476,7 +477,7 @@ test('the settings of the projects change the list at once, refuse what the vaul
     await app.vault.create('Shows/Posters/Print.md', '---\nstatus: Closed\n---');
     await app.vault.create('Templates/Task.md', '---\nstatus:\n---');
   });
-  const settings = await openSettings();
+  const settings = await openSettings(page);
   const row = (name: string) =>
     settings.locator('.setting-item').filter({ has: settings.getByText(name, { exact: true }) });
   const field = (name: string) => row(name).locator('input');
@@ -539,7 +540,7 @@ test('the settings of the projects change the list at once, refuse what the vaul
 });
 
 test('a settings file synced while the settings are open is drawn at once, so a name goes to its own row', async () => {
-  const settings = await openSettings();
+  const settings = await openSettings(page);
   const names = settings.locator('.setting-group').filter({ hasText: 'Drawers' }).getByLabel('Name');
   await expect(names.first()).toHaveValue('All I know');
   const { drawers, ...others } = savedSettings();
@@ -566,7 +567,7 @@ test('a settings file with a mistake in it leaves the rest in force, and the set
   });
   await expect(card('MOST CITED').getByRole('listitem').first()).toContainText('WCard catalogue');
   await expect(card('TO PUBLISH')).toHaveCount(0);
-  const settings = await openSettings();
+  const settings = await openSettings(page);
   await expect(settings.getByText('excludedFolders, 1: “../Elsewhere” names no visible folder')).toBeVisible();
   await expect(settings.getByText('shelves: This is not a list.')).toBeVisible();
   await settings.close();
@@ -620,7 +621,7 @@ test('the desk, its settings and its dates speak French when Obsidian does', asy
   const month = new Intl.DateTimeFormat('fr', { month: 'long', year: 'numeric' }).format(TODAY);
   await expect(card('FICHE DE PRÊT').getByTitle(`en ${month}`)).toBeVisible();
   await page.screenshot({ path: join(CAPTURES, 'french.png') });
-  const settings = await openSettings();
+  const settings = await openSettings(page);
   await expect(settings.getByText('Dossiers exclus')).toBeVisible();
   await settings.close();
 });
@@ -645,18 +646,6 @@ function turnDailyNotesOff(): () => void {
 /** Playwright makes a window believe it always has the focus: coming back to it has to be told. */
 function comeBackTo(target: Page): Promise<boolean> {
   return target.evaluate(() => window.dispatchEvent(new Event('focus')));
-}
-
-/** Obsidian opens its settings in a window of their own. */
-async function openSettings(): Promise<Page> {
-  const opened = page.context().waitForEvent('page');
-  await page.evaluate(() => {
-    app.setting.open();
-    app.setting.openTabById('kasten');
-  });
-  const settings = await opened;
-  await settings.waitForLoadState();
-  return settings;
 }
 
 /** Of each Kasten tab in the layout Obsidian opens next, which it writes a moment after the tabs change. */

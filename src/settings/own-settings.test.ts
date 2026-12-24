@@ -24,6 +24,8 @@ describe('the settings kept in data.json', () => {
       ],
       pinned: [{ folder: '/Work/Clients/', label: ' Clients ' }],
       tabs: { order: ['registers', 'plugin:from-a-later-version'], hidden: ['desk'] },
+      owner: ' Sam ',
+      excludedPatterns: [' /**/Modèle.md '.normalize('NFD'), '!(Work)/*.md'],
     };
     expect(read(saved)).toEqual({
       settings: {
@@ -39,6 +41,8 @@ describe('the settings kept in data.json', () => {
         ],
         pinned: [{ folder: 'Work/Clients', label: 'Clients' }],
         tabs: { order: ['registers', 'plugin:from-a-later-version'], hidden: ['desk'] },
+        owner: 'Sam',
+        excludedPatterns: ['**/Modèle.md'.normalize('NFC'), '!(Work)/*.md'],
       },
       refused: [],
     });
@@ -63,6 +67,13 @@ describe('the settings kept in data.json', () => {
       { shelves: [{ folder: 'Ideas', label: 'Ideas', dateFormat: '[soon]' }] },
       `shelves, 1: ${en.notADateFormat('[soon]')}`,
     ],
+    ['patterns that are no list', { excludedPatterns: '**/_*.md' }, `excludedPatterns: ${en.notAList}`],
+    ['an empty pattern', { excludedPatterns: [' '] }, `excludedPatterns, 1: ${en.noPattern}`],
+    [
+      'a pattern that would leave out all the others',
+      { excludedPatterns: ['!Work/**'] },
+      `excludedPatterns, 1: ${en.bringsBack('!Work/**')}`,
+    ],
     ['tabs that are not laid out', { tabs: ['desk'] }, `tabs: ${en.notTheTabs}`],
     ['an order of tabs that is no list', { tabs: { order: 'desk' } }, `tabs.order: ${en.notAList}`],
     ['a hidden tab that is no name', { tabs: { hidden: [2] } }, `tabs.hidden, 1: ${en.notATab}`],
@@ -81,10 +92,16 @@ describe('the settings kept in data.json', () => {
         { folder: 'Home', label: 'Work' },
       ],
       excludedFolders: ['Archive'],
+      excludedPatterns: ['Log.md', '!Work/**', '*.draft.md'],
     });
+    expect(settings.excludedPatterns).toEqual(['Log.md', '*.draft.md']);
     expect(settings.drawers).toEqual([{ folder: 'Work', label: 'Work' }]);
     expect(settings.excludedFolders).toEqual(['Archive']);
-    expect(refused).toEqual([`drawers, 2: ${en.alreadyListed('Work')}`, `drawers, 3: ${en.labelTaken('Work')}`]);
+    expect(refused).toEqual([
+      `drawers, 2: ${en.alreadyListed('Work')}`,
+      `drawers, 3: ${en.labelTaken('Work')}`,
+      `excludedPatterns, 2: ${en.bringsBack('!Work/**')}`,
+    ]);
   });
 });
 
