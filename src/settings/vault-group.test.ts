@@ -70,13 +70,29 @@ describe('the settings of the vault', () => {
     expect(store.settings).toMatchObject({ dailyFolder: '', dailyFormat: '' });
   });
 
-  it.each(['MMMM YYYY', 'DD', 'dddd', 'MM-DD', 'YYYY/MM/DD', '[Journal]', '../DD-MM-YYYY', '[.hidden]/DD-MM-YYYY'])(
-    'refuse %s, whose note does not tell its day from the others, or is not shown',
+  it.each(['YYYY-MM-DD', 'dddd D MMMM YYYY', 'YYYY/MMMM/DD-MM-YYYY'])(
+    'take %s, which names each day apart',
     (format) => {
-      expect(typeIn(en.dailyFormat, format)).toBe(en.notADailyFormat(format));
-      expect(store.settings.dailyFormat).toBe('');
+      expect(typeIn(en.dailyFormat, format)).toBeUndefined();
+      expect(store.settings.dailyFormat).toBe(format);
     },
   );
+
+  it.each([
+    'MMMM YYYY',
+    'DD',
+    'dddd',
+    'dddd DD',
+    'dddd DD MMMM',
+    'MM-DD',
+    'YYYY/MM/DD',
+    '[Journal]',
+    '../DD-MM-YYYY',
+    '[.hidden]/DD-MM-YYYY',
+  ])('refuse %s, whose note does not tell its day from the others, or is not shown', (format) => {
+    expect(typeIn(en.dailyFormat, format)).toBe(en.notADailyFormat(format));
+    expect(store.settings.dailyFormat).toBe('');
+  });
 
   it('keep a pattern per line, without the empty lines', () => {
     expect(typeIn(en.excludedPatterns, '**/_template.md\n\n Work/*.draft.md \n')).toBeUndefined();
