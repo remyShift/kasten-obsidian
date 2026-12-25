@@ -3,7 +3,7 @@
   "name": "Kasten",
   "version": "0.10.0",
   "minAppVersion": "1.15.1",
-  "description": "Your vault as an old library card catalogue. A desk: daily note, orphans, recent and most cited notes. Drawers for folders. A corkboard of links. Projects: board and timeline. An archivist who answers from your notes. Registers, tracking, timetable.",
+  "description": "A new way to explore your vault, in one tab: home page, folders, graph of links, project boards and timelines, statistics, and an assistant that answers from your notes.",
   "author": "remyShift",
   "authorUrl": "https://github.com/remyShift",
   "isDesktopOnly": true
