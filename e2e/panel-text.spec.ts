@@ -15,6 +15,8 @@ import { addProject, PROJECT, taskPath } from './testUtils/project-vault';
 test.describe.configure({ mode: 'serial' });
 
 const TASK = 'Hang the frames';
+/** Kasten's `accent-text` with the lamp on: the ink of a title in the editor. */
+const TITLE_INK = 'rgb(176, 58, 8)';
 const HEAD = '---\nstatus: To do\nowner:  Ada # until March\n---\n';
 const TEXT = [
   '# Before the opening',
@@ -112,7 +114,7 @@ test('the text is edited in the panel with the colours of its markdown, and save
   await edit();
   await expect(editor()).toBeFocused();
   const heading = editor().getByText('Before the opening');
-  await expect(heading).toHaveCSS('text-decoration-line', 'underline');
+  await expect(heading).toHaveCSS('color', TITLE_INK);
   await expect(editor().getByText('twelve')).toHaveCSS('font-weight', '700');
   await page.screenshot({ path: join(CAPTURES, 'panel-editor.png') });
   await page.evaluate(() => app.changeTheme('obsidian'));
@@ -164,7 +166,7 @@ test('a tab moved to a window of its own keeps the text being typed, its colours
   const popout = await opened;
   await popout.setViewportSize({ width: 1300, height: 900 });
   await expect(editor(popout)).toContainText('Then twice more at noon');
-  await expect(editor(popout).getByText('Before the opening')).toHaveCSS('text-decoration-line', 'underline');
+  await expect(editor(popout).getByText('Before the opening')).toHaveCSS('color', TITLE_INK);
   await editor(popout).getByText('Then twice more').click();
   await popout.keyboard.press('End');
   await popout.keyboard.type(' sharp');

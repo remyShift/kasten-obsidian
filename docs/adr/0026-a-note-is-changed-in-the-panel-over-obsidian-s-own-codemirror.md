@@ -24,4 +24,4 @@ The panel showed the text of a note and sent the user to the note to change it (
 
 - An update of Obsidian brings its own CodeMirror: `e2e/panel-text.spec.ts` types, saves, and moves a tab while typing.
 - That order of the boxes is not in the public API. If it changes, the checks above refuse the tick, or the specs fail.
-- `main.js` goes from 724 to 775 KB. The limit goes from 730 to 790.
+- `main.js` goes from 724 to 777 KB. The limit goes from 730 to 790.

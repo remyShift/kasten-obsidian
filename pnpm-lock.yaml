@@ -35,8 +35,8 @@ importers:
         specifier: github:remyShift/kasten-plugins#20a95b17afd64fe85504f742399ef374e631aaae&path:/plugins/tracking
         version: https://codeload.github.com/remyShift/kasten-plugins/tar.gz/20a95b17afd64fe85504f742399ef374e631aaae#path:/plugins/tracking
       '@remyshift/kasten':
-        specifier: 0.13.0
-        version: 0.13.0(@babel/core@7.29.20)(@playwright/test@1.66.0)(@types/node@26.6.12)(@types/react@19.3.4)
+        specifier: 0.14.0
+        version: 0.14.0(@babel/core@7.29.20)(@playwright/test@1.66.0)(@types/node@26.6.12)(@types/react@19.3.4)
       dayjs:
         specifier: 1.11.23
         version: 1.11.23
@@ -837,8 +837,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@remyshift/kasten@0.13.0':
-    resolution: {integrity: sha512-rwiub/Qjzk/S2NddMZT+tMgD6REfeIIzGOq3/OpP+qeeewTvWQLaNGwdCS94Z0NHCasBp7FCGtnNuB8HgCN2kw==}
+  '@remyshift/kasten@0.14.0':
+    resolution: {integrity: sha512-aJu6znwB9YluAo2UXzAG7Nu+u8w7Em4H13mG7Jehzvn1Rs1qmrnE68jga3sBILgugMwRBtjpEO0qJAPI9Rv7SA==}
     engines: {node: '>=26'}
     hasBin: true
 
@@ -3907,13 +3907,14 @@ snapshots:
     dependencies:
       playwright: 1.66.0
 
-  '@remyshift/kasten@0.13.0(@babel/core@7.29.20)(@playwright/test@1.66.0)(@types/node@26.6.12)(@types/react@19.3.4)':
+  '@remyshift/kasten@0.14.0(@babel/core@7.29.20)(@playwright/test@1.66.0)(@types/node@26.6.12)(@types/react@19.3.4)':
     dependencies:
       '@codemirror/commands': 6.11.2
       '@codemirror/lang-markdown': 6.5.3
       '@codemirror/language': 6.13.1
       '@codemirror/state': 6.7.6
       '@codemirror/view': 6.44.3
+      '@lezer/highlight': 1.2.5
       '@types/js-yaml': 4.0.9
       chokidar: 6.0.1
       d3-force: 3.0.1
