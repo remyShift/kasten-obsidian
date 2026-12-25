@@ -1,6 +1,7 @@
 import type { DeskData } from '@/features/desk/desk-data';
 import type { Language } from '@/shared/i18n/language';
 import { sharedMessagesFor, type SharedMessages } from '@/shared/i18n/shared-messages';
+import type { TickRefusal } from '../projects/tick-box';
 import type { DailyTrouble } from '../daily/todays-daily';
 import type { PluginId } from '../settings/plugin-choices';
 
@@ -31,6 +32,11 @@ const fr = {
       : 'Une note illisible manque dans Kasten.',
   andMore: (count: number) => `et ${count.toLocaleString('fr')} de plus`,
   missingNote: "Cette note n'est plus dans le vault.",
+  notTicked: {
+    changed: "La note vient de changer : rien n'a été coché. Recommence.",
+    gone: "Cette note n'est plus dans le vault : rien n'a été coché.",
+    failed: "Impossible de cocher cette case d'ici : rien n'a été écrit. Ouvre la note.",
+  } satisfies Record<TickRefusal, string>,
   mostCited: 'Voir la note la plus citée',
   placing: (count: number) => `Épinglage de ${count.toLocaleString('fr')} fiches…`,
   missingProject: "Ce projet n'est plus dans le vault.",
@@ -77,6 +83,11 @@ const en: PaneMessages = {
       : `${count.toLocaleString('en')} notes that cannot be read are missing from Kasten.`,
   andMore: (count) => `and ${count.toLocaleString('en')} more`,
   missingNote: 'This note is no longer in the vault.',
+  notTicked: {
+    changed: 'The note has just changed: nothing was ticked. Try again.',
+    gone: 'This note is no longer in the vault: nothing was ticked.',
+    failed: "This box can't be ticked from here: nothing was written. Open the note.",
+  },
   mostCited: 'See the most cited note',
   placing: (count) => `Pinning ${count.toLocaleString('en')} cards…`,
   missingProject: 'This project is no longer in the vault.',

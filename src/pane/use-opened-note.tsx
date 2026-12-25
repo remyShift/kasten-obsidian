@@ -1,9 +1,11 @@
 import { useCallback, useMemo } from 'react';
-import { bodyOf } from '@/authoring/properties';
+import { editableBody } from '@/authoring/body-change';
+import type { EditableBody } from '@/authoring/properties';
 import type { VaultAccess } from '@/authoring/vault-access';
 import { openedNote } from '@/features/projects/opened-note';
 import type { ProjectPageProps } from '@/features/projects/ProjectPage';
 import type { BoardView } from '@/features/projects/projects-data';
+import { versionOf } from '../projects/save-note';
 import { UNDECODED } from '../vault-access/vault-access';
 import type { TextDrawer } from './note-text';
 import { NoteText } from './NoteText';
@@ -32,18 +34,18 @@ export function useOpenedNote({ board, peek, vault, texts }: PeekedNote): PanelN
   );
   const note = useWorkedOut(read).shown?.result ?? null;
   const path = peek && note ? note.path : null;
-  const markdown = note?.text ?? null;
+  const editable = note?.text ?? null;
   return useMemo(() => {
     const opened = board && path !== null ? openedNote(board, path) : null;
     if (!opened || path === null) return CLOSED;
-    if (markdown === null) return { opened, text: null };
-    const rendered = <NoteText path={path} markdown={markdown} texts={texts} />;
-    return { opened, text: { rendered, blank: markdown.trim() === '' } };
-  }, [board, path, markdown, texts]);
+    if (editable === null) return { opened, text: null };
+    const rendered = <NoteText key={path} path={path} markdown={editable.body} texts={texts} />;
+    return { opened, text: { rendered, blank: editable.body.trim() === '', editable } };
+  }, [board, path, editable, texts]);
 }
 
 /** Null when the note is not text: its panel says so. */
-async function textOf(vault: Pick<VaultAccess, 'readNote'>, path: string): Promise<string | null> {
+async function textOf(vault: Pick<VaultAccess, 'readNote'>, path: string): Promise<EditableBody | null> {
   const raw = await vault.readNote(path);
-  return raw === null || raw.includes(UNDECODED) ? null : bodyOf(raw);
+  return raw === null || raw.includes(UNDECODED) ? null : editableBody(raw, versionOf);
 }

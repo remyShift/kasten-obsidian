@@ -4,8 +4,11 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { bundlePlugin, type Bundle } from './bundle.ts';
 import { ROOT } from './paths.ts';
 
-/** What it is made of is in docs/adr/0023, and its last raise in 0025. */
-const MAX_SIZE_KB = 730;
+/** What it is made of is in docs/adr/0023, and its last raise in 0026. */
+const MAX_SIZE_KB = 790;
+
+/** What Obsidian gives its plugins of the editor it runs on. */
+const EDITOR = /^@(codemirror|lezer)\//;
 
 let bundle: Bundle;
 let inputs: string[];
@@ -54,7 +57,7 @@ describe('the bundle', () => {
   it('asks for nothing that reads a file, and starts programs for the archivist and git alone (docs/adr/0009, 0019, 0024)', () => {
     const asked = new Set([...bundle.code.matchAll(/\brequire\("([^"]+)"\)/g)].map(([, name]) => name));
     const allowed = ['node:child_process', 'node:path', 'node:sqlite', 'node:util', 'obsidian'];
-    expect([...asked].toSorted()).toEqual(allowed);
+    expect([...asked].filter((name) => !EDITOR.test(name ?? '')).toSorted()).toEqual(allowed);
     const starting = Object.entries(bundle.metafile.inputs).filter(
       ([path, { imports }]) => bundled().includes(path) && imports.some((asks) => asks.path === 'node:child_process'),
     );
@@ -62,6 +65,28 @@ describe('the bundle', () => {
     expect(files.toSorted()).toEqual([
       ...['archivist/claude-answerer.ts', 'archivist/mcp-client.ts', 'vault-index/git-history.ts'],
     ]);
+  });
+
+  it('edits a text with the CodeMirror of Obsidian, and brings the markdown language alone (docs/adr/0026)', () => {
+    const asked = new Set([...bundle.code.matchAll(/\brequire\("(@[^"]+)"\)/g)].map(([, name]) => name));
+    expect(asked).toContain('@codemirror/view');
+    const brought = bundled().flatMap(
+      (path) => /\/node_modules\/(@(?:codemirror|lezer)\/[^/]+)\//.exec(path)?.[1] ?? [],
+    );
+    expect([...new Set(brought)].toSorted()).toEqual([
+      '@codemirror/lang-html',
+      '@codemirror/lang-markdown',
+      '@lezer/markdown',
+    ]);
+  });
+
+  it('leaves out the language of HTML, of which the markdown one only finds a stand-in', () => {
+    const [weight] = Object.values(bundle.metafile.outputs).flatMap(({ inputs: taken }) =>
+      Object.entries(taken).flatMap(([path, { bytesInOutput }]) =>
+        path.includes('/lang-html/') ? [bytesInOutput] : [],
+      ),
+    );
+    expect(weight).toBeLessThan(100);
   });
 
   it('runs no code made from text (docs/adr/0009)', () => {

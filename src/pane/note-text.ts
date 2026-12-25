@@ -23,6 +23,8 @@ export interface TextDrawer {
   draw: (text: NoteText) => DrawnText;
   /** The path of the note a link of this text leads to, null when there is none. */
   linkedNote: (link: string, from: string) => string | null;
+  /** The lines, from 0, of the checkboxes Obsidian lists for a note, in the order it draws them. */
+  linesOfBoxes: (path: string) => Promise<number[]>;
 }
 
 interface TextSource extends Pick<TextDrawer, 'linkedNote'> {
@@ -31,14 +33,31 @@ interface TextSource extends Pick<TextDrawer, 'linkedNote'> {
 }
 
 /**
- * Makes a text drawn by Obsidian one that is only read: its links take the addresses the pane follows, and nothing in it
- * writes or sends the form it is in. Done again when Obsidian adds to it late, as it does for an embedded note.
+ * Makes a text drawn by Obsidian one of the pane's: its links take the addresses the pane follows, only the checkboxes of
+ * the note itself can be ticked, and nothing in it sends the form it is in. Done again when Obsidian adds to it late, as
+ * it does for an embedded note.
  */
 export function forReading(text: HTMLElement, source: TextSource): void {
   for (const link of text.querySelectorAll('a')) aim(link, source);
-  for (const box of text.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')) box.disabled = true;
+  const own = new Set(boxesIn(text));
+  for (const box of text.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')) {
+    box.disabled = !own.has(box) || !isTickable(box);
+    if (!box.disabled) box.setAttribute('aria-label', labelOf(box));
+  }
   for (const button of text.querySelectorAll('button')) button.type = 'button';
 }
+
+/** The checkboxes of the note's own tasks, those of the notes embedded in it left out: Obsidian lists the same ones. */
+export const boxesIn = (text: Element): HTMLInputElement[] =>
+  [...text.querySelectorAll<HTMLInputElement>('input.task-list-item-checkbox')].filter(
+    (box) => !box.closest('.internal-embed'),
+  );
+
+/** Not one with a mark of a theme's or of a plugin's, such as `[/]`, which a click would lose. */
+const isTickable = (box: HTMLInputElement) => /^[ xX]?$/.test(box.closest<HTMLElement>('li')?.dataset.task ?? '');
+
+/** What the line says, without the tasks under it. */
+const labelOf = (box: HTMLInputElement) => box.closest('li')?.textContent?.trim().split('\n')[0]?.trim() ?? '';
 
 function aim(link: HTMLAnchorElement, source: TextSource): void {
   const target = link.classList.contains('internal-link') ? link.dataset.href : undefined;

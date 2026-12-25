@@ -111,13 +111,13 @@ test('a bar of the timeline opens it too', async () => {
   await expect(main().board).toBeVisible();
 });
 
-test('the text of a note is drawn in the style of the site, formulas included, and only read', async () => {
+test('the text of a note is drawn in the style of the site, formulas included', async () => {
   const { panel, pane } = main();
   await openCard(ILLUSTRATED);
   const text = panel.locator('.note-prose').first();
   await expect(text.getByRole('link', { name: 'Card catalogue' }).first()).toBeVisible();
   await expect(text.getByText('Three tables along the')).toBeVisible();
-  for (const box of await text.getByRole('checkbox').all()) await expect(box).toBeDisabled();
+  for (const box of await text.getByRole('checkbox').all()) await expect(box).toBeEnabled();
   await expect(text.getByText('12.5')).toHaveCSS('text-align', 'right');
   await expect(text.getByText('Measure the wall')).toHaveCSS('text-decoration-line', 'line-through');
   await expect(text.getByRole('link', { name: 'Card catalogue' }).first()).toHaveCSS('border-bottom-style', 'solid');
@@ -200,7 +200,9 @@ test('a link of the text opens its note, and one to a missing note creates nothi
 });
 
 test('the note itself opens in the tab, and Back returns to the board with its panel', async () => {
-  await main().panel.getByRole('link', { name: 'Edit the content' }).click();
+  await main()
+    .panel.getByRole('link', { name: /^Open the card/ })
+    .click();
   await expect.poll(openFile).toBe(taskPath(ILLUSTRATED));
   await backToPane(page);
   await expect(main().panel.getByRole('heading', { name: ILLUSTRATED })).toBeVisible();
@@ -213,7 +215,7 @@ test('a note of the project opens in the panel too', async () => {
   await pane.getByRole('link', { name: 'Room plan' }).click();
   await expect(panel.getByRole('heading', { name: 'Room plan' })).toBeVisible();
   await expect(panel.getByText('Three tables along the')).toBeVisible();
-  await expect(panel.getByRole('button', { name: 'Save' })).toHaveCount(0);
+  await expect(panel.getByRole('button', { name: 'Edit the content' })).toBeVisible();
   await pane.getByText('Notes (2)').click();
 });
 
@@ -274,7 +276,7 @@ test('changes not saved yet are asked about before a link, the ribbon or a comma
     () => pane.getByRole('link', { name: 'Timeline' }).click(),
     () => pane.getByRole('link', { name: `Details of ${ILLUSTRATED}` }).click(),
     () => pane.getByRole('link', { name: 'The desk' }).click(),
-    () => panel.getByRole('link', { name: 'Edit the content' }).click(),
+    () => panel.getByRole('link', { name: /^Open the card/ }).click(),
     () => closePanel(),
     () => page.getByLabel('Open the desk').first().click(),
     () => page.evaluate(() => void app.commands.executeCommandById('kasten:open-projects')),

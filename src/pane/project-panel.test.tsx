@@ -42,6 +42,8 @@ beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   vi.useFakeTimers({ now: new Date('2026-12-17T12:00'), toFake: ['Date', 'setTimeout', 'clearTimeout'] });
   layNothingOut();
+  // CodeMirror asks the browser how it breaks a line, which jsdom does not know.
+  Object.assign(document, { execCommand: () => false });
   openNote.mockReset();
   askToLeave.mockReset().mockResolvedValue(false);
   askToDelete.mockReset().mockImplementation((path) => {
@@ -116,18 +118,25 @@ const settled = () =>
 
 const MATH_CSS = 'mjx-mfrac { display: inline-block }';
 
-/** Obsidian's side of a note's text: the tests write it as the HTML Obsidian would draw. */
+const boxDrawn = (_: string, mark: string, text: string) =>
+  `<li data-task="${mark.trim()}"><input type="checkbox" class="task-list-item-checkbox" ${mark === ' ' ? '' : 'checked'}>${text}</li>`;
+
+/** Obsidian's side of a note's text: the tests write it as the HTML Obsidian would draw, but for its checkboxes. */
 function drawnTexts(linked: Record<string, string>): TextDrawer & { closed: string[] } {
   const closed: string[] = [];
   return {
     closed,
     draw: ({ markdown }) => {
       const element = document.createElement('div');
-      element.innerHTML = markdown;
+      element.innerHTML = markdown.replaceAll(/^- \[(.)\] (.*)$/gm, boxDrawn);
       const mathCss = () => Promise.resolve(element.querySelector('mjx-container') ? MATH_CSS : '');
       return { element, mathCss, close: () => void closed.push(markdown) };
     },
     linkedNote: (link) => linked[link] ?? null,
+    linesOfBoxes: (path) =>
+      Promise.resolve(
+        (files.contents[path] ?? '').split('\n').flatMap((text, line) => (/^- \[.\]/.test(text) ? [line] : [])),
+      ),
   };
 }
 
@@ -169,20 +178,68 @@ describe('the panel of a task', () => {
     expect(isOpen()).toBe(false);
   });
 
-  it('leads to the note itself, where its text is edited', async () => {
+  it('edits its text in place, as it is written in the note', async () => {
     await opened(PEEKED);
-    await click(panelOf('Labels').getByRole('link', { name: 'Edit the content' }));
-    expect(openNote).toHaveBeenCalledExactlyOnceWith(LABELS, expect.anything());
+    await click(panelOf('Labels').getByRole('button', { name: 'Edit the content' }));
+    const roots = [...(host.shadowRoot?.querySelectorAll('*') ?? [])].flatMap(({ shadowRoot }) => shadowRoot ?? []);
+    const editor = roots[0]?.querySelector('[role=textbox]');
+    expect(editor?.getAttribute('aria-label')).toBe('The content as markdown');
+    expect(editor?.textContent).toBe(NOTES[LABELS].split('---\n')[2]);
+    expect(openNote).not.toHaveBeenCalled();
+  });
+});
+
+describe('the checkboxes of the text', () => {
+  const TASKS = '---\nstatus: To do\n---\n- [ ] Print\n- [x] Cut\n- [/] Fold\n';
+  const box = (name: string) => panelOf('Labels').getByRole<HTMLInputElement>('checkbox', { name });
+
+  it('are ticked in the note, and the text is drawn again with the focus where it was', async () => {
+    await opened(PEEKED, { [LABELS]: TASKS });
+    box('Print').focus();
+    await click(box('Print'));
+    expect(files.contents[LABELS]).toBe(TASKS.replace('[ ] Print', '[x] Print'));
+    expect(box('Print').checked).toBe(true);
+    expect(host.shadowRoot?.activeElement).toBe(box('Print'));
+    await click(box('Cut'));
+    expect(files.contents[LABELS]).toBe(TASKS.replace('[ ] Print', '[x] Print').replace('[x] Cut', '[ ] Cut'));
+  });
+
+  it('are all ticked when clicked one right after the other', async () => {
+    await opened(PEEKED, { [LABELS]: TASKS });
+    await act(async () => {
+      fireEvent.click(box('Print'));
+      fireEvent.click(box('Cut'));
+    });
+    expect(files.contents[LABELS]).toBe(TASKS.replace('[ ] Print', '[x] Print').replace('[x] Cut', '[ ] Cut'));
+    expect([box('Print').checked, box('Cut').checked]).toEqual([true, false]);
+    expect(panelOf('Labels').queryByRole('alert')).toBeNull();
+  });
+
+  it('are left alone when they hold a mark of another plugin', async () => {
+    await opened(PEEKED, { [LABELS]: TASKS });
+    const [, , fold] = panelOf('Labels').getAllByRole<HTMLInputElement>('checkbox');
+    expect(fold?.disabled).toBe(true);
+  });
+
+  it('go back to what the note has when it changed meanwhile, and the panel says so', async () => {
+    await opened(PEEKED, { [LABELS]: TASKS });
+    const changed = TASKS.replace('- [ ] Print', '- [ ] Buy paper\n- [ ] Print');
+    files.write(LABELS, changed);
+    await click(box('Print'));
+    expect(files.contents[LABELS]).toBe(changed);
+    expect(panelOf('Labels').getByRole('alert').textContent).toContain('nothing was ticked');
+    expect(box('Print').checked).toBe(false);
   });
 });
 
 describe('the panel of a note of the project', () => {
-  it('shows its properties and its text, only to be read', async () => {
+  it('shows its properties, only to be read, and its text, which can be edited', async () => {
     await opened({ ...BOARD, peek: PLAN });
     const plan = panelOf('Plan');
     expect(plan.getByText('B2')).toBeTruthy();
     expect(plan.getByText('Three tables.')).toBeTruthy();
-    expect(plan.queryByRole('button', { name: 'Save' })).toBeNull();
+    expect(plan.queryByRole('textbox')).toBeNull();
+    expect(plan.getByRole('button', { name: 'Edit the content' })).toBeTruthy();
     expect(plan.queryByRole('button', { name: 'Delete the task' })).toBeNull();
   });
 });

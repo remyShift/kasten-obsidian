@@ -8,7 +8,8 @@ The plugin wrote one thing in the vault, today's daily (0005). It now shows the 
 | "Create the project" | The project's folder, its empty project note and its Bases file, and the projects folder in a vault without one |
 | A card dropped in another column | The `status` of its note, and a dated line in its `history`; no other byte |
 | "Add", in a column | The task's note, from the templates, and the folder for tasks in a project without one |
-| "Save" or Cmd+S, in the panel of a task | The properties that changed in its note, and a dated line in its `history` when its status did; no other byte |
+| "Save" or Cmd+S, in the panel of a task or of a note | The properties that changed in its note, a dated line in its `history` when its status did, and its text when it was edited (0026); no other byte |
+| A checkbox of the text, in that panel (0026) | The character between its brackets |
 | "+ sub-task", in the panel of a task | A task's note, as "Add" in a column, with its `parent` |
 | "Delete the task", in its panel | Its note goes where Obsidian's settings send what is deleted, after Obsidian's own question |
 | "Save", in the dialog of the columns | The `columns` and `colors` that changed in the project's note, which is created when there is none |
