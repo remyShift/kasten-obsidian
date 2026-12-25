@@ -96,7 +96,8 @@ export function letterFrom(value: unknown): string {
 }
 
 const ONE_DAY = new Date('2026-01-02T00:00');
-const NEXT_DAY = new Date('2026-01-03T00:00');
+/** The next day, then the same day of the week, of the month and of the year: a format that repeats writes one the same. */
+const DAYS_AFTER = ['2026-01-03', '2026-01-09', '2026-02-02', '2027-01-02'].map((day) => new Date(`${day}T00:00`));
 /** Another year, month, day and weekday: a format that writes both the same holds no date. */
 const ANOTHER_DAY = new Date('2027-02-03T00:00');
 
@@ -112,7 +113,8 @@ export function dateFormatFrom(value: unknown): string {
 export function dailyFormatFrom(value: unknown): string {
   const format = textOf(value);
   const path = formatDate(ONE_DAY, format);
-  if (format && (path === formatDate(NEXT_DAY, format) || !vaultSegments(path)))
+  const comesBack = DAYS_AFTER.some((day) => formatDate(day, format) === path);
+  if (format && (comesBack || !vaultSegments(path)))
     throw new RefusedSetting((messages) => messages.notADailyFormat(format));
   return format;
 }

@@ -28,7 +28,7 @@ It goes from 642 to 714 KB. The two plugins weigh 55 of them, their stylesheet a
 ## Consequences
 
 - The site's plugins and these two are the same sources, but not always the same version.
-- The note of the timetable, when the settings give it no name, is named in Obsidian's language, not in the plugin's (0022). The names of the days in the table it creates are in the plugin's: it reads both languages.
+- The note of the timetable, when the settings give it no name, is named in the language of the vault, not in the plugin's (0022, 0025). The names of the days in the table it creates are in the plugin's: it reads both languages.
 - A folder renamed in Obsidian is not followed, as for a drawer (0006).
 - Changing the language, the folder or the name of a page opens it again: a slot being typed is lost.
 - What the site's server checks of a request, its shape and its size, is held here by the types alone.

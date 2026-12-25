@@ -6,7 +6,7 @@ Three settings are added, kept in `data.json` with the others (0006): the langua
 
 The language of the vault is not the plugin's: 0022 still holds, and choosing one leaves the other. The names shown in grey in the settings follow it at once, since they say what Kasten takes.
 
-The format of the daily notes has to change from one day to the next and to stay in the folders the vault shows. Its template is still the one set in Obsidian: the site has no setting for it either.
+The format of the daily notes has to name each day once, whatever the month and the year, and to stay in the folders the vault shows. Its template is still the one set in Obsidian: the site has no setting for it either.
 
 ## Considered Options
 
