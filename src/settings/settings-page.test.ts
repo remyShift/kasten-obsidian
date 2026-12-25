@@ -165,12 +165,12 @@ describe('the settings page', () => {
   it('lists every tab, those of the pinned folders after the pages, each with a switch', () => {
     store.load({ pinned: [{ folder: 'Home', label: 'At home' }] });
     expect(tabRows()).toMatchObject([
-      { name: 'The desk', desc: en.tabKinds.section, shown: true, tooltip: en.showTab('The desk') },
-      { name: 'The drawer' },
-      { name: 'The corkboard' },
-      { name: 'The projects' },
-      { name: 'The archivist' },
-      { name: 'The registers' },
+      { name: 'Home', desc: en.tabKinds.section, shown: true, tooltip: en.showTab('Home') },
+      { name: 'Folders' },
+      { name: 'Graph' },
+      { name: 'Projects' },
+      { name: 'Assistant' },
+      { name: 'Statistics' },
       { name: 'At home', desc: en.tabKinds.pinned, shown: true },
     ]);
   });
@@ -182,9 +182,7 @@ describe('the settings page', () => {
     tabRows()[3]?.turn(false);
     const order = ['registers', 'desk', 'drawer', 'corkboard', 'projects', 'archivist'];
     expect(store.settings.tabs).toEqual({ order, hidden: ['corkboard'] });
-    expect(tabNames()).toEqual([
-      ...['The registers', 'The desk', 'The drawer', '(The corkboard)', 'The projects', 'The archivist'],
-    ]);
+    expect(tabNames()).toEqual(['Statistics', 'Home', 'Folders', '(Graph)', 'Projects', 'Assistant']);
     tabRows()[3]?.turn(true);
     expect(store.settings.tabs).toEqual({ order, hidden: [] });
   });
@@ -193,7 +191,7 @@ describe('the settings page', () => {
     store.load({ pinned: [{ folder: 'Home', label: 'Home' }] });
     const rows = tabRows();
     rowOf(en.pinned, 0).fields.get(en.label)?.type('At home');
-    expect(rows.map(({ name }) => name).slice(-2)).toEqual(['The registers', 'At home']);
+    expect(rows.map(({ name }) => name).slice(-2)).toEqual(['Statistics', 'At home']);
     expect(redraw).not.toHaveBeenCalled();
   });
 

@@ -103,7 +103,7 @@ const changeOutside = (path: string, text: string) =>
 describe('the tabs of the tracking and of the timetable', () => {
   it('come after the pages of Kasten once they have a folder, under their own names or the ones chosen', async () => {
     await opened(DESK, { own: { ...SET_UP, trackingLabel: 'Job search' } });
-    expect(tabs().slice(-3)).toEqual(['The registers', 'Job search', 'Timetable']);
+    expect(tabs().slice(-3)).toEqual(['Statistics', 'Job search', 'Timetable']);
     fireEvent.click(drawn().getByRole('link', { name: 'Job search' }));
     expect(openPage).toHaveBeenCalledExactlyOnceWith(pluginOn('tracking'), expect.anything());
   });

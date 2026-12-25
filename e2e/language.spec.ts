@@ -87,11 +87,11 @@ test('the plugin speaks English in a French Obsidian, whose columns stay French,
     app.changeTheme('obsidian');
   });
   await restartOnceSaved(obsidian, 'kasten-desk');
-  await pane().getByRole('link', { name: 'The projects' }).click();
+  await pane().getByRole('link', { name: 'Projects' }).click();
   await pane()
     .getByRole('link', { name: /^Exhibition/ })
     .click();
   await expect(pane().getByRole('heading', { name: 'À faire' })).toBeVisible();
-  await expect(pane().getByRole('link', { name: 'The projects' })).toBeVisible();
+  await expect(pane().getByRole('link', { name: 'Projects', exact: true })).toBeVisible();
   await page.screenshot({ path: join(CAPTURES, 'language-english-in-french.png') });
 });

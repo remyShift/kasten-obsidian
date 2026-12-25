@@ -39,7 +39,7 @@ test.afterAll(async () => {
 /** What the pane draws, in Obsidian's main window or in one of its own. */
 const drawnIn = (window: Page) => {
   const pane = window.locator('.kasten-host');
-  const board = pane.getByRole('group', { name: /^Corkboard centered on/ });
+  const board = pane.getByRole('group', { name: /^Graph centered on/ });
   return {
     pane,
     board,
@@ -63,7 +63,7 @@ const MUNDANEUM = 'Knowledge/Mundaneum.md';
 
 test('the tab opens the corkboard on the most cited note, as tall as the pane', async () => {
   const { pane, board, centre, card } = main();
-  await pane.getByRole('link', { name: 'The corkboard' }).click();
+  await pane.getByRole('link', { name: 'Graph' }).click();
   await expect(centre).toHaveText('Card catalogue');
   await expect(card('Mundaneum')).toBeVisible();
   await expect.poll(tabStates).toEqual([on(CATALOGUE)]);
@@ -295,6 +295,6 @@ async function steer(window: Page): Promise<void> {
   await window.mouse.move(x + width / 2 - 120, y + height / 2 - 60, { steps: 5 });
   await window.mouse.up();
   await expect.poll(async () => (await sight())[0]).toBeGreaterThan(zoomed[0]!);
-  await pane.getByRole('button', { name: 'See the whole board' }).click();
+  await pane.getByRole('button', { name: 'See the whole graph' }).click();
   await expect.poll(moved).toBe(false);
 }

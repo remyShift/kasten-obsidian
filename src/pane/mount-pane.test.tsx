@@ -126,9 +126,7 @@ describe('the pane', () => {
     own = { ...NO_OWN_SETTINGS, tabs: { order: ['projects'], hidden: ['corkboard'] } };
     act(() => pane.show(PROJECTS));
     const tabs = within(drawn().getByRole('navigation', { name: 'Sections' })).getAllByRole('link');
-    expect(tabs.map((tab) => tab.textContent)).toEqual([
-      ...['The projects', 'The desk', 'The drawer', 'The archivist', 'The registers'],
-    ]);
+    expect(tabs.map((tab) => tab.textContent)).toEqual([...['Projects', 'Home', 'Folders', 'Assistant', 'Statistics']]);
   });
 
   it('draws nothing until it is told its page, so that a tab on the projects never shows the desk', () => {
@@ -314,15 +312,15 @@ describe('the header of every page', () => {
     expect(drawn().queryByText(/cards, filed/)).toBeNull();
     await rebuild();
     expect(drawn().getByText(/6 cards, filed/)).toBeTruthy();
-    expect(tab('The desk').getAttribute('aria-current')).toBe('page');
-    expect(tab('The projects').getAttribute('aria-current')).toBeNull();
+    expect(tab('Home').getAttribute('aria-current')).toBe('page');
+    expect(tab('Projects').getAttribute('aria-current')).toBeNull();
     act(() => pane.show(PROJECTS));
-    expect(tab('The desk').getAttribute('aria-current')).toBeNull();
-    expect(tab('The projects').getAttribute('aria-current')).toBe('page');
+    expect(tab('Home').getAttribute('aria-current')).toBeNull();
+    expect(tab('Projects').getAttribute('aria-current')).toBe('page');
   });
 
   it('opens a page with the keys held down, and leads nowhere by itself', () => {
-    expect(fireEvent.click(tab('The projects'), { metaKey: true })).toBe(false);
+    expect(fireEvent.click(tab('Projects'), { metaKey: true })).toBe(false);
     expect(openPage).toHaveBeenCalledExactlyOnceWith(PROJECTS, expect.objectContaining({ metaKey: true }));
     fireEvent.click(drawn().getByText('KASTEN'));
     expect(openPage).toHaveBeenLastCalledWith(DESK, expect.anything());
@@ -437,7 +435,7 @@ describe('the pages in French', () => {
     pane = mountedIn(host, 'fr');
     act(() => pane.show(PROJECTS));
     await rebuild();
-    expect(drawn().getByRole('link', { name: 'Le bureau' })).toBeTruthy();
-    expect(drawn().getByRole('heading', { name: 'Les projets' })).toBeTruthy();
+    expect(drawn().getByRole('link', { name: 'Accueil' })).toBeTruthy();
+    expect(drawn().getByRole('heading', { name: 'Projets' })).toBeTruthy();
   });
 });

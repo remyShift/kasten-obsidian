@@ -43,14 +43,14 @@ async function openTabsSettings() {
 
 test('the settings hide a tab and move another, and the header follows', async () => {
   const { settings, list, row } = await openTabsSettings();
-  await list.getByLabel('Show “The corkboard” in the header').click();
-  await expect(tabs()).toHaveText(['The desk', 'The drawer', 'The projects', 'The archivist', 'The registers']);
-  await row('The registers').locator('.mod-drag-handle').hover();
+  await list.getByLabel('Show “Graph” in the header').click();
+  await expect(tabs()).toHaveText(['Home', 'Folders', 'Projects', 'Assistant', 'Statistics']);
+  await row('Statistics').locator('.mod-drag-handle').hover();
   await settings.mouse.down();
-  await row('The desk').hover({ position: { x: 20, y: 2 } });
-  await row('The desk').hover({ position: { x: 20, y: 1 } });
+  await row('Home').hover({ position: { x: 20, y: 2 } });
+  await row('Home').hover({ position: { x: 20, y: 1 } });
   await settings.mouse.up();
-  const shown = ['The registers', 'The desk', 'The drawer', 'The projects', 'The archivist'];
+  const shown = ['Statistics', 'Home', 'Folders', 'Projects', 'Assistant'];
   await expect(tabs()).toHaveText(shown);
   await expect(() =>
     expect(saved()).toMatchObject({
@@ -76,9 +76,9 @@ test('the tabs are kept from one session to the next, dark and in French', async
     app.changeTheme('obsidian');
   });
   await restartOnceSaved(obsidian, 'kasten-desk');
-  await expect(tabs()).toHaveText(['Les registres', 'Le bureau', 'Le tiroir', 'Les projets', "L'archiviste"]);
+  await expect(tabs()).toHaveText(['Statistiques', 'Accueil', 'Dossiers', 'Projets', 'Assistant']);
   const { settings, list } = await openTabsSettings();
-  await expect(list.getByLabel("Afficher « Le liège » dans l'en-tête").locator('input')).not.toBeChecked();
+  await expect(list.getByLabel("Afficher « Graphe » dans l'en-tête").locator('input')).not.toBeChecked();
   await settings.screenshot({ path: join(CAPTURES, 'settings-tabs-french-dark.png') });
   await settings.close();
 });

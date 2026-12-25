@@ -84,7 +84,7 @@ function drawn() {
   return within(page);
 }
 
-const board = () => drawn().getByRole('group', { name: /^Corkboard centered on/ });
+const board = () => drawn().getByRole('group', { name: /^Graph centered on/ });
 const cards = () =>
   within(board())
     .getAllByRole('link')
@@ -100,11 +100,11 @@ const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 describe('the corkboard', () => {
   it('has its tab, which opens it on the most cited note', async () => {
     await opened(DESK);
-    fireEvent.click(drawn().getByRole('link', { name: 'The corkboard' }));
+    fireEvent.click(drawn().getByRole('link', { name: 'Graph' }));
     expect(openPage).toHaveBeenCalledExactlyOnceWith(corkboardOn(HUB), expect.anything());
     show(corkboardOn(HUB));
-    expect(drawn().getByRole('link', { name: 'The corkboard' }).getAttribute('aria-current')).toBe('page');
-    expect(drawn().getByRole('link', { name: 'The projects' }).getAttribute('aria-current')).toBeNull();
+    expect(drawn().getByRole('link', { name: 'Graph' }).getAttribute('aria-current')).toBe('page');
+    expect(drawn().getByRole('link', { name: 'Projects' }).getAttribute('aria-current')).toBeNull();
   });
 
   it('pins the notes linked to its centre around it', async () => {
@@ -120,7 +120,7 @@ describe('the corkboard', () => {
 
   it('says what it waits for in a vault without a link', async () => {
     await opened(DESK, { 'One.md': '', 'Two.md': '' });
-    fireEvent.click(drawn().getByRole('link', { name: 'The corkboard' }));
+    fireEvent.click(drawn().getByRole('link', { name: 'Graph' }));
     expect(openPage).toHaveBeenCalledExactlyOnceWith(CORKBOARD, expect.anything());
     show(CORKBOARD);
     expect(drawn().getByText(/waiting for its first link/)).toBeTruthy();

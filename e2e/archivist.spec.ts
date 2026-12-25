@@ -226,7 +226,7 @@ test('a model on this computer answers when its server lets Obsidian in', async 
   await question().fill('Who made the Mundaneum?');
   await pane().getByRole('radio', { name: 'Local model' }).check();
   await ask();
-  await expect(pane().getByText("The archivist couldn't answer:")).toBeVisible();
+  await expect(pane().getByText("The assistant couldn't answer:")).toBeVisible();
   await capture('archivist-refused');
   open.close();
   closed.close();

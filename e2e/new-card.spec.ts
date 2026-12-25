@@ -52,7 +52,7 @@ test('the command opens Kasten with the dialog, ready to type in, which Escape c
 });
 
 test('a card goes where Obsidian puts new notes, over the page the tab is on, and opens from its link', async () => {
-  await pane().getByRole('link', { name: 'The registers' }).click();
+  await pane().getByRole('link', { name: 'Statistics' }).click();
   await writeCard();
   await expect(dialog().getByRole('textbox', { name: 'Title' })).toBeFocused();
   await page.keyboard.type('Why cards?');
@@ -70,7 +70,7 @@ test('a card goes where Obsidian puts new notes, over the page the tab is on, an
 });
 
 test('it never replaces a note, and starts from the template of the settings in their folder', async () => {
-  await pane().getByRole('link', { name: 'The desk' }).click();
+  await pane().getByRole('link', { name: 'Home' }).click();
   await page.setViewportSize({ width: 1600, height: 1000 });
   await pane().getByRole('button', { name: '+ new card' }).click();
   await dialog().getByRole('textbox', { name: 'Title' }).fill('why cards');
