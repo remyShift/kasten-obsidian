@@ -1,5 +1,7 @@
 # The plugin's language is chosen apart from the vault's
 
+> Since 0025, the language of the vault can be chosen too. Where this says Obsidian's, read the vault's, which is Obsidian's until then.
+
 The plugin spoke Obsidian's language, French or else English, and left no choice. The owner asked for one: Obsidian's stays the default, and the settings can name French or English. The choice is kept in `data.json`, as `language`.
 
 There were always two languages, and they went together. One is what the plugin shows: its pages with their dates, its settings, its questions and messages. The other is what the vault holds. Obsidian's language, `moment.locale()`, names the months in the path of a daily note (0005), the tasks folder a project gets, the projects folder, the task template and the columns of a board that names none. **The choice changes the first and never the second.** With the second, choosing English on a French vault would lose the columns `À faire, En cours, Fait`, start a `Tasks` folder beside `Tâches`, and look for today's daily under `December`.

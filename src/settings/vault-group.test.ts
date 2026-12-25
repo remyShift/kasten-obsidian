@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { settingsMessagesFor } from './messages';
 import { SettingsStore } from './settings-store';
-import { spokenLanguage } from './vault-choices';
+import { languageOfVault, spokenLanguage } from './vault-choices';
 import { chooseForVault, chosenForVault, vaultGroup } from './vault-group';
 
 const en = settingsMessagesFor('en');
@@ -26,7 +26,7 @@ const group = () =>
 function typeIn(name: string, value: string): string | undefined {
   const control = group().items.find((item) => item.name === name)?.control;
   if (!control) throw new Error(`No field named ${name}`);
-  const reason = control.validate(value);
+  const reason = 'validate' in control ? control.validate(value) : undefined;
   if (!reason) void chooseForVault(store, control.key, value);
   return reason;
 }
@@ -48,6 +48,35 @@ describe('the settings of the vault', () => {
     expect(spokenLanguage(store.settings, 'fr')).toBe('en');
     expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ language: 'en' }));
   });
+
+  it("keep the language of the vault, which is Obsidian's until one is chosen, and leave the plugin's", async () => {
+    expect(chosenForVault(store, 'vaultLanguage')).toBe('obsidian');
+    expect(languageOfVault(store.settings, 'de')).toBe('de');
+    await chooseForVault(store, 'vaultLanguage', 'fr');
+    expect(chosenForVault(store, 'vaultLanguage')).toBe('fr');
+    expect(languageOfVault(store.settings, 'de')).toBe('fr');
+    expect(spokenLanguage(store.settings, 'en')).toBe('en');
+  });
+
+  it('keep the folder and the format of the daily notes', () => {
+    expect(typeIn(en.dailyFolder, 'Boîte')).toBeUndefined();
+    expect(typeIn(en.dailyFormat, ' YYYY/MMMM/DD-MM-YYYY ')).toBeUndefined();
+    const kept = { dailyFolder: 'Boîte', dailyFormat: 'YYYY/MMMM/DD-MM-YYYY' };
+    expect(store.settings).toMatchObject(kept);
+    expect(typeIn(en.dailyFolder, 'Journal')).toBe(en.noSuchFolder('Journal'));
+    expect(store.settings).toMatchObject(kept);
+    expect(typeIn(en.dailyFolder, '')).toBeUndefined();
+    expect(typeIn(en.dailyFormat, '')).toBeUndefined();
+    expect(store.settings).toMatchObject({ dailyFolder: '', dailyFormat: '' });
+  });
+
+  it.each(['MMMM YYYY', '[Journal]', '../DD-MM-YYYY', '[.hidden]/DD-MM-YYYY'])(
+    'refuse %s, which does not give each day a note the vault shows',
+    (format) => {
+      expect(typeIn(en.dailyFormat, format)).toBe(en.notADailyFormat(format));
+      expect(store.settings.dailyFormat).toBe('');
+    },
+  );
 
   it('keep a pattern per line, without the empty lines', () => {
     expect(typeIn(en.excludedPatterns, '**/_template.md\n\n Work/*.draft.md \n')).toBeUndefined();

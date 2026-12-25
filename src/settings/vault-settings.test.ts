@@ -86,6 +86,28 @@ describe('what the user chose in the plugin', () => {
     expect(settings).toMatchObject({ locale, daily: { locale }, projects: { tasksFolder } });
   });
 
+  it("reads and names what is in the vault in its own language, whichever is Obsidian's", async () => {
+    const read = configFiles({ 'daily-notes.json': JSON.stringify({ format: 'YYYY/MMMM/DD' }) });
+    const own = { ...NO_OWN_SETTINGS, vaultLanguage: 'fr' as const };
+    const settings = await readVaultSettings(read, { locale: 'en', own });
+    expect(settings).toEqual(await readVaultSettings(read, { locale: 'fr', own: NO_OWN_SETTINGS }));
+  });
+
+  it("puts the daily notes where the user says, and leaves the rest of them to Obsidian's settings", async () => {
+    const read = configFiles({
+      'daily-notes.json': JSON.stringify({ folder: 'Journal', format: 'DD-MM-YYYY', template: 'Meta/Daily' }),
+    });
+    const own = { ...NO_OWN_SETTINGS, dailyFormat: 'YYYY/MMMM/DD-MM-YYYY' };
+    expect(await readVaultSettings(read, { ...NOTHING_CHOSEN, own })).toMatchObject({
+      daily: { folder: 'Journal', pathFormat: 'YYYY/MMMM/DD-MM-YYYY' },
+      dailyTemplate: 'Meta/Daily',
+    });
+    const moved = { ...NO_OWN_SETTINGS, dailyFolder: 'Diary' };
+    expect(await readVaultSettings(read, { ...NOTHING_CHOSEN, own: moved })).toMatchObject({
+      daily: { folder: 'Diary', pathFormat: 'DD-MM-YYYY' },
+    });
+  });
+
   it('gives the tracking and the timetable their folder, once they have one', async () => {
     const own = { ...NO_OWN_SETTINGS, timetableFolder: 'Week', timetableNote: 'Term', trackingLabel: 'Offers' };
     expect((await readVaultSettings(configFiles({}), { ...NOTHING_CHOSEN, own })).plugins).toEqual([

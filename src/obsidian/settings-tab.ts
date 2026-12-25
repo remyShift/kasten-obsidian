@@ -15,7 +15,7 @@ export class KastenSettingTab extends PluginSettingTab {
   constructor(
     plugin: Plugin,
     private readonly kept: Pick<SettingsPageOptions, 'store' | 'choices' | 'gitProgram' | 'deducedDateFormat'>,
-    private readonly languages: { spoken: () => Language; ofObsidian: Language },
+    private readonly languages: { spoken: () => Language; ofVault: () => Language },
   ) {
     super(plugin.app, plugin);
     this.icon = ICON;
@@ -28,7 +28,7 @@ export class KastenSettingTab extends PluginSettingTab {
       ...this.kept,
       messages,
       language,
-      languageOfObsidian: this.languages.ofObsidian,
+      languageOfVault: this.languages.ofVault(),
       folders: () => this.app.vault.getAllFolders().map(({ path }) => path.normalize('NFC')),
       notes: () => this.app.vault.getMarkdownFiles().map(({ path }) => path.normalize('NFC')),
       pickFolder: (folders, picked) =>
@@ -55,12 +55,13 @@ export class KastenSettingTab extends PluginSettingTab {
     const { store, choices, gitProgram } = this.kept;
     chooseForActivity(gitProgram, key, value);
     chooseForArchivist(choices, key, value);
+    const vaultLanguage = this.languages.ofVault();
     await chooseForVault(store, key, value);
     await choose(store, key, value);
     const { length: tabs } = pluginsOf(store.settings);
     await chooseForPlugins(store, key, value);
-    // The list of the tabs has one more, or one less.
-    if (pluginsOf(store.settings).length !== tabs) this.update();
+    // The list of the tabs has one more, or one less; or the names in grey are in another language.
+    if (pluginsOf(store.settings).length !== tabs || this.languages.ofVault() !== vaultLanguage) this.update();
   }
 }
 

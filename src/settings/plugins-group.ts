@@ -8,15 +8,15 @@ import { reasonAgainstFolder, type VaultContents } from './vault-contents';
 export interface PluginGroupsOptions extends VaultContents {
   store: SettingsStore;
   language: Language;
-  /** The one Timetable's note is named in when it has no name of its own (docs/adr/0022). */
-  languageOfObsidian: Language;
+  /** The one Timetable's note is named in when it has no name of its own (docs/adr/0022, 0025). */
+  languageOfVault: Language;
 }
 
 type Field = keyof PluginChoices;
 
 /** A group for each page, in fields Obsidian draws, checks and keeps through the functions below. */
 export function pluginGroups(options: PluginGroupsOptions) {
-  const { messages, language, languageOfObsidian } = options;
+  const { messages, language, languageOfVault } = options;
   const { pluginNames } = paneMessagesFor(language);
   const typedRow = <Type extends 'text' | 'folder'>(type: Type, key: Field, placeholder: string) => ({
     name: messages[key],
@@ -28,7 +28,7 @@ export function pluginGroups(options: PluginGroupsOptions) {
     timetable: [
       typedRow('folder', 'timetableFolder', ''),
       typedRow('text', 'timetableLabel', pluginNames.timetable),
-      typedRow('text', 'timetableNote', paneMessagesFor(languageOfObsidian).timetableNote),
+      typedRow('text', 'timetableNote', paneMessagesFor(languageOfVault).timetableNote),
     ],
   };
   return PLUGIN_IDS.map((id) => ({ type: 'group' as const, heading: pluginNames[id], items: rows[id] }));

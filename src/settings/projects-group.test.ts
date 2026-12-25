@@ -19,11 +19,11 @@ beforeEach(() => {
   store.load(null);
 });
 
-const group = (languageOfObsidian: Language = 'en') =>
+const group = (languageOfVault: Language = 'en') =>
   projectsGroup({
     store,
     messages: en,
-    languageOfObsidian,
+    languageOfVault,
     folders: () => ['Travail', 'Travail/Projets réels'],
     notes: () => ['Task.md', 'Templates/Task.md', 'Travail/Idées.md'],
     deducedDateFormat: () => 'DD.MM.YYYY',
@@ -39,7 +39,7 @@ function typeIn(name: string, value: string): string | undefined {
 }
 
 describe('the settings of the projects', () => {
-  it("show in grey what Kasten takes in Obsidian's language, whichever the plugin speaks", () => {
+  it('show in grey what Kasten takes in the language of the vault, whichever the plugin speaks', () => {
     const placeholders = group('fr').items.flatMap(({ control }) =>
       'placeholder' in control ? [control.placeholder] : [],
     );

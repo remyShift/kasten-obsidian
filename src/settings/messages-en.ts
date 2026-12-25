@@ -3,7 +3,7 @@ import type { fr } from './messages-fr';
 export const en: typeof fr = {
   language: 'Language',
   languageHint:
-    "The one of the pane and of these settings. The commands and the ribbon's icon take it the next time Obsidian starts. What is written in the vault, such as the month of a daily note or the tasks folder, stays in Obsidian's language.",
+    "The one of the pane and of these settings. The commands and the ribbon's icon take it the next time Obsidian starts. What is written in the vault, such as the month of a daily note or the tasks folder, follows the language of the vault, below.",
   languages: { obsidian: 'Same as Obsidian', fr: 'Français', en: 'English' },
   drawers: 'Drawers',
   drawersEmpty: 'One drawer per folder at the root of the vault. Add a first one to choose your own.',
@@ -21,12 +21,21 @@ export const en: typeof fr = {
   tabKinds: { section: 'Section', pinned: 'Pinned folder', plugin: 'Page of a folder' },
   showTab: (label) => `Show “${label}” in the header`,
   vault: 'The vault',
+  vaultLanguage: 'Language of the vault',
+  vaultLanguageHint:
+    'The one of the months in the path of the daily notes, and of the names Kasten gives when you choose none: tasks folder, template, columns.',
   owner: 'Name on the plate',
   ownerHint: 'Written at the top of the pane, after KASTEN. Empty: KASTEN alone.',
   ownerExample: 'Sam',
   excludedPatterns: 'Excluded notes',
   excludedPatternsHint:
     'One pattern per line. “*” stands for a part of a name, “**” for whole folders: “**/_template.md” leaves out the notes of that name, wherever they are.',
+  dailyFolder: 'Folder of the daily notes',
+  dailyFolderHint: 'Empty: the one set in Obsidian. Their template always comes from Obsidian.',
+  dailyFolderExample: 'Journal',
+  dailyFormat: 'Format of the daily notes',
+  dailyFormatHint:
+    "Their path in this folder, subfolders included. Empty: the one set in Obsidian. When it is another, Obsidian's own command does not find the notes created here.",
   captureFolder: 'Captures folder',
   captureFolderHint: "Where new cards go, and the archivist's drafts you file. Empty: Obsidian's folder for new notes.",
   captureFolderExample: 'Inbox',
@@ -120,7 +129,8 @@ export const en: typeof fr = {
   shelfDateFormat: 'Format of the date that starts the name of its notes: those past their date are flagged',
   shelfDateFormatExample: 'Date, e.g. DD-MM-YYYY',
   fromObsidian: 'The rest comes from Obsidian',
-  fromObsidianHint: 'Daily notes, templates folder and theme follow the settings of your vault.',
+  fromObsidianHint:
+    'The template of the daily notes, the templates folder and the theme follow the settings of your vault.',
   refused: 'Settings refused',
   notAList: 'This is not a list.',
   notAnEntry: 'It takes a folder and a name.',
@@ -136,6 +146,8 @@ export const en: typeof fr = {
   labelTaken: (label) => `Another one is already named “${label}”.`,
   oneLetter: 'One letter only.',
   notADateFormat: (format) => `“${format}” is not a date format, such as DD-MM-YYYY.`,
+  notADailyFormat: (format) =>
+    `“${format}” does not give each day a note in the vault. For example: YYYY/MMMM/DD-MM-YYYY.`,
   noSuchFolder: (folder) => `The vault has no folder “${folder}”.`,
   noSuchNote: (path) => `The vault has no note “${path}”.`,
   notAChoice: 'There is no such choice.',

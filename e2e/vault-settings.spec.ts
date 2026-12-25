@@ -15,6 +15,8 @@ import {
 /** The settings of the vault as a whole (docs/adr/0006). */
 test.describe.configure({ mode: 'serial' });
 
+/** The group is captured whole, and is taller than the window Obsidian opens. */
+const ROOM_FOR_THE_GROUP = { width: 900, height: 1200 };
 const IN_A_MINUTE = new Date(Date.now() + 60_000);
 
 let obsidian: OpenedObsidian;
@@ -47,6 +49,7 @@ const field = (settings: Page, name: string) =>
 test('the plate takes the name typed, and a pattern leaves out the notes of a name wherever they are', async () => {
   await expect(templates().first()).toBeVisible();
   const settings = await openSettings(page);
+  await settings.setViewportSize(ROOM_FOR_THE_GROUP);
   await field(settings, 'Name on the plate').locator('input').fill('Sam');
   const patterns = field(settings, 'Excluded notes');
   await patterns.locator('textarea').fill('!Work/**');
@@ -81,6 +84,7 @@ test('both are kept from one session to the next, dark and in French', async () 
   await expect(pane().getByText('SUR LA PILE')).toBeVisible();
   await expect(templates()).toHaveCount(0);
   const settings = await openSettings(page);
+  await settings.setViewportSize(ROOM_FOR_THE_GROUP);
   await expect(field(settings, 'Notes exclues').locator('textarea')).toHaveValue('**/_template.md');
   await expect(field(settings, 'Dossier des captures').locator('input')).toHaveValue('Ideas');
   await expect(field(settings, 'Modèle de capture')).toContainText('Templates/Daily');

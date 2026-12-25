@@ -14,7 +14,7 @@ import { ASK, corkboardOn, DESK, pageFrom, pluginOn, PROJECTS, samePage, type Pa
 import { teachDatesOf } from '../settings/date-locale';
 import { PLUGIN_IDS, pluginsOf } from '../settings/plugin-choices';
 import { SettingsStore } from '../settings/settings-store';
-import { spokenLanguage } from '../settings/vault-choices';
+import { languageOfVault, spokenLanguage } from '../settings/vault-choices';
 import { readVaultSettings } from '../settings/vault-settings';
 import { vaultAccess } from '../vault-access/vault-access';
 import { KastenSettingTab } from './settings-tab';
@@ -67,7 +67,10 @@ export default class KastenPlugin extends Plugin {
       gitProgram: this.gitProgram,
       deducedDateFormat: () => this.deducedDateFormat(),
     },
-    { spoken: () => this.language, ofObsidian: this.languageOfObsidian },
+    {
+      spoken: () => this.language,
+      ofVault: () => languageOfVault(this.store.settings, this.languageOfObsidian),
+    },
   );
 
   private get language() {

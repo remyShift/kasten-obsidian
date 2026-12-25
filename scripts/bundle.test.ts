@@ -4,8 +4,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { bundlePlugin, type Bundle } from './bundle.ts';
 import { ROOT } from './paths.ts';
 
-/** What it is made of is in docs/adr/0023. */
-const MAX_SIZE_KB = 720;
+/** What it is made of is in docs/adr/0023, and its last raise in 0025. */
+const MAX_SIZE_KB = 730;
 
 let bundle: Bundle;
 let inputs: string[];

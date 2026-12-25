@@ -16,12 +16,12 @@ beforeEach(() => {
   store.load(null);
 });
 
-const groups = (languageOfObsidian: Language = 'en') =>
+const groups = (languageOfVault: Language = 'en') =>
   pluginGroups({
     store,
     messages: en,
     language: 'en',
-    languageOfObsidian,
+    languageOfVault,
     folders: () => ['Offers', 'Week'],
     notes: () => [],
   });

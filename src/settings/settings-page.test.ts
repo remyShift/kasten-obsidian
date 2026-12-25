@@ -25,7 +25,7 @@ const page = (language: Language = 'en') =>
     gitProgram: new GitProgram(new FakeDevice()),
     messages: settingsMessagesFor(language),
     language,
-    languageOfObsidian: 'en',
+    languageOfVault: 'en',
     folders: () => ['Archive', 'Home', 'Work', 'Work/To publish'],
     notes: () => [],
     deducedDateFormat: () => 'YYYY-MM-DD',

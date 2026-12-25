@@ -26,8 +26,15 @@ export function vaultGroup(options: VaultGroupOptions) {
     type: 'group' as const,
     heading: messages.vault,
     items: [
+      {
+        name: messages.vaultLanguage,
+        desc: messages.vaultLanguageHint,
+        control: { type: 'dropdown' as const, key: 'vaultLanguage' as const, options: messages.languages },
+      },
       typedRow('text', 'owner', messages.ownerExample),
       typedRow('textarea', 'excludedPatterns', PATTERN_EXAMPLE),
+      typedRow('folder', 'dailyFolder', messages.dailyFolderExample),
+      typedRow('text', 'dailyFormat', DAILY_FORMAT_EXAMPLE),
       typedRow('folder', 'captureFolder', messages.captureFolderExample),
       { ...template, control: { ...template.control, filter: isNote } },
     ],
@@ -35,6 +42,7 @@ export function vaultGroup(options: VaultGroupOptions) {
 }
 
 const PATTERN_EXAMPLE = '**/_template.md';
+const DAILY_FORMAT_EXAMPLE = 'YYYY/MMMM/DD-MM-YYYY';
 
 /** What a field shows; undefined when the setting is none of these. */
 export function chosenForVault({ settings }: SettingsStore, key: string): string | undefined {
@@ -57,6 +65,6 @@ function reasonAgainst(options: VaultGroupOptions, key: Field, value: string): s
   const { store, messages } = options;
   const changed = valueOrRefusal(() => withVaultChoice(store.settings, key, typed(key, value)));
   if (changed instanceof RefusedSetting) return changed.reasonIn(messages);
-  if (key === 'captureFolder') return reasonAgainstFolder(options, changed.captureFolder);
+  if (key === 'captureFolder' || key === 'dailyFolder') return reasonAgainstFolder(options, changed[key]);
   return key === 'captureTemplate' ? reasonAgainstNote(options, changed.captureTemplate) : undefined;
 }
