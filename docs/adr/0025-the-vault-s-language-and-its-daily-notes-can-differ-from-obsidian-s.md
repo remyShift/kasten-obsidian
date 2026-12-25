@@ -6,7 +6,7 @@ Three settings are added, kept in `data.json` with the others (0006): the langua
 
 The language of the vault is not the plugin's: 0022 still holds, and choosing one leaves the other. The names shown in grey in the settings follow it at once, since they say what Kasten takes.
 
-The format of the daily notes has to stay in the folders the vault shows, and the name of the note, after the last `/`, to say the whole day: Kasten dates a daily by its name alone. `YYYY/MM/DD` is refused, though Obsidian takes it. Its template is still the one set in Obsidian: the site has no setting for it either.
+The format of the daily notes has to stay in the folders the vault shows, and the name of the note, after the last `/`, to say the whole day and never the time: Kasten dates a daily by its name alone. `YYYY/MM/DD` is refused, though Obsidian takes it. Its template is still the one set in Obsidian: the site has no setting for it either.
 
 ## Considered Options
 
@@ -17,5 +17,5 @@ The format of the daily notes has to stay in the folders the vault shows, and th
 ## Consequences
 
 - With a format of its own, a daily created here is not where Obsidian's command, or a calendar plugin, looks for it. The setting says so.
-- A daily already there is found wherever it is under its folder, by its name alone: changing the folders of the format loses none.
+- A daily already there is found wherever it is under its folder, by its name alone: changing the folders of the format loses none. Without a daily folder, Kasten only takes a note as deep as the folders of the format: the dailies left where the former one put them are no longer found.
 - `main.js` had just reached its limit of 720 KB, and gains 2. The limit goes to 730.

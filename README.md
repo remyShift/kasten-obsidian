@@ -175,7 +175,7 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 - **Language of the vault:** Obsidian's, or French or English if you choose one. It names the months in the path of a daily note, and what Kasten names when you do not: the tasks folder, the general template, the columns.
 - **Name on the plate:** written at the top of the pane, after KASTEN.
 - **Excluded notes:** patterns, one per line, for the notes a folder does not tell apart. `**/_template.md` leaves out every note of that name, `Work/*.draft.md` the drafts of one folder.
-- **Folder** and **Format of the daily notes:** Obsidian's when left empty. The format is a path, folders included, such as `YYYY/MMMM/DD-MM-YYYY`. If it is not Obsidian's, Obsidian's own command, or a calendar plugin, does not find the notes created here.
+- **Folder** and **Format of the daily notes:** Obsidian's when left empty. The format is a path, folders included, such as `YYYY/MMMM/DD-MM-YYYY`. If it is not Obsidian's, Obsidian's own command, or a calendar plugin, does not find the notes created here. With no folder, Kasten only finds the daily notes that sit where the format puts them.
 - **Captures folder** and **Capture template:** where a new card goes, or a draft of the archivist you file, and the note it starts from. `{{title}}`, `{{date}}` and `{{time}}` are filled in as Obsidian's templates do, and the text comes after. Left empty, it goes where Obsidian puts new notes, with its text alone. The template is no card itself: Kasten leaves it out.
 
 ![The settings of the projects: their folder, the folder of their tasks, the templates, the columns, the two dates of the timeline, and the format of the dates](docs/images/settings-projects.png)

@@ -112,7 +112,7 @@ describe('the tabs of the tracking and of the timetable', () => {
     await opened(pluginOn('tracking'), { own: {} });
     expect(tabs()).not.toContain('Tracking');
     expect(drawn().getByRole('alert').textContent).toBe('This page is turned off, or has no folder.');
-    fireEvent.click(drawn().getByRole('link', { name: 'Choose one in the settings' }));
+    fireEvent.click(drawn().getByRole('link', { name: 'Open the settings' }));
     expect(openSettings).toHaveBeenCalledOnce();
   });
 

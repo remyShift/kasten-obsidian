@@ -18,7 +18,7 @@ const fr = {
   noFolder: "Cette page est éteinte, ou n'a pas de dossier.",
   excludedNotes:
     "Kasten laisse ses notes de côté : les réglages les excluent, ou leur dossier est celui des modèles d'Obsidian.",
-  chooseFolder: 'Lui en choisir un dans les réglages',
+  openSettings: 'Ouvrir les réglages',
   showOnCorkboard: 'Voir la note sur le liège',
   rebuildIndex: 'Relire tout le vault',
   reading: 'Lecture du vault…',
@@ -69,7 +69,7 @@ const en: PaneMessages = {
   noFolder: 'This page is turned off, or has no folder.',
   excludedNotes:
     "Kasten leaves its notes out: the settings exclude them, or their folder is the one of Obsidian's templates.",
-  chooseFolder: 'Choose one in the settings',
+  openSettings: 'Open the settings',
   showOnCorkboard: 'See the note on the corkboard',
   rebuildIndex: 'Read the whole vault again',
   reading: 'Reading the vault…',
