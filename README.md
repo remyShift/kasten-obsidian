@@ -1,6 +1,6 @@
 # Kasten
 
-[Kasten](https://github.com/remyShift/kasten) shows an Obsidian vault as an old library card catalogue. This plugin brings its home page, its folders, its graph of links, its project boards, its assistant, its statistics and its two official plugins into an Obsidian tab, with no server to run.
+Kasten is a new way to explore an Obsidian vault. It adds a tab with a home page, your folders, a graph of links, project boards and timelines, statistics, and an assistant that answers from your notes. Two more pages are optional: Tracking, to follow offers or clients, and Timetable, for your typical week. The pages run inside Obsidian, with no server to run. The assistant searches your notes on its own, and can answer with a local model or with Claude if you set one up.
 
 ![The home page in an Obsidian tab: a question card for the assistant, today's daily, the notes created each month, three orphans to file, the last changed notes and the most cited ones](docs/images/desk.png)
 
@@ -281,7 +281,7 @@ pnpm measure       # how long the index holds Obsidian's thread, on 1,400 genera
 
 The two others open an Obsidian window, which comes to the front: for less than a minute, or over two for `measure`. They use a throwaway profile and a copy of a test vault. Your own Obsidian, its settings and your vaults are not touched. They look for Obsidian in macOS's `/Applications`, or where `OBSIDIAN_PATH` says. Captures land in `.cache-e2e/captures/`.
 
-The pages and the index are Kasten's own code, from the `@remyshift/kasten` version `package.json` names. To build from a Kasten on your machine instead:
+The pages and the index are the own code of [Kasten](https://github.com/remyShift/kasten), the site this plugin comes from, from the `@remyshift/kasten` version `package.json` names. To build from a Kasten on your machine instead:
 
 ```sh
 pnpm kasten local            # ../kasten, or the folder you name after it
