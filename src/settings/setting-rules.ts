@@ -96,6 +96,7 @@ export function letterFrom(value: unknown): string {
 }
 
 const ONE_DAY = new Date('2026-01-02T00:00');
+const LATER_THAT_DAY = new Date('2026-01-02T13:14:15.016');
 /** A day and a month fall on the same day of the week again within eleven years, but for the 29th of February. */
 const YEARS_WALKED = 12;
 /** Another year, month, day and weekday: a format that writes both the same holds no date. */
@@ -113,7 +114,9 @@ export function dateFormatFrom(value: unknown): string {
 export function dailyFormatFrom(value: unknown): string {
   const format = textOf(value);
   const nameFormat = format.split('/').at(-1) ?? '';
-  if (format && (!vaultSegments(formatDate(ONE_DAY, format)) || comesBack(nameFormat)))
+  const path = formatDate(ONE_DAY, format);
+  const saysTheTime = formatDate(LATER_THAT_DAY, format) !== path;
+  if (format && (!vaultSegments(path) || saysTheTime || comesBack(nameFormat)))
     throw new RefusedSetting((messages) => messages.notADailyFormat(format));
   return format;
 }

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { findProject } from '@/authoring/find-project';
-import type { PropertyChange } from '@/features/projects/projects-host';
+import type { NoteSave, PropertyChange } from '@/features/projects/projects-host';
 import type { LiveIndex } from '../live-index/live-index';
 import { liveVault } from '../testing/live-vault';
 import { saveNoteIn } from './save-note';
@@ -20,7 +20,7 @@ afterEach(() => {
 async function started() {
   const { files, projects, ...live } = await liveVault({ [TASK]: NOTE });
   ({ liveIndex } = live);
-  return { files, save: (change: PropertyChange) => saveNoteIn(projects, { path: TASK, ...change }) };
+  return { files, save: (change: Omit<NoteSave, 'path'>) => saveNoteIn(projects, { path: TASK, ...change }) };
 }
 
 const propertiesInIndex = () => {
@@ -37,6 +37,36 @@ describe('the properties of a note saved', () => {
       '---\nowner:  Ada # for now\nstatus: Done\nroom: B2\nhistory:\n  - 2026-12-17 Done\n---\nPrint them.\n',
     );
     expect(propertiesInIndex()).toMatchObject({ status: 'Done', room: 'B2' });
+  });
+});
+
+describe('the text of a note saved', () => {
+  const TEXT = 'Print them.\n';
+  const edited = (text: string) => ({ set: {}, expect: {}, body: { text, version: TEXT } });
+
+  it('takes the place of the former one, with the properties changed beside it', async () => {
+    const { files, save } = await started();
+    expect(await save({ ...DONE, body: { text: 'Print *two*.\n', version: TEXT } })).toEqual({ ok: true });
+    expect(files.contents[TASK]).toBe(
+      '---\nowner:  Ada # for now\nstatus: Done\ndue: 2026-12-18\nhistory:\n  - 2026-12-17 Done\n---\nPrint *two*.\n',
+    );
+  });
+
+  it('is refused over one changed meanwhile, and says what it is now', async () => {
+    const { files, save } = await started();
+    const changed = NOTE.replace(TEXT, 'Cut them.\n');
+    files.write(TASK, changed);
+    const now = { body: 'Cut them.\n', bodyVersion: 'Cut them.\n' };
+    expect(await save(edited('Fold them.\n'))).toEqual({ ok: false, refused: 'conflict', now });
+    expect(files.contents[TASK]).toBe(changed);
+  });
+
+  it('is refused when the note would read it as properties', async () => {
+    const { files, save } = await started();
+    files.write(TASK, TEXT);
+    const refused = { ok: false, refused: 'body-reads-as-properties' };
+    expect(await save(edited('---\nroom: B2\n---\n'))).toEqual(refused);
+    expect(files.contents[TASK]).toBe(TEXT);
   });
 });
 

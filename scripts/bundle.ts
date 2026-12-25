@@ -8,6 +8,16 @@ import { ROOT } from './paths.ts';
 const BROWSER_TARGET = 'es2022';
 /** Marks a path already sent through `build.resolve`, which asks every plugin again. */
 const RESOLVING = { resolving: true };
+/** The parts of CodeMirror that Obsidian gives its plugins, and that its own editor runs on (docs/adr/0026). */
+const EDITOR_OF_OBSIDIAN = [
+  ...['autocomplete', 'commands', 'language', 'state', 'view'].map((part) => `@codemirror/${part}`),
+  ...['common', 'highlight', 'lr'].map((part) => `@lezer/${part}`),
+];
+/** What the markdown language takes of the one of HTML, without a parser: a tag stays plain text. */
+const NO_HTML = `
+  export const html = () => ({ support: [], language: {} });
+  export const htmlCompletionSource = () => null;
+`;
 const YAML_READER = `
   export { load } from './lib/loader.js';
   export { default as DEFAULT_SCHEMA } from './lib/schema/default.js';
@@ -35,8 +45,8 @@ export async function bundlePlugin(paneCss: string): Promise<Bundle> {
     mainFields: ['module', 'main'],
     jsx: 'automatic',
     define: { 'process.env.NODE_ENV': '"production"' },
-    external: ['obsidian'],
-    plugins: [nodeModules(), kastenSources(), oneReact(), yamlReader(), paneStylesheet(paneCss)],
+    external: ['obsidian', ...EDITOR_OF_OBSIDIAN],
+    plugins: [nodeModules(), kastenSources(), oneReact(), yamlReader(), markdownAlone(), paneStylesheet(paneCss)],
   });
   const [output] = Object.values(metafile.outputs);
   return { code: `${licenceNotices(output?.inputs ?? {})}\n${outputFiles[0]?.text ?? ''}`, metafile };
@@ -106,6 +116,19 @@ function yamlReader(): Plugin {
         contents: YAML_READER,
         resolveDir: dirname(dirname(path)),
       }));
+    },
+  };
+}
+
+/**
+ * The markdown language of the panel's editor brings those of HTML, CSS and JavaScript, for the tags of a note: 139 KB
+ * out of 185. They are left out (docs/adr/0026).
+ */
+function markdownAlone(): Plugin {
+  return {
+    name: 'markdown-alone',
+    setup({ onLoad }) {
+      onLoad({ filter: /\/@codemirror\/lang-html\/dist\/index\.js$/ }, () => ({ contents: NO_HTML }));
     },
   };
 }

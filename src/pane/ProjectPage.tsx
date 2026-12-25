@@ -1,15 +1,17 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { ProjectBoard } from '@/features/projects/ProjectBoard';
 import { ProjectTimeline } from '@/features/projects/ProjectTimeline';
 import { boardView, type BoardView } from '@/features/projects/projects-data';
 import type { Language } from '@/shared/i18n/language';
 import { useSharedMessages } from '@/shared/i18n/I18nProvider';
+import { tickBoxIn, type BoxTick } from '../projects/tick-box';
 import { pageHref } from './links';
 import { paneMessagesFor } from './messages';
 import type { TextDrawer } from './note-text';
 import { MissingPage } from './MissingPage';
 import { PROJECTS, type ProjectPlace } from './pages';
-import { PluginProjectsHost } from './PluginProjectsHost';
+import { PanelTabProvider, type PanelTab } from './panel-tab';
+import { onceDrawn, PluginProjectsHost } from './PluginProjectsHost';
 import type { ProjectsPageProps } from './ProjectsPage';
 import { useOpenedNote, type PanelNote } from './use-opened-note';
 import { useToday } from './use-today';
@@ -19,11 +21,13 @@ export interface ProjectPageProps extends ProjectsPageProps {
   project: ProjectPlace;
   language: Language;
   texts: TextDrawer;
+  /** How many times the tab went from a window to another. */
+  moves: number;
 }
 
 /** A project's board or timeline, and its panel. Going from one to the other works nothing out again. */
-export function ProjectPage({ project, language, texts, index, hasFile, ...given }: ProjectPageProps) {
-  const { vault } = given;
+export function ProjectPage({ project, language, texts, moves, index, hasFile, ...given }: ProjectPageProps) {
+  const { vault, liveIndex } = given;
   const { name, view, peek } = project;
   const workOut = useCallback(() => {
     const { db, settings } = index;
@@ -31,11 +35,17 @@ export function ProjectPage({ project, language, texts, index, hasFile, ...given
   }, [index, vault, hasFile, name]);
   const { shown, redraw } = useWorkedOut(workOut);
   const panel = useOpenedNote({ board: shown?.result ?? null, peek, vault, texts });
+  const tab = useMemo((): PanelTab => {
+    const tick = (box: BoxTick) => onceDrawn(tickBoxIn({ liveIndex, vault }, texts.linesOfBoxes, box), redraw);
+    return { tick, notTicked: paneMessagesFor(language).notTicked, moves };
+  }, [liveIndex, vault, texts, redraw, language, moves]);
   if (!shown) return null;
   if (!shown.result) return <MissingProject name={name} language={language} />;
   return (
     <PluginProjectsHost {...given} index={index} redraw={redraw}>
-      <View board={shown.result} view={view} panel={panel} dates={index.settings.projects.timeline} />
+      <PanelTabProvider value={tab}>
+        <View board={shown.result} view={view} panel={panel} dates={index.settings.projects.timeline} />
+      </PanelTabProvider>
     </PluginProjectsHost>
   );
 }

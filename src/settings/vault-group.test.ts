@@ -86,6 +86,8 @@ describe('the settings of the vault', () => {
     'dddd DD MMMM',
     'MM-DD',
     'YYYY/MM/DD',
+    'YYYY-MM-DD HH[h]',
+    'HH/YYYY-MM-DD',
     '[Journal]',
     '../DD-MM-YYYY',
     '[.hidden]/DD-MM-YYYY',

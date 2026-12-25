@@ -82,7 +82,9 @@ A project is a folder, and a task is a note in it with a `status` property. Ther
 
 A click on a card or a bar opens the task beside the board; a note of the project opens there too. For a task, you change its status and its properties, add a sub-task, or delete it. Cmd or Ctrl and S saves, and Esc closes the panel.
 
-The text of the note is drawn by Obsidian, formulas, callouts and embedded notes included, and is only read there: **Edit the content** opens the note itself. A change is refused when the property was changed elsewhere meanwhile, and nothing is written.
+The text of the note is drawn by Obsidian, formulas, callouts and embedded notes included. Its checkboxes can be ticked there, and **Edit the content** turns it into markdown to edit in place. **Open the card** opens the note itself. A change is refused when the same property, or the text, was changed elsewhere meanwhile: nothing is written, and you can take the new text or copy yours.
+
+![The text of a task edited in the panel, as markdown](docs/images/panel-editor.png)
 
 ## The archivist
 
@@ -173,7 +175,7 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 - **Language of the vault:** Obsidian's, or French or English if you choose one. It names the months in the path of a daily note, and what Kasten names when you do not: the tasks folder, the general template, the columns.
 - **Name on the plate:** written at the top of the pane, after KASTEN.
 - **Excluded notes:** patterns, one per line, for the notes a folder does not tell apart. `**/_template.md` leaves out every note of that name, `Work/*.draft.md` the drafts of one folder.
-- **Folder** and **Format of the daily notes:** Obsidian's when left empty. The format is a path, folders included, such as `YYYY/MMMM/DD-MM-YYYY`. If it is not Obsidian's, Obsidian's own command, or a calendar plugin, does not find the notes created here.
+- **Folder** and **Format of the daily notes:** Obsidian's when left empty. The format is a path, folders included, such as `YYYY/MMMM/DD-MM-YYYY`. If it is not Obsidian's, Obsidian's own command, or a calendar plugin, does not find the notes created here. With no folder, Kasten only finds the daily notes that sit where the format puts them.
 - **Captures folder** and **Capture template:** where a new card goes, or a draft of the archivist you file, and the note it starts from. `{{title}}`, `{{date}}` and `{{time}}` are filled in as Obsidian's templates do, and the text comes after. Left empty, it goes where Obsidian puts new notes, with its text alone. The template is no card itself: Kasten leaves it out.
 
 ![The settings of the projects: their folder, the folder of their tasks, the templates, the columns, the two dates of the timeline, and the format of the dates](docs/images/settings-projects.png)
@@ -221,7 +223,8 @@ The rest comes from Obsidian: the template of the daily notes, and their folder 
 | **Create the project** | Its folder, with an empty note of the same name and its Bases file. The projects folder too, in a vault without one |
 | Drop a card in another column | The `status` of its note, and a dated line in its `history` |
 | **+ task**, then **Add** | The task's note, filled from the templates. The tasks folder too, in a project without one |
-| **Save**, or Cmd or Ctrl and S, in the panel of a task | The properties you changed, and a dated line in `history` when the status is one of them |
+| **Save**, or Cmd or Ctrl and S, in the panel of a task | The properties you changed, a dated line in `history` when the status is one of them, and the text if you edited it |
+| Tick a checkbox of the text, in that panel | The mark between its brackets |
 | **+ sub-task**, in the panel of a task | The sub-task's note, filled from the templates, with its `parent` |
 | **Delete the task**, in its panel | Its note is deleted, after Obsidian's own question, unless you told Obsidian not to ask. It goes where Obsidian's **Deleted files** setting sends it: the system's trash, the vault's, or nowhere. A task that still has sub-tasks is not deleted |
 | **Columns**, then **Save** | `columns` and `colors` in the project's note, created if there is none |
@@ -233,7 +236,7 @@ The rest comes from Obsidian: the template of the daily notes, and their folder 
 | Add, change, drag, delete or undo a slot of **Timetable** | The rows of the table it touches |
 | **File it**, in the dialog of a new card or under a draft of the archivist | A note with that title and that text, from the capture template if you chose one, in the captures folder or where Obsidian puts new notes |
 
-Creating never writes over a file that is there. Changing a note touches only the lines of these properties, and leaves the rest as you wrote it.
+Creating never writes over a file that is there. Changing a property, or ticking a box, touches only its lines, and leaves the rest as you wrote it.
 
 ## Working on it
 
@@ -279,4 +282,4 @@ The decisions are in [docs/adr](docs/adr).
 
 ## Licence
 
-[MIT](LICENSE). The libraries built into `main.js` (React, js-yaml, picomatch, Day.js, Tailwind CSS and those they need) are under the MIT licence too, but for d3-force and the three it needs (d3-dispatch, d3-quadtree, d3-timer), which lay out the corkboard and are under the ISC licence. The typefaces in `styles.css` (Courier Prime, Space Grotesk, Source Serif 4, Caveat) are under the SIL Open Font License. Each file starts with the notices and the licence of what it holds.
+[MIT](LICENSE). The libraries built into `main.js` (React, js-yaml, picomatch, Day.js, Tailwind CSS, the markdown language of CodeMirror and those they need) are under the MIT licence too, but for d3-force and the three it needs (d3-dispatch, d3-quadtree, d3-timer), which lay out the corkboard and are under the ISC licence. The typefaces in `styles.css` (Courier Prime, Space Grotesk, Source Serif 4, Caveat) are under the SIL Open Font License. Each file starts with the notices and the licence of what it holds.

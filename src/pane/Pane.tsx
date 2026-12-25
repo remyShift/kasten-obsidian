@@ -29,7 +29,8 @@ const FILLS_THE_PANE: ReadonlySet<string> = new Set([tabIdOf(pluginOn('timetable
 /** More would push the page out of sight. */
 const NOTES_NAMED = 5;
 
-export interface PaneProps extends LinkTargets, Omit<ProjectPageProps, 'index' | 'project' | 'openPage' | 'liveIndex'> {
+export interface PaneProps
+  extends LinkTargets, Omit<ProjectPageProps, 'index' | 'project' | 'openPage' | 'liveIndex' | 'moves'> {
   liveIndex: Pick<LiveIndex, 'subscribe' | 'getSnapshot' | 'rebuild' | 'catchUp'>;
   openTodaysDaily: (event: MouseEvent) => Promise<void>;
   archivist: Archivist;
@@ -116,7 +117,7 @@ function PageOfVault({ page, moves, visits, ...props }: ShownPaneProps & { index
   }
   if (page.page === 'projects') return <ProjectsPage index={index} {...projects} />;
   // Keyed by its name: Back can go from one project to another, whose board is not the first one's.
-  return <ProjectPage key={page.name} project={page} {...{ index, language, texts }} {...projects} />;
+  return <ProjectPage key={page.name} project={page} {...{ index, language, texts, moves }} {...projects} />;
 }
 
 interface TroubleProps {

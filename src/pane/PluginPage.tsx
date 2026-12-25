@@ -25,11 +25,11 @@ interface PluginPageProps extends PluginMountOptions {
 /** One of Kasten's official plugins, drawn in the pane itself (docs/adr/0023). */
 export function PluginPage({ place: { id }, index, language, ...open }: PluginPageProps) {
   const plugin = index.settings.plugins.find((one) => one.id === id);
-  const { pluginNames, noFolder, excludedNotes, chooseFolder } = paneMessagesFor(language);
+  const { pluginNames, noFolder, excludedNotes, openSettings } = paneMessagesFor(language);
   if (!plugin || isLeftOut(id, plugin, index)) {
     const message = plugin ? excludedNotes : noFolder;
     return (
-      <MissingPage name={pluginNames[id]} message={message} instead={{ href: SETTINGS_HREF, label: chooseFolder }} />
+      <MissingPage name={pluginNames[id]} message={message} instead={{ href: SETTINGS_HREF, label: openSettings }} />
     );
   }
   // Its folder, its note, its name and its language are read once, when it is mounted. The vault's language names the note.

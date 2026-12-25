@@ -6,4 +6,5 @@ export const NO_TEXTS: TextDrawer = {
     throw new Error('No panel is open here');
   },
   linkedNote: () => null,
+  linesOfBoxes: () => Promise.resolve([]),
 };

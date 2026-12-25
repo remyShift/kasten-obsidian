@@ -19,6 +19,7 @@ export default defineConfig({
         'reading-pages.spec.ts',
         'board.spec.ts',
         'panel.spec.ts',
+        'panel-text.spec.ts',
         'archivist.spec.ts',
         'dates.spec.ts',
         'tabs.spec.ts',

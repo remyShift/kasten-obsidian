@@ -17,6 +17,7 @@ import { saveColumnsIn } from '../projects/save-columns';
 import { saveNoteIn } from '../projects/save-note';
 import { noteHref, pageHref, pageOf, SETTINGS_HREF, type LinkTargets } from './links';
 import { PROJECTS } from './pages';
+import { PanelEditor } from './PanelEditor';
 import { PlainLink } from './PlainLink';
 
 export interface PluginProjectsHostProps
@@ -49,6 +50,7 @@ export function PluginProjectsHost({ children, ...given }: PluginProjectsHostPro
       confirm: () => true,
       followDialog,
       followPanel,
+      TextEditor: PanelEditor,
     }),
     [format, locale, liveIndex, vault, askToDelete, openPage, followDialog, followPanel, redraw],
   );
@@ -71,7 +73,7 @@ function actionsOn(projects: ProjectsVault & DeletingVault, redraw: () => Promis
 }
 
 /** An action answers once the page shows what it did, or what made it refuse: a card never goes back for an instant. */
-async function onceDrawn<Answer>(action: Promise<Answer>, redraw: () => Promise<void>): Promise<Answer> {
+export async function onceDrawn<Answer>(action: Promise<Answer>, redraw: () => Promise<void>): Promise<Answer> {
   const answer = await action;
   await redraw();
   return answer;
