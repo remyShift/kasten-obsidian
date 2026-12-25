@@ -91,8 +91,11 @@ function useBoxes({ path, markdown }: Pick<BoxTick, 'path' | 'markdown'>) {
     const position = boxes.indexOf(box);
     const { checked } = box;
     await last.current;
-    const text = written.current.latestFrom(markdown);
-    const outcome = await tick({ path, markdown: text, drawn: boxes.length, position, checked });
+    const tickIn = (text: string) => tick({ path, markdown: text, drawn: boxes.length, position, checked });
+    const latest = written.current.latestFrom(markdown);
+    let outcome = await tickIn(latest);
+    // The note can have gone back, elsewhere, to the text on screen, which a tick had changed.
+    if (!outcome.ok && outcome.refused === 'changed' && latest !== markdown) outcome = await tickIn(markdown);
     if (outcome.ok) written.current.add(outcome.markdown);
     else {
       written.current = new OwnTexts();

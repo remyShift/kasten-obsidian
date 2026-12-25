@@ -215,6 +215,17 @@ describe('the checkboxes of the text', () => {
     expect(panelOf('Labels').queryByRole('alert')).toBeNull();
   });
 
+  it('are ticked at the first click once the note went back to a text the panel had changed', async () => {
+    await opened(PEEKED, { [LABELS]: TASKS });
+    await click(box('Print'));
+    files.write(LABELS, TASKS);
+    await settled();
+    expect(box('Print').checked).toBe(false);
+    await click(box('Cut'));
+    expect(files.contents[LABELS]).toBe(TASKS.replace('[x] Cut', '[ ] Cut'));
+    expect(panelOf('Labels').queryByRole('alert')).toBeNull();
+  });
+
   it('are left alone when they hold a mark of another plugin', async () => {
     await opened(PEEKED, { [LABELS]: TASKS });
     const [, , fold] = panelOf('Labels').getAllByRole<HTMLInputElement>('checkbox');
