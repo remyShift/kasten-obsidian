@@ -47,10 +47,16 @@ export function forReading(text: HTMLElement, source: TextSource): void {
   for (const button of text.querySelectorAll('button')) button.type = 'button';
 }
 
-/** The checkboxes of the note's own tasks, those of the notes embedded in it left out: Obsidian lists the same ones. */
+/**
+ * What Obsidian or another plugin puts in the text from elsewhere: an embedded note, or what a block of code is drawn as,
+ * such as the tasks of other notes that Dataview and Tasks list.
+ */
+const FROM_ELSEWHERE = '.internal-embed, [class*="block-language-"]';
+
+/** The checkboxes of the note's own tasks: Obsidian lists the same ones. */
 export const boxesIn = (text: Element): HTMLInputElement[] =>
   [...text.querySelectorAll<HTMLInputElement>('input.task-list-item-checkbox')].filter(
-    (box) => !box.closest('.internal-embed'),
+    (box) => !box.closest(FROM_ELSEWHERE),
   );
 
 /** Not one with a mark of a theme's or of a plugin's, such as `[/]`, which a click would lose. */

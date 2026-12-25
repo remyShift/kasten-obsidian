@@ -10,7 +10,7 @@ The panel showed the text of a note and sent the user to the note to change it (
 
 - Boxes clicked one after the other wait for one another, each from the text the last one wrote.
 - Obsidian knows nothing of a note for a moment after it was written: the list is waited for, two seconds at most.
-- A box with another mark, such as `[/]`, and those of an embedded note cannot be ticked.
+- A box with another mark, such as `[/]`, those of an embedded note, and those another plugin draws in a block of code, such as a query of Dataview, cannot be ticked.
 
 ## Considered Options
 

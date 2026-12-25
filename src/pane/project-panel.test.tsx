@@ -221,6 +221,25 @@ describe('the checkboxes of the text', () => {
     expect(fold?.disabled).toBe(true);
   });
 
+  it('are ticked beside those another plugin draws in a block of code, which are only read', async () => {
+    const query = `<div class="block-language-dataview"><ul>${boxDrawn('', ' ', 'Elsewhere')}</ul></div>\n`;
+    await opened(PEEKED, { [LABELS]: TASKS.replace('- [ ] Print', `${query}- [ ] Print`) });
+    expect(panelOf('Labels').getAllByRole<HTMLInputElement>('checkbox')[0]?.disabled).toBe(true);
+    await click(box('Print'));
+    expect(files.contents[LABELS]).toContain('- [x] Print');
+    expect(panelOf('Labels').queryByRole('alert')).toBeNull();
+  });
+
+  it('are left as they are when a field another plugin draws in the text changes', async () => {
+    const field = '<input type="text" aria-label="Rating">';
+    await opened(PEEKED, { [LABELS]: `${TASKS}${field}\n` });
+    await act(
+      async () => void fireEvent.change(panelOf('Labels').getByLabelText('Rating'), { target: { value: '4' } }),
+    );
+    expect([box('Print').checked, box('Cut').checked]).toEqual([false, true]);
+    expect(panelOf('Labels').queryByRole('alert')).toBeNull();
+  });
+
   it('go back to what the note has when it changed meanwhile, and the panel says so', async () => {
     await opened(PEEKED, { [LABELS]: TASKS });
     const changed = TASKS.replace('- [ ] Print', '- [ ] Buy paper\n- [ ] Print');

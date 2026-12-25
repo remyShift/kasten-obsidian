@@ -14,11 +14,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect, type Browser, type Page } from '@playwright/test';
-import type { App, Command } from 'obsidian';
+import type { App, Command, Plugin } from 'obsidian';
 
 /** Parts of Obsidian outside its public API, which only these specs use. */
 type DrivenApp = App & {
   plugins: {
+    plugins: Record<string, Plugin | undefined>;
     setEnable: (enabled: boolean) => Promise<void>;
     loadManifests: () => Promise<void>;
     enablePluginAndSave: (id: string) => Promise<boolean>;

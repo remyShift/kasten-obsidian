@@ -56,7 +56,10 @@ function useDrawnText(
     makeReady();
     late.observe(element, { childList: true, subtree: true });
     element.classList.add('note-prose');
-    element.addEventListener('change', ({ target }) => ticked(element, target as HTMLInputElement));
+    element.addEventListener('change', ({ target }) => {
+      const box = boxesIn(element).find((one) => one === target);
+      if (box) ticked(element, box);
+    });
     if (place.current) replaceText(place.current, element);
     return () => {
       isClosed = true;

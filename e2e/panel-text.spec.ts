@@ -110,6 +110,30 @@ test('a box added in Obsidian is ticked too, and those after it stay the right o
   await page.screenshot({ path: join(CAPTURES, 'panel-boxes.png') });
 });
 
+test('the boxes another plugin draws in a block of code are only read, and those of the note still ticked', async () => {
+  await page.evaluate(() => {
+    const kasten = app.plugins.plugins.kasten!;
+    kasten.registerMarkdownCodeBlockProcessor('tasks-elsewhere', (_, element) => {
+      const line = element.createEl('ul').createEl('li', { cls: 'task-list-item', attr: { 'data-task': '' } });
+      line.createEl('input', { cls: 'task-list-item-checkbox', type: 'checkbox' });
+      line.appendText('Elsewhere');
+    });
+  });
+  const block = '```tasks-elsewhere\n```\n\n';
+  await changeOutside('- [ ] Measure', `${block}- [ ] Measure`);
+  await becomes('- [ ] Measure', `${block}- [ ] Measure`);
+  await expect(panel().getByText('Elsewhere')).toBeVisible();
+  await expect(panel().locator('.block-language-tasks-elsewhere input')).toBeDisabled();
+  await box('Measure').click();
+  await becomes('- [ ] Measure', '- [x] Measure');
+  await expect(panel().getByRole('alert')).toHaveCount(0);
+  await box('Measure').click();
+  await becomes('- [x] Measure', '- [ ] Measure');
+  await changeOutside(block, '');
+  await becomes(block, '');
+  await expect(panel().getByText('Elsewhere')).toHaveCount(0);
+});
+
 test('the text is edited in the panel with the colours of its markdown, and saved by its key', async () => {
   await edit();
   await expect(editor()).toBeFocused();
