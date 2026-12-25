@@ -70,8 +70,8 @@ describe('the settings of the vault', () => {
     expect(store.settings).toMatchObject({ dailyFolder: '', dailyFormat: '' });
   });
 
-  it.each(['MMMM YYYY', 'DD', 'dddd', 'MM-DD', '[Journal]', '../DD-MM-YYYY', '[.hidden]/DD-MM-YYYY'])(
-    'refuse %s, which does not give each day a note the vault shows',
+  it.each(['MMMM YYYY', 'DD', 'dddd', 'MM-DD', 'YYYY/MM/DD', '[Journal]', '../DD-MM-YYYY', '[.hidden]/DD-MM-YYYY'])(
+    'refuse %s, whose note does not tell its day from the others, or is not shown',
     (format) => {
       expect(typeIn(en.dailyFormat, format)).toBe(en.notADailyFormat(format));
       expect(store.settings.dailyFormat).toBe('');

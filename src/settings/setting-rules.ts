@@ -109,12 +109,13 @@ export function dateFormatFrom(value: unknown): string {
   return format;
 }
 
-/** Empty when there is none. Each day needs a note of its own, where the vault shows it. */
+/** Empty when there is none. Kasten dates a daily by its name alone, wherever it is: the name has to hold the whole day. */
 export function dailyFormatFrom(value: unknown): string {
   const format = textOf(value);
-  const path = formatDate(ONE_DAY, format);
-  const comesBack = DAYS_AFTER.some((day) => formatDate(day, format) === path);
-  if (format && (comesBack || !vaultSegments(path)))
+  const nameFormat = format.split('/').at(-1) ?? '';
+  const name = formatDate(ONE_DAY, nameFormat);
+  const comesBack = DAYS_AFTER.some((day) => formatDate(day, nameFormat) === name);
+  if (format && (comesBack || !vaultSegments(formatDate(ONE_DAY, format))))
     throw new RefusedSetting((messages) => messages.notADailyFormat(format));
   return format;
 }

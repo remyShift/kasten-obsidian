@@ -52,7 +52,7 @@ test('the vault gets a language and a path for its daily notes, and the names in
 
   const format = field(settings, 'Format of the daily notes');
   await format.locator('input').fill('MMMM YYYY');
-  await expect(format).toContainText('does not give each day a note');
+  await expect(format).toContainText('has to say the day, the month and the year');
   await format.locator('input').fill('YYYY/MMMM/DD-MM-YYYY');
   await expect(() =>
     expect(JSON.parse(saved())).toMatchObject({ vaultLanguage: 'fr', dailyFormat: 'YYYY/MMMM/DD-MM-YYYY' }),

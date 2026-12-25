@@ -147,7 +147,7 @@ export const en: typeof fr = {
   oneLetter: 'One letter only.',
   notADateFormat: (format) => `“${format}” is not a date format, such as DD-MM-YYYY.`,
   notADailyFormat: (format) =>
-    `“${format}” does not give each day a note in the vault. For example: YYYY/MMMM/DD-MM-YYYY.`,
+    `“${format}”: the name of the note, after the last “/”, has to say the day, the month and the year, as in YYYY/MMMM/DD-MM-YYYY.`,
   noSuchFolder: (folder) => `The vault has no folder “${folder}”.`,
   noSuchNote: (path) => `The vault has no note “${path}”.`,
   notAChoice: 'There is no such choice.',
