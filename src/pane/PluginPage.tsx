@@ -32,8 +32,8 @@ export function PluginPage({ place: { id }, index, language, ...open }: PluginPa
       <MissingPage name={pluginNames[id]} message={message} instead={{ href: SETTINGS_HREF, label: chooseFolder }} />
     );
   }
-  // Its folder, its note, its name and its language are read once, when it is mounted.
-  const key = JSON.stringify([plugin, language]);
+  // Its folder, its note, its name and its language are read once, when it is mounted. The vault's language names the note.
+  const key = JSON.stringify([plugin, language, index.settings.locale]);
   return <MountedPage key={key} {...{ id, plugin, index, language, ...open }} />;
 }
 

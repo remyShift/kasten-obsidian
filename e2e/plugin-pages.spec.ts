@@ -231,6 +231,20 @@ test('a link of a slot opens its note', async () => {
   await expect(slot(/^Teach, Monday/)).toBeVisible();
 });
 
+test("the open timetable follows the vault's language to the note named in it", async () => {
+  const inFrench = TIMETABLE.replace('Timetable.md', 'Emploi du temps.md');
+  writeFileSync(join(obsidian.vaultDir, inFrench), WEEK.replace('Write', 'Lire'));
+  await tab('Timetable').click();
+  await expect(slot(/^Teach, Monday/)).toBeVisible();
+  const settings = await openSettings(page);
+  const language = field(settings, 'Language of the vault').getByRole('combobox');
+  await language.selectOption('fr');
+  await expect(slot(/^Lire, Monday/)).toBeVisible();
+  await language.selectOption('obsidian');
+  await expect(slot(/^Teach, Monday/)).toBeVisible();
+  await settings.close();
+});
+
 test('the timetable works in a window of its own', async () => {
   const opened = page.context().waitForEvent('page');
   await page.evaluate(() => {
