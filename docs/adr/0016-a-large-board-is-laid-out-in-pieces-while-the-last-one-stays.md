@@ -16,7 +16,7 @@ Kasten measures the board with the observer of the window it was first drawn in.
 - **`requestIdleCallback`:** rejected. Obsidian is seldom idle while someone types, and the board would wait for as long.
 - **An empty page with the message:** rejected. Walking through a large folder would blink at each note.
 - **A digest of the notes and links, as the site's cache:** rejected. It needs `node:crypto`, one more module than the plugin takes (0009).
-- **A large board updated only when the tab comes back in sight:** kept in reserve, had a note modified held the thread for more than 14 ms. It holds it for 16 in the container, a quarter slower than the machine the 14 are for: some 13 are expected there, and are still to be measured.
+- **A large board updated only when the tab comes back in sight:** kept in reserve, had a note modified held the thread for more than 14 ms. It holds it for 12 on the machine the 14 are for, and for 16 in the container, which is a quarter slower.
 
 ## Consequences
 
