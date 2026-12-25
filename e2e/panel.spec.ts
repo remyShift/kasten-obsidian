@@ -278,7 +278,7 @@ test('changes not saved yet are asked about before a link, the ribbon or a comma
     () => pane.getByRole('link', { name: 'The desk' }).click(),
     () => panel.getByRole('link', { name: /^Open the card/ }).click(),
     () => closePanel(),
-    () => page.getByLabel('Open the desk').first().click(),
+    () => page.getByLabel('Open the home page').first().click(),
     () => page.evaluate(() => void app.commands.executeCommandById('kasten:open-projects')),
   ];
   for (const way of ways) {

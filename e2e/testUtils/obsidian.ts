@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect, type Browser, type Page } from '@playwright/test';
-import type { App, Command, Plugin } from 'obsidian';
+import type { App, Command, Hotkey, Plugin } from 'obsidian';
 
 /** Parts of Obsidian outside its public API, which only these specs use. */
 type DrivenApp = App & {
@@ -27,6 +27,7 @@ type DrivenApp = App & {
   };
   commands: { executeCommandById: (id: string) => boolean; commands: Record<string, Command> };
   setting: { open: () => void; openTabById: (id: string) => void };
+  hotkeyManager: { setHotkeys: (id: string, hotkeys: Hotkey[]) => void; bake: () => void };
   changeTheme: (theme: 'obsidian' | 'moonstone') => void;
 };
 

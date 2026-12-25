@@ -15,7 +15,7 @@ export const fr = {
   excludedEmpty: "Aucun. Le dossier des modèles d'Obsidian est déjà laissé de côté.",
   addExcluded: 'Exclure un dossier',
   shelves: 'Étagères',
-  shelvesEmpty: 'Aucune. Une étagère montre sur le bureau les notes rangées directement dans un dossier.',
+  shelvesEmpty: "Aucune. Une étagère montre sur l'accueil les notes rangées directement dans un dossier.",
   addShelf: 'Ajouter une étagère',
   pinned: 'Onglets épinglés',
   pinnedEmpty: 'Aucun. Un dossier épinglé a son propre onglet dans Kasten, après les autres.',
@@ -44,7 +44,7 @@ export const fr = {
     "Leur chemin dans ce dossier, sous-dossiers compris. Vide : celui réglé dans Obsidian. S'il est différent, la commande d'Obsidian ne trouvera pas les notes créées ici.",
   captureFolder: 'Dossier des captures',
   captureFolderHint:
-    "Où vont les nouvelles fiches et les brouillons de l'archiviste que tu classes. Vide : le dossier des nouvelles notes d'Obsidian.",
+    "Où vont les nouvelles fiches et les brouillons de l'assistant que tu classes. Vide : le dossier des nouvelles notes d'Obsidian.",
   captureFolderExample: 'Inbox',
   captureTemplate: 'Modèle de capture',
   captureTemplateHint:
@@ -98,12 +98,12 @@ export const fr = {
   activity: "L'activité",
   gitCommand: 'Programme de git',
   gitCommandHint:
-    "Le chemin complet de « git », comme le donne « which git » dans un terminal, pour un vault gardé dans un dépôt. La fiche de prêt et les registres comptent alors d'après son historique, que git lit sans rien y écrire quand tu ouvres ces pages ou que tu reviens dans Kasten ou Obsidian. Ce réglage reste sur cet ordinateur. Vide : les dates des fichiers, et rien n'est lancé.",
+    "Le chemin complet de « git », comme le donne « which git » dans un terminal, pour un vault gardé dans un dépôt. La fiche de prêt et les statistiques comptent alors d'après son historique, que git lit sans rien y écrire quand tu ouvres ces pages ou que tu reviens dans Kasten ou Obsidian. Ce réglage reste sur cet ordinateur. Vide : les dates des fichiers, et rien n'est lancé.",
   gitCommandExample: '/usr/bin/git',
-  archivist: "L'archiviste",
+  archivist: "L'assistant",
   archivistHere: 'Ces réglages restent sur cet ordinateur',
   archivistHereHint:
-    "Ils ne sont ni dans le vault ni dans le fichier du plugin : une synchronisation ne les emporte pas, et personne ne peut y glisser un programme à lancer. Tant que rien n'est rempli, l'archiviste cherche dans tes notes sans rien lancer ni envoyer.",
+    "Ils ne sont ni dans le vault ni dans le fichier du plugin : une synchronisation ne les emporte pas, et personne ne peut y glisser un programme à lancer. Tant que rien n'est rempli, l'assistant cherche dans tes notes sans rien lancer ni envoyer.",
   defaultMode: 'Qui répond',
   defaultModeHint: "Le choix proposé d'abord. Si celui-ci n'est pas réglé, c'est la recherche seule.",
   archivistModes: {

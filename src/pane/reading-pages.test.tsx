@@ -306,7 +306,7 @@ describe('a pinned tab', () => {
     await act(() => liveIndex.rebuild());
     expect(currentTabs()).toEqual([]);
     expect(drawn().getByRole('alert').textContent).toBe('This folder no longer has a tab of its own.');
-    fireEvent.click(drawn().getByRole('link', { name: 'See it in the drawer' }));
+    fireEvent.click(drawn().getByRole('link', { name: 'See it in the folders' }));
     expect(openPage).toHaveBeenLastCalledWith(drawerOn('Work/Site'), expect.anything());
   });
 });

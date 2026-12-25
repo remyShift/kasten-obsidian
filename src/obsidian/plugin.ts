@@ -10,7 +10,9 @@ import { todaysDaily } from '../daily/todays-daily';
 import { LiveIndex } from '../live-index/live-index';
 import type { VaultEvent } from '../live-index/vault-notes';
 import { paneMessagesFor } from '../pane/messages';
-import { ASK, corkboardOn, DESK, pageFrom, pluginOn, PROJECTS, samePage, type Page } from '../pane/pages';
+import { withMostCited } from '../pane/most-cited';
+import { followPinnedTabs, pageCommands, type PageCommand } from '../pane/page-commands';
+import { corkboardOn, DESK, pageFrom, pluginOn, samePage, type Page } from '../pane/pages';
 import { teachDatesOf } from '../settings/date-locale';
 import { PLUGIN_IDS, pluginsOf } from '../settings/plugin-choices';
 import { SettingsStore } from '../settings/settings-store';
@@ -157,6 +159,7 @@ export default class KastenPlugin extends Plugin {
 
   private addCommands() {
     const { liveIndex, messages, store } = this;
+    this.addPageCommands();
     for (const id of PLUGIN_IDS)
       this.addCommand({
         id: `open-${id}`,
@@ -168,9 +171,6 @@ export default class KastenPlugin extends Plugin {
           return isSetUp;
         },
       });
-    this.addCommand({ id: 'open-desk', name: messages.openDesk, callback: () => void this.openTab(DESK) });
-    this.addCommand({ id: 'open-projects', name: messages.openProjects, callback: () => void this.openTab(PROJECTS) });
-    this.addCommand({ id: 'ask-archivist', name: messages.askArchivist, callback: () => void this.openTab(ASK) });
     this.addCommand({ id: 'new-card', name: messages.writeCard, callback: () => void this.writeCard() });
     this.addCommand({
       id: 'show-on-corkboard',
@@ -186,6 +186,16 @@ export default class KastenPlugin extends Plugin {
       name: messages.rebuildIndex,
       callback: () => void liveIndex.rebuild(),
     });
+  }
+
+  /** One for each page and each pinned tab, whether its tab is hidden or not (docs/adr/0027). */
+  private addPageCommands() {
+    const { liveIndex, messages, store } = this;
+    const add = ({ id, name, page }: PageCommand) =>
+      void this.addCommand({ id, name, callback: () => void this.openTab(page) });
+    for (const command of pageCommands(messages)) add(command);
+    const commands = { add, remove: (id: string) => this.removeCommand(id) };
+    this.register(followPinnedTabs({ liveIndex, ownSettings: () => store.settings, messages, commands }));
   }
 
   /**
@@ -272,8 +282,9 @@ export default class KastenPlugin extends Plugin {
   }
 
   /** In the tab already on this page, else in the first one there is, whose Back then returns to what it showed. */
-  private async openTab(page: Page) {
+  private async openTab(asked: Page) {
     const { workspace } = this.app;
+    const page = withMostCited(asked, this.liveIndex.getSnapshot().index);
     const leaves = workspace.getLeavesOfType(VIEW_TYPE);
     const showing = leaves.find((leaf) => samePage(pageFrom(leaf.getViewState().state), page));
     const leaf = showing ?? leaves[0] ?? workspace.getLeaf('tab');

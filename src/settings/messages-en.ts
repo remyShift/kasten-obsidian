@@ -12,7 +12,7 @@ export const en: typeof fr = {
   excludedEmpty: "None. Obsidian's templates folder is already left out.",
   addExcluded: 'Exclude a folder',
   shelves: 'Shelves',
-  shelvesEmpty: 'None. A shelf shows on the desk the notes filed directly in a folder.',
+  shelvesEmpty: 'None. A shelf shows on the home page the notes filed directly in a folder.',
   addShelf: 'Add a shelf',
   pinned: 'Pinned tabs',
   pinnedEmpty: 'None. A pinned folder has a tab of its own in Kasten, after the others.',
@@ -37,7 +37,7 @@ export const en: typeof fr = {
   dailyFormatHint:
     "Their path in this folder, subfolders included. Empty: the one set in Obsidian. When it is another, Obsidian's own command does not find the notes created here.",
   captureFolder: 'Captures folder',
-  captureFolderHint: "Where new cards go, and the archivist's drafts you file. Empty: Obsidian's folder for new notes.",
+  captureFolderHint: "Where new cards go, and the assistant's drafts you file. Empty: Obsidian's folder for new notes.",
   captureFolderExample: 'Inbox',
   captureTemplate: 'Capture template',
   captureTemplateHint:
@@ -92,12 +92,12 @@ export const en: typeof fr = {
   activity: 'Activity',
   gitCommand: "Git's program",
   gitCommandHint:
-    'The whole path of “git”, as “which git” gives it in a terminal, for a vault kept in a repository. The loan card and the registers then count from its history, which git reads without writing anything when you open these pages or come back to Kasten or Obsidian. This setting stays on this computer. Empty: the dates of the files, and nothing is started.',
+    'The whole path of “git”, as “which git” gives it in a terminal, for a vault kept in a repository. The loan card and the statistics then count from its history, which git reads without writing anything when you open these pages or come back to Kasten or Obsidian. This setting stays on this computer. Empty: the dates of the files, and nothing is started.',
   gitCommandExample: '/usr/bin/git',
-  archivist: 'The archivist',
+  archivist: 'The assistant',
   archivistHere: 'These settings stay on this computer',
   archivistHereHint:
-    "They are neither in the vault nor in the plugin's file: no sync carries them, and nobody can slip in a program to run. As long as nothing is filled in, the archivist searches your notes without running or sending anything.",
+    "They are neither in the vault nor in the plugin's file: no sync carries them, and nobody can slip in a program to run. As long as nothing is filled in, the assistant searches your notes without running or sending anything.",
   defaultMode: 'Who answers',
   defaultModeHint: 'The choice offered first. When it is not set up, it is the search alone.',
   archivistModes: { search: 'Search only', local: 'Local model', claude: 'Claude' },
