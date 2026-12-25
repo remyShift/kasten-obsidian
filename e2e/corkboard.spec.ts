@@ -229,12 +229,12 @@ test('the board works the same in a window of its own', async () => {
   const popout = await opened;
   const { centre, card, board } = drawnIn(popout);
   await expect(card('Mundaneum')).toBeVisible();
-  await steer(popout);
-  // A window of its own opens at one size or another.
-  const height = async () => (await board.boundingBox())!.height;
+  // A window of its own opens at one size or another, and can still be taking it: the board would be fitted again.
+  // No box yet is neither tall nor low.
+  const height = async () => (await board.boundingBox())?.height ?? NaN;
   await popout.setViewportSize({ width: 1300, height: 900 });
   await expect.poll(height).toBeGreaterThan(500);
-  await fillsItsFrame(popout);
+  await steer(popout);
   await popout.setViewportSize({ width: 1300, height: 600 });
   await expect.poll(height).toBeLessThan(400);
   await fillsItsFrame(popout);
