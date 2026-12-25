@@ -168,11 +168,11 @@ test('the desk behind another tab is worked out again only once it is in sight',
 });
 
 test('the tabs go from the desk to the projects, and Back and Forward follow', async () => {
-  await expect(tab('The desk')).toHaveAttribute('aria-current', 'page');
-  await tab('The projects').click();
+  await expect(tab('Home')).toHaveAttribute('aria-current', 'page');
+  await tab('Projects').click();
   await expect(project('Reading list')).toContainText('2 tasks');
   await expect(project('Exhibition')).toContainText('0 tasks');
-  await tab('The projects').click();
+  await tab('Projects').click();
   await goBack();
   await expect(card('MOST CITED')).toBeVisible();
   await command('app:go-forward');
@@ -584,9 +584,9 @@ test("the pane keeps its style in a window of its own, and follows Obsidian's se
   await expect(desk).toHaveCSS('background-color', 'rgb(230, 223, 209)');
   await expect(popout.locator('.kasten-host').getByText('MOST CITED')).toBeVisible();
 
-  await popout.locator('.kasten-host').getByRole('link', { name: 'The projects' }).click();
-  await expect(desk.getByRole('heading', { name: 'The projects' })).toBeVisible();
-  await popout.locator('.kasten-host').getByRole('link', { name: 'The desk' }).click();
+  await popout.locator('.kasten-host').getByRole('link', { name: 'Projects' }).click();
+  await expect(desk.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
+  await popout.locator('.kasten-host').getByRole('link', { name: 'Home' }).click();
   await expect(desk.getByText('MOST CITED')).toBeVisible();
 
   const turnOnAgain = turnDailyNotesOff();
@@ -617,7 +617,7 @@ test('the desk, its settings and its dates speak French when Obsidian does', asy
   await restart(obsidian);
   await page.evaluate(() => app.commands.executeCommandById('kasten:open-desk'));
   await expect(card('LES PLUS CITÉES')).toBeVisible();
-  await expect(tab('Les projets')).toBeVisible();
+  await expect(tab('Projets')).toBeVisible();
   const month = new Intl.DateTimeFormat('fr', { month: 'long', year: 'numeric' }).format(TODAY);
   await expect(card('FICHE DE PRÊT').getByTitle(`en ${month}`)).toBeVisible();
   await page.screenshot({ path: join(CAPTURES, 'french.png') });

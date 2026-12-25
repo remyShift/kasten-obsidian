@@ -114,11 +114,7 @@ describe('the page of the archivist', () => {
     await opened(ARCHIVIST);
     const tabs = within(drawn().getByRole('navigation', { name: 'Sections' })).getAllByRole('link');
     const labels = tabs.map((tab) => tab.textContent);
-    expect(labels.slice(labels.indexOf('The archivist') - 1).slice(0, 3)).toEqual([
-      'The projects',
-      'The archivist',
-      'The registers',
-    ]);
+    expect(labels.slice(labels.indexOf('Assistant') - 1).slice(0, 3)).toEqual(['Projects', 'Assistant', 'Statistics']);
     expect(drawn().getByRole('link', { current: 'page' }).getAttribute('href')).toBe(pageHref(ARCHIVIST));
   });
 

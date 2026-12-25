@@ -105,7 +105,7 @@ async function measureRegisters(page: Page): Promise<void> {
       .getLeavesOfType('kasten-desk')[0]!
       .setViewState({ type: 'kasten-desk', state: { page: 'registers' }, active: true }),
   );
-  await page.locator('.kasten-host').getByRole('heading', { name: 'The registers' }).waitFor();
+  await page.locator('.kasten-host').getByRole('heading', { name: 'Statistics' }).waitFor();
   await page.waitForTimeout(ROUND_MS);
   await measured(page);
   await repeat(page, (round) =>

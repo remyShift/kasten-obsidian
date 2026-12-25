@@ -275,7 +275,7 @@ test('changes not saved yet are asked about before a link, the ribbon or a comma
   const ways = [
     () => pane.getByRole('link', { name: 'Timeline' }).click(),
     () => pane.getByRole('link', { name: `Details of ${ILLUSTRATED}` }).click(),
-    () => pane.getByRole('link', { name: 'The desk' }).click(),
+    () => pane.getByRole('link', { name: 'Home' }).click(),
     () => panel.getByRole('link', { name: /^Open the card/ }).click(),
     () => closePanel(),
     () => page.getByLabel('Open the home page').first().click(),

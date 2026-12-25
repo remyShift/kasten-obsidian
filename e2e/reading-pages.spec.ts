@@ -42,7 +42,7 @@ const tabState = () => page.evaluate(() => app.workspace.getLeavesOfType('kasten
 const capture = (name: string) => page.screenshot({ path: join(CAPTURES, `${name}.png`) });
 
 test('the drawer goes down the folders, opens a note, and Back goes all the way up', async () => {
-  await pane().getByRole('link', { name: 'The drawer' }).click();
+  await pane().getByRole('link', { name: 'Folders' }).click();
   await expect.poll(tabState).toEqual({ page: 'drawer', folder: '' });
   await expect(pane().getByRole('link', { name: 'Welcome' })).toBeVisible();
   await capture('drawer-root');
@@ -89,7 +89,7 @@ test('a folder that left the vault says so, and leads back to the whole vault', 
 });
 
 test('the registers count the vault, stamp the days notes were created, and follow the vault', async () => {
-  await pane().getByRole('link', { name: 'The registers' }).click();
+  await pane().getByRole('link', { name: 'Statistics' }).click();
   await expect.poll(tabState).toEqual({ page: 'registers' });
   const notes = pane().getByRole('group', { name: 'Cards', exact: true });
   const before = await page.evaluate(
@@ -112,17 +112,17 @@ test('both fit a narrow pane, and the dark theme', async () => {
   const scroller = pane().locator('.kasten-scroll');
   const overflow = () => scroller.evaluate((node) => node.scrollWidth - node.clientWidth);
   await expect.poll(overflow).toBe(0);
-  await pane().getByRole('link', { name: 'The desk' }).click();
+  await pane().getByRole('link', { name: 'Home' }).click();
   await expect.poll(tabState).toEqual({ page: 'desk' });
   await page.evaluate(() =>
     app.workspace
       .getLeavesOfType('kasten-desk')[0]!
       .setViewState({ type: 'kasten-desk', state: { page: 'registers' }, active: true }),
   );
-  const tab = pane().getByRole('link', { name: 'The registers' });
+  const tab = pane().getByRole('link', { name: 'Statistics' });
   await expect(tab, 'the tab of the page is in sight').toBeInViewport({ ratio: 0.9 });
   await capture('registers-narrow');
-  await pane().getByRole('link', { name: 'The drawer' }).click();
+  await pane().getByRole('link', { name: 'Folders' }).click();
   await drawers()
     .getByRole('link', { name: /Projects/ })
     .click();
@@ -131,8 +131,8 @@ test('both fit a narrow pane, and the dark theme', async () => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await page.evaluate(() => app.changeTheme('obsidian'));
   await expect(pane().locator('.kasten-page')).toHaveCSS('background-color', 'rgb(40, 42, 54)');
-  await pane().getByRole('link', { name: 'The registers' }).click();
-  await expect(pane().getByRole('heading', { level: 1, name: 'The registers' })).toBeVisible();
+  await pane().getByRole('link', { name: 'Statistics' }).click();
+  await expect(pane().getByRole('heading', { level: 1, name: 'Statistics' })).toBeVisible();
   await capture('registers-dark');
 });
 

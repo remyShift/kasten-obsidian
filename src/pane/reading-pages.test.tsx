@@ -139,19 +139,12 @@ describe('a new card', () => {
 describe('the tabs of the pane', () => {
   it("are the site's, in its order, without what Obsidian already has", async () => {
     await opened(DESK);
-    expect(tabsShown()).toEqual([
-      'The desk',
-      'The drawer',
-      'The corkboard',
-      'The projects',
-      'The archivist',
-      'The registers',
-    ]);
+    expect(tabsShown()).toEqual(['Home', 'Folders', 'Graph', 'Projects', 'Assistant', 'Statistics']);
   });
 
   it.each<[string, Page]>([
-    ['The drawer', drawerOn('')],
-    ['The registers', REGISTERS],
+    ['Folders', drawerOn('')],
+    ['Statistics', REGISTERS],
   ])('open the page they name: %s', async (name, page) => {
     await opened(DESK);
     fireEvent.click(drawn().getByRole('link', { name }));
@@ -163,15 +156,13 @@ describe('the tabs of the pane', () => {
   it('follow the order of the settings, pinned ones among them, then come those it does not name', async () => {
     const pinned = [{ folder: 'Work', label: 'At work' }];
     await opened(DESK, { own: { pinned, tabs: { order: ['pinned:Work', 'plugin:gone', 'projects'], hidden: [] } } });
-    expect(tabsShown()).toEqual([
-      ...['At work', 'The projects', 'The desk', 'The drawer', 'The corkboard', 'The archivist', 'The registers'],
-    ]);
+    expect(tabsShown()).toEqual(['At work', 'Projects', 'Home', 'Folders', 'Graph', 'Assistant', 'Statistics']);
   });
 
   it('leave out those the settings hide, whose pages open all the same', async () => {
     const own = { tabs: { order: [], hidden: ['registers', 'corkboard', 'archivist', 'projects'] } };
     await opened(REGISTERS, { own });
-    expect(tabsShown()).toEqual(['The desk', 'The drawer']);
+    expect(tabsShown()).toEqual(['Home', 'Folders']);
     expect(drawn().getByRole('group', { name: 'Days with new cards' })).toBeTruthy();
   });
 
@@ -206,9 +197,9 @@ describe('the language of the pane', () => {
     expect(drawn().getByText('DAILY · 12/16/2026')).toBeTruthy();
     act(() => pane.speak('fr'));
     expect(drawn().getByText('DAILY · 16/12/2026')).toBeTruthy();
-    expect(tabsShown()).toEqual(['Le bureau', 'Le tiroir', 'Les projets', "L'archiviste", 'Les registres']);
+    expect(tabsShown()).toEqual(['Accueil', 'Dossiers', 'Projets', 'Assistant', 'Statistiques']);
     act(() => pane.speak('en'));
-    expect(tabsShown()[0]).toBe('The desk');
+    expect(tabsShown()[0]).toBe('Home');
   });
 
   it('leaves what is being typed as it was', async () => {
@@ -262,7 +253,7 @@ describe('a pinned tab', () => {
   it('comes after the pages of Kasten, in the order of the settings, and opens its folder', async () => {
     await opened(DESK, { own: { pinned } });
     const names = tabs().map((tab) => tab.textContent);
-    expect(names.slice(names.indexOf('The registers'))).toEqual(['The registers', 'At work', 'Nothing yet']);
+    expect(names.slice(names.indexOf('Statistics'))).toEqual(['Statistics', 'At work', 'Nothing yet']);
     fireEvent.click(drawn().getByRole('link', { name: 'At work' }));
     expect(openPage).toHaveBeenCalledExactlyOnceWith(pinnedOn('Work'), expect.anything());
   });
@@ -423,7 +414,7 @@ describe('the registers', () => {
 
   it('speak French', async () => {
     await opened(REGISTERS, { language: 'fr' });
-    expect(drawn().getByRole('heading', { level: 1, name: 'Les registres' })).toBeTruthy();
+    expect(drawn().getByRole('heading', { level: 1, name: 'Statistiques' })).toBeTruthy();
     expect(region(/LES FICHES CRÉÉES DEPUIS LE/).getByTitle(/: 3 nouvelles fiches$/)).toBeTruthy();
   });
 });

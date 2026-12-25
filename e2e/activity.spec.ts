@@ -54,7 +54,7 @@ const activeDays = () => pane().getByRole('group', { name: /Active days|Jours ac
 const comeBack = () => page.evaluate(() => window.dispatchEvent(new Event('focus')));
 
 test('the dates of the files count until git is named, and nothing is said of it', async () => {
-  await pane().getByRole('link', { name: 'The registers' }).click();
+  await pane().getByRole('link', { name: 'Statistics' }).click();
   await expect(pane().getByRole('group', { name: 'Days with new cards' })).toContainText('1');
   await expect(pane().getByRole('alert')).toHaveCount(0);
 });
@@ -73,14 +73,14 @@ test('the registers and the loan card count from the history once its program is
   await comeBack();
   await expect(activeDays()).toContainText('4');
   await page.screenshot({ path: join(CAPTURES, 'registers-git.png') });
-  await pane().getByRole('link', { name: 'The desk' }).click();
+  await pane().getByRole('link', { name: 'Home' }).click();
   const month = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(new Date(daysAgo(200)));
   await expect(pane().getByTitle(new RegExp(`created in ${month}$`))).not.toHaveText('');
   await page.screenshot({ path: join(CAPTURES, 'desk-git.png') });
 });
 
 test('a new commit counts when the user comes back', async () => {
-  await pane().getByRole('link', { name: 'The registers' }).click();
+  await pane().getByRole('link', { name: 'Statistics' }).click();
   await expect(activeDays()).toContainText('4');
   writeFileSync(join(vault, 'Welcome.md'), 'Changed.');
   commit('Welcome.md', daysAgo(3));
