@@ -23,6 +23,7 @@ export default defineConfig({
         'archivist.spec.ts',
         'dates.spec.ts',
         'tabs.spec.ts',
+        'commands.spec.ts',
         'vault-settings.spec.ts',
         'language.spec.ts',
         'dailies.spec.ts',

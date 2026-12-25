@@ -185,7 +185,7 @@ test.describe('a pinned tab', () => {
     pin([]);
     await expect(pane().getByRole('alert')).toHaveText('This folder no longer has a tab of its own.');
     await capture('pinned-gone');
-    await pane().getByRole('link', { name: 'See it in the drawer' }).click();
+    await pane().getByRole('link', { name: 'See it in the folders' }).click();
     await expect(path()).toHaveText('Projects › Exhibition');
   });
 });

@@ -70,9 +70,9 @@ test("today's daily is still named after Obsidian's month", async () => {
 });
 
 test('the commands follow once Obsidian has started again', async () => {
-  expect(await commandName()).toContain('Open the desk');
+  expect(await commandName()).toContain('Open the home page');
   await restartOnceSaved(obsidian, 'kasten-desk');
-  expect(await commandName()).toContain('Ouvrir le bureau');
+  expect(await commandName()).toContain("Ouvrir l'accueil");
   await expect(pane().getByText('SUR LA PILE')).toBeVisible();
 });
 

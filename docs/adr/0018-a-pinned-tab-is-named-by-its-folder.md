@@ -1,6 +1,6 @@
 # A pinned tab is named by its folder
 
-> Since 0021, the settings order and hide the tabs, and the pinned ones are there before the vault is read.
+> Since 0021, the settings order and hide the tabs, and the pinned ones are there before the vault is read. Since 0027, each has a command, which follows the settings.
 
 A folder pinned in the settings gets a tab of its own, as on the site (Kasten's ADR 0012 and 0031): a drawer of that folder, which goes down its subfolders and never above it. It draws Kasten's `PinnedFolder` (its ADR 0045), writes nothing, and follows the index while it is in sight, like the drawers (0017).
 

@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from 'react';
-import { defaultCentre } from '@/features/corkboard/corkboard-data';
 import type { NoteEditingAccess } from '@/authoring/vault-access';
 import { I18nProvider } from '@/shared/i18n/I18nProvider';
 import type { FilledIndex, IndexSnapshot, LiveIndex, UnreadNote } from '../live-index/live-index';
@@ -13,8 +12,9 @@ import { DeskPage } from './DeskPage';
 import { DrawerPage } from './DrawerPage';
 import { followLinks, type LinkTargets } from './links';
 import { paneMessagesFor, type PaneMessages } from './messages';
+import { withMostCited } from './most-cited';
 import type { CardDialog } from './NewCard';
-import { corkboardOn, pluginOn, type Page } from './pages';
+import { pluginOn, type Page } from './pages';
 import { PaneHeader } from './PaneHeader';
 import { PinnedTabPage } from './PinnedTabPage';
 import { PluginPage } from './PluginPage';
@@ -62,7 +62,7 @@ export function Pane(props: ShownPaneProps) {
   const messages = paneMessagesFor(language);
   const follow = followLinks({
     ...props,
-    openPage: (next, event) => props.openPage(index ? withCentre(next, index) : next, event),
+    openPage: (next, event) => props.openPage(withMostCited(next, index), event),
   });
   return (
     <I18nProvider language={language}>
@@ -84,16 +84,6 @@ export function Pane(props: ShownPaneProps) {
       </div>
     </I18nProvider>
   );
-}
-
-/**
- * The tab of the corkboard names no note: the most cited one is looked for at the click, then kept in the tab's state,
- * so that Back finds the same board, whatever is cited most by then.
- */
-function withCentre(page: Page, { db }: FilledIndex): Page {
-  if (page.page !== 'corkboard' || page.centre) return page;
-  const centre = defaultCentre(db);
-  return centre ? corkboardOn(centre) : page;
 }
 
 /** Only the page shown is worked out. */
