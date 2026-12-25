@@ -13,9 +13,12 @@ const EDITOR_OF_OBSIDIAN = [
   ...['autocomplete', 'commands', 'language', 'state', 'view'].map((part) => `@codemirror/${part}`),
   ...['common', 'highlight', 'lr'].map((part) => `@lezer/${part}`),
 ];
-/** What the markdown language takes of the one of HTML, without a parser: a tag stays plain text. */
+/**
+ * What the markdown language takes of the one of HTML, without a parser: a tag stays plain text. An empty list is an
+ * extension that adds nothing, which it hands to CodeMirror to complete a tag.
+ */
 const NO_HTML = `
-  export const html = () => ({ support: [], language: {} });
+  export const html = () => Object.assign([], { support: [], language: {} });
   export const htmlCompletionSource = () => null;
 `;
 const YAML_READER = `

@@ -162,7 +162,7 @@ export const fr = {
   oneLetter: 'Une seule lettre.',
   notADateFormat: (format: string) => `« ${format} » n'est pas un format de date, comme DD-MM-YYYY.`,
   notADailyFormat: (format: string) =>
-    `« ${format} » : le nom de la note, après le dernier « / », doit dire le jour, le mois et l'année, sans l'heure, comme dans YYYY/MMMM/DD-MM-YYYY.`,
+    `« ${format} » : le nom de la note, après le dernier « / », doit dire le jour, le mois et l'année, comme dans YYYY/MMMM/DD-MM-YYYY. L'heure n'y va nulle part, dossiers compris.`,
   noSuchFolder: (folder: string) => `Le vault n'a pas de dossier « ${folder} ».`,
   noSuchNote: (path: string) => `Le vault n'a pas de note « ${path} ».`,
   notAChoice: "Ce choix n'existe pas.",
