@@ -47,12 +47,13 @@ const slot = (name: string | RegExp, window = page) => pane(window).getByRole('b
 const form = () => pane().getByRole('dialog');
 const field = (settings: Page, name: string) =>
   settings.locator('.setting-item').filter({ has: settings.getByText(name, { exact: true }) });
+const turn = (settings: Page, name: string) => field(settings, name).locator('.checkbox-container').click();
 const capture = (name: string) => page.screenshot({ path: join(CAPTURES, `${name}.png`) });
 /** A card unfolds in 300 ms. */
 const stillness = () => page.waitForTimeout(500);
 const openFile = () => page.evaluate(() => app.workspace.getActiveFile()?.path ?? null);
 
-test('a page has no tab and no command before it has a folder', async () => {
+test('a page has no tab and no command before it is turned on and has a folder', async () => {
   await expect(pane().getByText('ON THE PILE')).toBeVisible();
   await expect(tab('Tracking')).toHaveCount(0);
   const isOffered = await page.evaluate(() => app.commands.commands['kasten:open-tracking']?.checkCallback?.(true));
@@ -63,9 +64,13 @@ test('the settings give each its folder, typed letter by letter, and its tab com
   const settings = await openSettings(page);
   await settings.setViewportSize({ width: 900, height: 1000 });
   const folder = field(settings, 'Folder to track').locator('input');
+  await expect(folder).toBeHidden();
+  await turn(settings, 'Turn the tracking on');
   await folder.click();
   await folder.pressSequentially(OFFERS);
   await expect(folder).toHaveValue(OFFERS);
+  await turn(settings, 'Turn the timetable on');
+  await expect(tab('Timetable')).toHaveCount(0);
   await field(settings, 'Folder of the timetable').locator('input').fill(PLANNING);
   await expect(tab('Tracking')).toBeVisible();
   await expect(tab('Timetable')).toBeVisible();
@@ -279,10 +284,21 @@ test('both open again where they were, dark and in the language chosen', async (
   await expect(slot(/^Train, Lundi/i)).toBeVisible();
 });
 
+test('a page turned off says so and loses its tab, and is as it was once turned on again', async () => {
+  const settings = await openSettings(page);
+  await turn(settings, "Activer l'emploi du temps");
+  await expect(pane().getByRole('alert')).toHaveText("Cette page est éteinte, ou n'a pas de dossier.");
+  await expect(field(settings, "Dossier de l'emploi du temps")).toBeHidden();
+  await turn(settings, "Activer l'emploi du temps");
+  await expect(pane().getByRole('alert')).toHaveCount(0);
+  await expect(field(settings, "Dossier de l'emploi du temps").locator('input')).toHaveValue(PLANNING);
+  await settings.close();
+});
+
 test('a page whose folder was taken out of the settings says so', async () => {
   const settings = await openSettings(page);
   await field(settings, "Dossier de l'emploi du temps").locator('input').fill('');
-  await expect(pane().getByRole('alert')).toHaveText("Cette page n'a pas de dossier.");
+  await expect(pane().getByRole('alert')).toHaveText("Cette page est éteinte, ou n'a pas de dossier.");
   await capture('plugin-no-folder');
   await settings.close();
 });

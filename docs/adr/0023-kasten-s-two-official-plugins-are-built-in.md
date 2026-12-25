@@ -1,6 +1,6 @@
 # Kasten's two official plugins are built in
 
-Kasten's site has a marketplace: the user installs a plugin from a registry, and it runs in a sandboxed frame (its ADR 0031 and 0033). Two plugins are the owner's own: Tracking, which follows the notes of a folder from the day they arrive to their follow-ups, and Timetable, a typical week kept as a table in a note. The Obsidian plugin draws these two as pages of its tab. Each is off until its folder is chosen in the settings. It then has a header tab, `plugin:tracking` or `plugin:timetable`, moved and hidden with the others (0021), a command, and a page kept in the tab's state (0011). Without a folder it reads nothing and writes nothing, and a tab left on it says so.
+Kasten's site has a marketplace: the user installs a plugin from a registry, and it runs in a sandboxed frame (its ADR 0031 and 0033). Two plugins are the owner's own: Tracking, which follows the notes of a folder from the day they arrive to their follow-ups, and Timetable, a typical week kept as a table in a note. The Obsidian plugin draws these two as pages of its tab. Each has a switch in the settings, off at first, and a folder to choose once it is on. It then has a header tab, `plugin:tracking` or `plugin:timetable`, moved and hidden with the others (0021), a command, and a page kept in the tab's state (0011). Turned off or without a folder it reads nothing and writes nothing, and a tab left on it says so. Turning it off keeps its folder and its name.
 
 **The marketplace stays the site's.** Obsidian's developer policies forbid a plugin to install or update its own dependencies, and a plugin taken from a registry would be code nobody reviewed with this one. The two official ones are in `main.js`, and go through its review.
 
@@ -18,6 +18,7 @@ It goes from 642 to 714 KB. The two plugins weigh 55 of them, their stylesheet a
 
 ## Considered Options
 
+- **No switch, the folder alone turning a page on, as in 0.8.0:** given up, at the owner's request. Emptying a field does not read as turning something off, and loses what it held.
 - **Installing plugins from Kasten's registry, as the site does:** rejected, for the policy above.
 - **A plugin of Obsidian's for each:** rejected. Each would bring React and Kasten's stylesheet again, and its page would not be among the tabs.
 - **Publishing the two on npm:** rejected. Each version would need the owner's approval there, for packages nobody else takes.
@@ -29,6 +30,7 @@ It goes from 642 to 714 KB. The two plugins weigh 55 of them, their stylesheet a
 
 - The site's plugins and these two are the same sources, but not always the same version.
 - The note of the timetable, when the settings give it no name, is named in the language of the vault, not in the plugin's (0022, 0025). The names of the days in the table it creates are in the plugin's: it reads both languages.
+- 0.8.0 had no switch: a page was on once it had a folder. A file it wrote, which names a folder and no switch, still turns the page on.
 - A folder renamed in Obsidian is not followed, as for a drawer (0006).
 - Changing the language, the folder or the name of a page opens it again: a slot being typed is lost.
 - What the site's server checks of a request, its shape and its size, is held here by the types alone.

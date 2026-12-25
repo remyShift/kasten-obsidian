@@ -14,7 +14,7 @@ const fr = {
   openPlugin: { tracking: 'Ouvrir le suivi', timetable: "Ouvrir l'emploi du temps" } satisfies Record<PluginId, string>,
   /** As the plugin itself would name it. */
   timetableNote: 'Emploi du temps',
-  noFolder: "Cette page n'a pas de dossier.",
+  noFolder: "Cette page est éteinte, ou n'a pas de dossier.",
   excludedNotes:
     "Kasten laisse ses notes de côté : les réglages les excluent, ou leur dossier est celui des modèles d'Obsidian.",
   chooseFolder: 'Lui en choisir un dans les réglages',
@@ -60,7 +60,7 @@ const en: PaneMessages = {
   pluginNames: { tracking: 'Tracking', timetable: 'Timetable' },
   openPlugin: { tracking: 'Open the tracking', timetable: 'Open the timetable' },
   timetableNote: 'Timetable',
-  noFolder: 'This page has no folder.',
+  noFolder: 'This page is turned off, or has no folder.',
   excludedNotes:
     "Kasten leaves its notes out: the settings exclude them, or their folder is the one of Obsidian's templates.",
   chooseFolder: 'Choose one in the settings',

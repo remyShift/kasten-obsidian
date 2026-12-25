@@ -110,7 +110,7 @@ The days come from the dates of the files, as on the loan card of the desk: afte
 
 ![The tracking of a folder of job offers: the offers by the day they arrived, each with its status](docs/images/tracking.png)
 
-Job offers, clients, leads: anything that arrives, moves through statuses and needs a follow-up, one note each. Choose its folder in the settings, and **Tracking** has a tab. Each note of the folder with a `status` property is there, in three views:
+Job offers, clients, leads: anything that arrives, moves through statuses and needs a follow-up, one note each. Turn it on in the settings and choose its folder, and **Tracking** has a tab. Each note of the folder with a `status` property is there, in three views:
 
 - **By arrival day:** under the day of the first line of its `history`, or of its last change. It filters by status and by any other property.
 - **History:** every change of status, day by day.
@@ -135,7 +135,7 @@ colors:
 
 ![A typical week as an hour grid: slots of the same colour when they have the same text](docs/images/timetable.png)
 
-Your typical week, the same every week, to keep open through the day. Choose its folder in the settings, and **Timetable** has a tab, which offers to create its note. It is a plain table, which you can also edit in Obsidian:
+Your typical week, the same every week, to keep open through the day. Turn it on in the settings and choose its folder, and **Timetable** has a tab, which offers to create its note. It is a plain table, which you can also edit in Obsidian:
 
 ```markdown
 | Time        | Mon  | Tue    | Wed  | Thu    | Fri           | Sat | Sun |
@@ -185,9 +185,9 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 - **Start** and **End on the timeline:** the two date properties a bar runs between, `start` and `due` unless you name others.
 - **Date format:** how your notes write a date in their properties, such as `DD-MM-YYYY`. Left empty, it is deduced from your notes, and shown in grey. `YYYY-MM-DD` is always read too. In the panel of a task, a date you change keeps the format it had, and a new one takes this format.
 
-![The settings of the tracking and of the timetable: a folder and the name of a tab for each](docs/images/settings-plugins.png)
+![The settings of the tracking and of the timetable: a switch, a folder and the name of a tab for each](docs/images/settings-plugins.png)
 
-- **Tracking** and **Timetable:** the folder of each, and the name of its tab. Without a folder, there is no tab and nothing is read. For the timetable, also the name of its note, `Timetable` or `Emploi du temps` unless you give another.
+- **Tracking** and **Timetable:** a switch for each, off at first. Once on, choose its folder, and the name of its tab if you want another. Turned off or without a folder, there is no tab and nothing is read. For the timetable, also the name of its note, `Timetable` or `Emploi du temps` unless you give another.
 
 ![The settings of the activity: the program of git, and what it is used for](docs/images/settings-activity.png)
 

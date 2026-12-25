@@ -73,14 +73,18 @@ export const en: typeof fr = {
   dateFormat: 'Date format',
   dateFormatHint:
     'How your notes write a date in their properties. The timeline reads them that way, and a new date is written that way; YYYY-MM-DD is always understood. Empty: deduced from your notes.',
+  trackingOn: 'Turn the tracking on',
+  trackingOnHint:
+    'Offers, clients, leads: each note of a folder with a “status” property is followed, from the day it arrives to its follow-ups. Off: no tab, and nothing is read.',
   trackingFolder: 'Folder to track',
-  trackingFolderHint:
-    'Offers, clients, leads: each note of this folder with a “status” property is followed, from the day it arrives to its follow-ups. Empty: no tab, and nothing is read.',
+  trackingFolderHint: 'The tab comes once a folder is chosen.',
   trackingLabel: 'Name of the tab',
   trackingLabelHint: 'In the header, and at the top of the page.',
+  timetableOn: 'Turn the timetable on',
+  timetableOnHint:
+    'Your typical week, hour by hour, kept in the table of a note you can edit in Obsidian too. Off: no tab, and nothing is read.',
   timetableFolder: 'Folder of the timetable',
-  timetableFolderHint:
-    'The one of the note that keeps your typical week, in a table you can edit in Obsidian too. Empty: no tab, and nothing is read.',
+  timetableFolderHint: 'The one of that note. The tab comes once a folder is chosen.',
   timetableLabel: 'Name of the tab',
   timetableLabelHint: 'In the header, and at the top of the page.',
   timetableNote: 'Name of the note',

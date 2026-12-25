@@ -13,12 +13,13 @@ export interface PluginGroupsOptions extends VaultContents {
 }
 
 type Field = keyof PluginChoices;
+type TypedField = Exclude<Field, `${PluginId}On`>;
 
 /** A group for each page, in fields Obsidian draws, checks and keeps through the functions below. */
 export function pluginGroups(options: PluginGroupsOptions) {
-  const { messages, language, languageOfVault } = options;
+  const { store, messages, language, languageOfVault } = options;
   const { pluginNames } = paneMessagesFor(language);
-  const typedRow = <Type extends 'text' | 'folder'>(type: Type, key: Field, placeholder: string) => ({
+  const typedRow = <Type extends 'text' | 'folder'>(type: Type, key: TypedField, placeholder: string) => ({
     name: messages[key],
     desc: messages[`${key}Hint`],
     control: { type, key, placeholder, validate: (value: string) => reasonAgainst(options, key, value) },
@@ -31,11 +32,21 @@ export function pluginGroups(options: PluginGroupsOptions) {
       typedRow('text', 'timetableNote', paneMessagesFor(languageOfVault).timetableNote),
     ],
   };
-  return PLUGIN_IDS.map((id) => ({ type: 'group' as const, heading: pluginNames[id], items: rows[id] }));
+  return PLUGIN_IDS.map((id) => {
+    const key = `${id}On` as const;
+    const turnedOn = { name: messages[key], desc: messages[`${key}Hint`], control: { type: 'toggle' as const, key } };
+    // Asked at each drawing: the rest of the group shows once the page is on.
+    const visible = () => store.settings[key];
+    return {
+      type: 'group' as const,
+      heading: pluginNames[id],
+      items: [turnedOn, ...rows[id].map((row) => ({ ...row, visible }))],
+    };
+  });
 }
 
 /** What a field shows; undefined when the setting is none of these. */
-export const chosenForPlugins = ({ settings }: SettingsStore, key: string): string | undefined =>
+export const chosenForPlugins = ({ settings }: SettingsStore, key: string): string | boolean | undefined =>
   isField(key) ? settings[key] : undefined;
 
 /** Keeps what a field holds once it was found right. */
@@ -46,7 +57,7 @@ export async function chooseForPlugins(store: SettingsStore, key: string, value:
 const isField = (key: string): key is Field => Object.hasOwn(NO_PLUGIN_CHOICES, key);
 
 /** Beside its rule, a folder chosen here is one the vault holds. */
-function reasonAgainst(options: PluginGroupsOptions, key: Field, value: string): string | undefined {
+function reasonAgainst(options: PluginGroupsOptions, key: TypedField, value: string): string | undefined {
   const { store, messages } = options;
   const changed = valueOrRefusal(() => withPluginChoice(store.settings, key, value));
   if (changed instanceof RefusedSetting) return changed.reasonIn(messages);
