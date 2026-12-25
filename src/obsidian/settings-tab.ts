@@ -53,15 +53,20 @@ export class KastenSettingTab extends PluginSettingTab {
 
   override async setControlValue(key: string, value: unknown) {
     const { store, choices, gitProgram } = this.kept;
+    const shape = this.shape();
     chooseForActivity(gitProgram, key, value);
     chooseForArchivist(choices, key, value);
-    const vaultLanguage = this.languages.ofVault();
     await chooseForVault(store, key, value);
     await choose(store, key, value);
-    const { length: tabs } = pluginsOf(store.settings);
     await chooseForPlugins(store, key, value);
-    // The list of the tabs has one more, or one less; or the names in grey are in another language.
-    if (pluginsOf(store.settings).length !== tabs || this.languages.ofVault() !== vaultLanguage) this.update();
+    if (this.shape() !== shape) this.update();
+  }
+
+  /** What rows there are, and the language of the names in grey: another one, and the page is drawn again. */
+  private shape(): string {
+    const { settings } = this.kept.store;
+    const { trackingOn, timetableOn } = settings;
+    return [pluginsOf(settings).length, trackingOn, timetableOn, this.languages.ofVault()].join();
   }
 }
 

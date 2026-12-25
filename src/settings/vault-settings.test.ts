@@ -109,7 +109,8 @@ describe('what the user chose in the plugin', () => {
   });
 
   it('gives the tracking and the timetable their folder, once they have one', async () => {
-    const own = { ...NO_OWN_SETTINGS, timetableFolder: 'Week', timetableNote: 'Term', trackingLabel: 'Offers' };
+    const chosen = { timetableOn: true, timetableFolder: 'Week', timetableNote: 'Term', trackingLabel: 'Offers' };
+    const own = { ...NO_OWN_SETTINGS, ...chosen };
     expect((await readVaultSettings(configFiles({}), { ...NOTHING_CHOSEN, own })).plugins).toEqual([
       { id: 'timetable', folder: 'Week', tabLabel: '', hash: '', settings: { note: 'Term' } },
     ]);

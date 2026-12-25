@@ -26,7 +26,7 @@ const NOTES = {
   'Week/Timetable.md': WEEK,
   'Elsewhere.md': '',
 };
-const SET_UP = { trackingFolder: 'Offers', timetableFolder: 'Week' };
+const SET_UP = { trackingOn: true, trackingFolder: 'Offers', timetableOn: true, timetableFolder: 'Week' };
 
 let files: FakeVault;
 let liveIndex: LiveIndex;
@@ -111,7 +111,7 @@ describe('the tabs of the tracking and of the timetable', () => {
   it('are not there without one, and the page says so and leads to the settings', async () => {
     await opened(pluginOn('tracking'), { own: {} });
     expect(tabs()).not.toContain('Tracking');
-    expect(drawn().getByRole('alert').textContent).toBe('This page has no folder.');
+    expect(drawn().getByRole('alert').textContent).toBe('This page is turned off, or has no folder.');
     fireEvent.click(drawn().getByRole('link', { name: 'Choose one in the settings' }));
     expect(openSettings).toHaveBeenCalledOnce();
   });

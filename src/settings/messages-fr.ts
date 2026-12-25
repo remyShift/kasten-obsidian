@@ -79,14 +79,18 @@ export const fr = {
   dateFormat: 'Format des dates',
   dateFormatHint:
     "Comment tes notes écrivent une date dans leurs propriétés. La frise les lit ainsi, et une nouvelle date s'écrit ainsi ; YYYY-MM-DD est toujours compris. Vide : déduit de tes notes.",
+  trackingOn: 'Activer le suivi',
+  trackingOnHint:
+    "Des offres, des clients, des contacts : chaque note d'un dossier qui a une propriété « status » est suivie, du jour où elle arrive à ses relances. Éteint : pas d'onglet, et rien n'est lu.",
   trackingFolder: 'Dossier suivi',
-  trackingFolderHint:
-    "Des offres, des clients, des contacts : chaque note de ce dossier qui a une propriété « status » est suivie, du jour où elle arrive à ses relances. Vide : pas d'onglet, et rien n'est lu.",
+  trackingFolderHint: "L'onglet arrive une fois le dossier choisi.",
   trackingLabel: "Nom de l'onglet",
   trackingLabelHint: "Celui de l'en-tête, et de la page.",
+  timetableOn: "Activer l'emploi du temps",
+  timetableOnHint:
+    "Ta semaine type, heure par heure, gardée dans le tableau d'une note que tu peux aussi modifier dans Obsidian. Éteint : pas d'onglet, et rien n'est lu.",
   timetableFolder: "Dossier de l'emploi du temps",
-  timetableFolderHint:
-    "Celui de la note qui garde ta semaine type, dans un tableau que tu peux aussi modifier dans Obsidian. Vide : pas d'onglet, et rien n'est lu.",
+  timetableFolderHint: "Celui de cette note. L'onglet arrive une fois le dossier choisi.",
   timetableLabel: "Nom de l'onglet",
   timetableLabelHint: "Celui de l'en-tête, et de la page.",
   timetableNote: 'Nom de la note',
