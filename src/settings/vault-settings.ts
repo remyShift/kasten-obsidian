@@ -5,6 +5,7 @@ import type { UserConfig } from '@/settings/user-config';
 import type { OwnSettings } from './own-settings';
 import { pluginsOf } from './plugin-choices';
 import { TIMELINE, type ProjectChoices } from './project-choices';
+import { languageOfVault, type VaultChoices } from './vault-choices';
 
 /**
  * What Kasten's config schema gives a config that names only a vault. Written out because the schema needs zod,
@@ -27,7 +28,7 @@ export const DEFAULT_CONFIG: Omit<UserConfig, 'vaultDir'> = {
 const NO_FOLDER = '';
 
 export interface ChosenSettings {
-  /** The language of Obsidian, which names the months and the days of the daily notes. */
+  /** The language of Obsidian, which is the vault's unless the user chose another. */
   locale: string;
   own: OwnSettings;
 }
@@ -40,10 +41,11 @@ export async function readVaultSettings(
   const config = {
     ...DEFAULT_CONFIG,
     vaultDir: NO_FOLDER,
-    locale,
+    locale: languageOfVault(own, locale),
     owner: own.owner,
     drawers: own.drawers.length > 0 ? own.drawers : DEFAULT_CONFIG.drawers,
     exclude: [...own.excludedFolders.map(everythingIn), ...own.excludedPatterns],
+    daily: dailyConfig(own),
     shelves: own.shelves,
     projects: projectsConfig(own),
     tabs: own.tabs,
@@ -54,6 +56,12 @@ export async function readVaultSettings(
   };
   return resolveSettings(config, NO_FOLDER, await obsidianSettingsFrom(readConfigFile));
 }
+
+/** What was not chosen comes from Obsidian's own settings. */
+const dailyConfig = ({ dailyFolder, dailyFormat }: VaultChoices): UserConfig['daily'] => ({
+  ...(dailyFolder && { folder: dailyFolder }),
+  ...(dailyFormat && { pathFormat: dailyFormat }),
+});
 
 /** Only what was chosen: Kasten finds or names the rest. */
 function projectsConfig({ pinned, ...chosen }: ProjectChoices & Pick<OwnSettings, 'pinned'>): UserConfig['projects'] {

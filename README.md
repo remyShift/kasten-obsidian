@@ -161,17 +161,19 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 
 ![The settings tab: the language, two drawers with their name and letter, a shelf with its date format, a pinned tab, and the tabs of the header with a switch each](docs/images/settings.png)
 
-- **Language:** Obsidian's when it is French, English otherwise, or the one you choose. It is that of the pane and of the settings, at once; the commands and the ribbon's icon take it the next time Obsidian starts. What is written in your vault stays in Obsidian's language: the month in the path of a daily note, the names of the tasks folder and of the columns.
+- **Language:** Obsidian's when it is French, English otherwise, or the one you choose. It is that of the pane and of the settings, at once; the commands and the ribbon's icon take it the next time Obsidian starts. It changes nothing in your vault, which has a language of its own, below.
 - **Drawers:** the folders that sort your notes, each with its name, the letter on its cards and a colour given by its order. With none chosen, each folder at the root of the vault is a drawer.
 - **Shelves:** folders whose notes show on the desk. If their names start with a date, give its format to flag those past it.
 - **Pinned tabs:** folders with a tab of their own, each with its name.
 - **Header tabs:** every tab, to drag into the order you like, with a switch that hides it. The page of a hidden tab still opens from its command, from a link or from Back.
 - **Excluded folders:** left out of everything Kasten shows.
 
-![The settings of the vault: the name on the plate, a pattern of excluded notes, the captures folder and the capture template](docs/images/settings-vault.png)
+![The settings of the vault: its language, the name on the plate, a pattern of excluded notes, the folder and the format of the daily notes, the captures folder and the capture template](docs/images/settings-vault.png)
 
+- **Language of the vault:** Obsidian's, or French or English if you choose one. It names the months in the path of a daily note, and what Kasten names when you do not: the tasks folder, the general template, the columns.
 - **Name on the plate:** written at the top of the pane, after KASTEN.
 - **Excluded notes:** patterns, one per line, for the notes a folder does not tell apart. `**/_template.md` leaves out every note of that name, `Work/*.draft.md` the drafts of one folder.
+- **Folder** and **Format of the daily notes:** Obsidian's when left empty. The format is a path, folders included, such as `YYYY/MMMM/DD-MM-YYYY`. If it is not Obsidian's, Obsidian's own command, or a calendar plugin, does not find the notes created here.
 - **Captures folder** and **Capture template:** where a new card goes, or a draft of the archivist you file, and the note it starts from. `{{title}}`, `{{date}}` and `{{time}}` are filled in as Obsidian's templates do, and the text comes after. Left empty, it goes where Obsidian puts new notes, with its text alone. The template is no card itself: Kasten leaves it out.
 
 ![The settings of the projects: their folder, the folder of their tasks, the templates, the columns, the two dates of the timeline, and the format of the dates](docs/images/settings-projects.png)
@@ -200,7 +202,7 @@ The settings of the archivist stay on this computer: they are not in your vault,
 - **Address**, **name** and **options of the local model:** for Ollama, `http://127.0.0.1:11434/v1/chat/completions` and the name of the model. The server has to accept requests from `app://obsidian.md`: Ollama does.
 - **Program that searches by meaning:** the whole path of an MCP server, its arguments, and the tool that searches. When it fails, the search goes by words.
 
-The rest comes from Obsidian: daily notes (Periodic Notes if you use it, else the core plugin), the templates folder, which is left out too, the theme, and the language of what is written in the vault.
+The rest comes from Obsidian: the template of the daily notes, and their folder and format unless you chose others (Periodic Notes if you use it, else the core plugin), the templates folder, which is left out too, and the theme.
 
 ## What it reads, runs and writes
 

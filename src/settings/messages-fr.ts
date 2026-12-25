@@ -6,7 +6,7 @@ import type { LanguageChoice } from './vault-choices';
 export const fr = {
   language: 'Langue',
   languageHint:
-    "Celle du volet et de ces réglages. Les commandes et l'icône du ruban la prennent au prochain démarrage d'Obsidian. Ce qui est écrit dans le vault, comme le mois d'une note quotidienne ou le dossier des tâches, reste dans la langue d'Obsidian.",
+    "Celle du volet et de ces réglages. Les commandes et l'icône du ruban la prennent au prochain démarrage d'Obsidian. Ce qui est écrit dans le vault, comme le mois d'une note quotidienne ou le dossier des tâches, suit la langue du vault, plus bas.",
   languages: { obsidian: "Celle d'Obsidian", fr: 'Français', en: 'English' } satisfies Record<LanguageChoice, string>,
   drawers: 'Tiroirs',
   drawersEmpty: 'Un tiroir par dossier à la racine du vault. Ajoute le premier pour choisir les tiens.',
@@ -27,12 +27,21 @@ export const fr = {
   >,
   showTab: (label: string) => `Afficher « ${label} » dans l'en-tête`,
   vault: 'Le vault',
+  vaultLanguage: 'Langue du vault',
+  vaultLanguageHint:
+    "Celle des mois dans le chemin des notes quotidiennes, et des noms que Kasten donne quand tu n'en choisis pas : dossier des tâches, modèle, colonnes.",
   owner: 'Nom sur la plaque',
   ownerHint: 'Écrit en haut du volet, après KASTEN. Vide : KASTEN tout seul.',
   ownerExample: 'Camille',
   excludedPatterns: 'Notes exclues',
   excludedPatternsHint:
     "Un motif par ligne. « * » remplace un bout de nom, « ** » des dossiers entiers : « **/_template.md » laisse de côté les notes de ce nom, où qu'elles soient.",
+  dailyFolder: 'Dossier des notes quotidiennes',
+  dailyFolderHint: "Vide : celui réglé dans Obsidian. Leur modèle vient toujours d'Obsidian.",
+  dailyFolderExample: 'Journal',
+  dailyFormat: 'Format des notes quotidiennes',
+  dailyFormatHint:
+    "Leur chemin dans ce dossier, sous-dossiers compris. Vide : celui réglé dans Obsidian. S'il est différent, la commande d'Obsidian ne trouvera pas les notes créées ici.",
   captureFolder: 'Dossier des captures',
   captureFolderHint:
     "Où vont les nouvelles fiches et les brouillons de l'archiviste que tu classes. Vide : le dossier des nouvelles notes d'Obsidian.",
@@ -130,7 +139,8 @@ export const fr = {
   shelfDateFormat: 'Format de la date qui ouvre le nom des notes : celles dont la date est passée sont signalées',
   shelfDateFormatExample: 'Date, ex. DD-MM-YYYY',
   fromObsidian: "Le reste vient d'Obsidian",
-  fromObsidianHint: 'Daily, dossier des modèles et thème suivent les réglages de ton vault.',
+  fromObsidianHint:
+    'Le modèle des notes quotidiennes, le dossier des modèles et le thème suivent les réglages de ton vault.',
   refused: 'Réglages refusés',
   notAList: "Ce n'est pas une liste.",
   notAnEntry: 'Il faut un dossier et un nom.',
@@ -147,6 +157,8 @@ export const fr = {
   labelTaken: (label: string) => `Un autre porte déjà le nom « ${label} ».`,
   oneLetter: 'Une seule lettre.',
   notADateFormat: (format: string) => `« ${format} » n'est pas un format de date, comme DD-MM-YYYY.`,
+  notADailyFormat: (format: string) =>
+    `« ${format} » : le nom de la note, après le dernier « / », doit dire le jour, le mois et l'année, comme dans YYYY/MMMM/DD-MM-YYYY.`,
   noSuchFolder: (folder: string) => `Le vault n'a pas de dossier « ${folder} ».`,
   noSuchNote: (path: string) => `Le vault n'a pas de note « ${path} ».`,
   notAChoice: "Ce choix n'existe pas.",

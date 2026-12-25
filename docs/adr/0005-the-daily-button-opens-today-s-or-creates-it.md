@@ -1,5 +1,7 @@
 # The daily button opens today's, or creates it
 
+> Since 0025, the plugin's own settings can name the folder and the format. The rest stands.
+
 The desk's daily button opens today's daily, and creates it when it is missing. It was the one thing the plugin wrote in the vault; 0010 says what it writes now, and by which rules.
 
 Which note is today's, where it goes and what it holds follow Kasten's rules (`findTodaysDaily`, `dailyNotePath`, `renderDailyTemplate`), from the folder, the format and the template set in Obsidian: the site and the plugin then agree on what the daily is. Obsidian's settings are read again at the click, since they decide what is written. A daily already there is found wherever it was filed under its folder, whatever the case of its name, before anything is created. When the template set in Obsidian is not in the vault, or the format leads outside its visible folders, nothing is written and the card says why.

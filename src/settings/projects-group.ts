@@ -7,8 +7,8 @@ import { isNote, reasonAgainstFolder, reasonAgainstNote, type VaultContents } fr
 
 export interface ProjectsGroupOptions extends VaultContents {
   store: SettingsStore;
-  /** Kasten names what is left empty in Obsidian's language, whichever the plugin speaks (docs/adr/0022). */
-  languageOfObsidian: Language;
+  /** Kasten names what is left empty in this one, whichever the plugin speaks (docs/adr/0022, 0025). */
+  languageOfVault: Language;
   /** The one the notes show; empty until they are read. */
   deducedDateFormat: () => string;
 }
@@ -18,7 +18,7 @@ type Field = keyof ProjectChoices;
 /** The settings of the projects, in fields Obsidian draws, checks and keeps through the functions below. */
 export function projectsGroup(options: ProjectsGroupOptions) {
   const { messages } = options;
-  const defaults = settingsMessagesFor(options.languageOfObsidian);
+  const defaults = settingsMessagesFor(options.languageOfVault);
   const row = <Control>(key: Field, control: Control) => ({
     name: messages[key],
     desc: messages[`${key}Hint`],

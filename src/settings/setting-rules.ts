@@ -96,6 +96,8 @@ export function letterFrom(value: unknown): string {
 }
 
 const ONE_DAY = new Date('2026-01-02T00:00');
+/** A day and a month fall on the same day of the week again within eleven years, but for the 29th of February. */
+const YEARS_WALKED = 12;
 /** Another year, month, day and weekday: a format that writes both the same holds no date. */
 const ANOTHER_DAY = new Date('2027-02-03T00:00');
 
@@ -105,6 +107,27 @@ export function dateFormatFrom(value: unknown): string {
   if (format && formatDate(ONE_DAY, format) === formatDate(ANOTHER_DAY, format))
     throw new RefusedSetting((messages) => messages.notADateFormat(format));
   return format;
+}
+
+/** Empty when there is none. Kasten dates a daily by its name alone, wherever it is: the name has to hold the whole day. */
+export function dailyFormatFrom(value: unknown): string {
+  const format = textOf(value);
+  const nameFormat = format.split('/').at(-1) ?? '';
+  if (format && (!vaultSegments(formatDate(ONE_DAY, format)) || comesBack(nameFormat)))
+    throw new RefusedSetting((messages) => messages.notADailyFormat(format));
+  return format;
+}
+
+/** Whether two days are written the same. */
+function comesBack(format: string): boolean {
+  const names = new Set<string>();
+  const start = ONE_DAY.getFullYear();
+  for (let day = new Date(start, 0, 1); day.getFullYear() < start + YEARS_WALKED; day.setDate(day.getDate() + 1)) {
+    const name = formatDate(day, format);
+    if (names.has(name)) return true;
+    names.add(name);
+  }
+  return false;
 }
 
 /**
