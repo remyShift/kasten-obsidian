@@ -1,7 +1,7 @@
 {
   "id": "kasten",
   "name": "Kasten",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "minAppVersion": "1.15.1",
   "description": "A new way to explore your vault, in one tab: home page, folders, graph of links, project boards and timelines, statistics, and an assistant that answers from your notes.",
   "author": "remyShift",
