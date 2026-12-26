@@ -2,9 +2,13 @@
 
 Kasten is a new way to explore an Obsidian vault. It adds a tab with a home page, your folders, a graph of links, project boards and timelines, statistics, and an assistant that answers from your notes. Two more pages are optional: Tracking, to follow offers or clients, and Timetable, for your typical week. The pages run inside Obsidian, with no server to run. The assistant searches your notes on its own, and can answer with a local model or with Claude if you set one up.
 
-![The home page in an Obsidian tab: a question card for the assistant, today's daily, the notes created each month, three orphans to file, the last changed notes and the most cited ones](docs/images/desk.png)
+![Kasten in Obsidian: its tab opens on the home page, then the folders, the graph of links, a task dragged across a project board, a question answered by the assistant, and the statistics](docs/images/demo.webp)
+
+47 seconds on a demo vault, also as [a video you can pause](docs/images/demo.mp4). Claude's answer in it is written in advance.
 
 ## Home
+
+![The home page in an Obsidian tab: a question card for the assistant, today's daily, the notes created each month, three orphans to file, the last changed notes and the most cited ones](docs/images/desk.png)
 
 - **Question card:** a question for [the assistant](#assistant), which waits on its page for you to ask it.
 - **Daily:** today's daily note, or a button that creates it from your template.
