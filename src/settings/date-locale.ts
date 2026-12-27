@@ -6,11 +6,12 @@ const DAYS_IN_A_WEEK = 7;
 const MONTHS_IN_A_YEAR = 12;
 const DAY_OF_MONTH = 'D';
 const LONG_FORMATS = ['LT', 'LTS', 'L', 'LL', 'LLL', 'LLLL'] as const;
+/** A format where a language that declines its months writes them as in a date: "14 августа", not "август". */
 const IN_A_DATE = 'D MMMM';
 
 /**
- * Kasten knows them in French and English only, and a daily note named after its month would otherwise be looked for,
- * and created, under its English name.
+ * Kasten knows the names of months and days in French and English only, and a daily note named after its month would
+ * otherwise be looked for, and created, under its English name.
  */
 export function teachDatesOf(locale: string, names: Locale): void {
   if (isLanguage(locale)) return;

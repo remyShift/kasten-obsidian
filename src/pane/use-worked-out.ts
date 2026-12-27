@@ -7,7 +7,8 @@ interface WorkedOut<Result> {
 
 /**
  * Worked out each time `workOut` is another function: its caller has to keep the same one while nothing it reads from
- * changed.
+ * changed. `redraw` is for what changes out of its sight: the index holds neither a Bases file nor a note of the
+ * templates folder.
  */
 export function useWorkedOut<Result>(workOut: () => Promise<Result>): WorkedOut<Result> {
   const [round, setRound] = useState(0);
