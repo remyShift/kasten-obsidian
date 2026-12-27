@@ -8,7 +8,6 @@ import { ROOT } from './paths.ts';
 const BROWSER_TARGET = 'es2022';
 /** Marks a path already sent through `build.resolve`, which asks every plugin again. */
 const RESOLVING = { resolving: true };
-/** The parts of CodeMirror that Obsidian gives its plugins, and that its own editor runs on (docs/adr/0026). */
 const EDITOR_OF_OBSIDIAN = [
   ...['autocomplete', 'commands', 'language', 'state', 'view'].map((part) => `@codemirror/${part}`),
   ...['common', 'highlight', 'lr'].map((part) => `@lezer/${part}`),
@@ -32,7 +31,6 @@ export interface Bundle {
   metafile: Metafile;
 }
 
-/** `main.js`: the plugin and the modules it takes from Kasten, React once, nothing of Obsidian or Node, their licences. */
 export async function bundlePlugin(paneCss: string): Promise<Bundle> {
   const { outputFiles, metafile } = await build({
     absWorkingDir: ROOT,
@@ -71,9 +69,8 @@ function nodeModules(): Plugin {
 }
 
 /**
- * `@/` is the `src` of Kasten's package (docs/adr/0003). Its modules are declared free of side effects: importing one
- * only defines things, so one whose names are not used is left out, and what it imports with it. That is what keeps
- * the config's zod schemas out of the bundle.
+ * Its modules are declared free of side effects: importing one only defines things, so one whose names are not used
+ * is left out, and what it imports with it. That is what keeps the config's zod schemas out of the bundle.
  */
 function kastenSources(): Plugin {
   const source = realpathSync(`${ROOT}/node_modules/@remyshift/kasten/src`);

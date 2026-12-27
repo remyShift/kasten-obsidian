@@ -11,7 +11,6 @@ const REFUSALS = [
   [NoteEncodingError, 'unreadable'],
 ] as const;
 
-/** Writes a project's columns and their colours in its note, which is created when there is none. */
 export function saveColumnsIn(
   projects: ProjectsVault,
   { project, set, expect }: { project: string } & PropertyChange,

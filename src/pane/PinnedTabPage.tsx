@@ -16,7 +16,6 @@ interface PinnedTabPageProps {
   language: Language;
 }
 
-/** The folder of a pinned tab, or one under it (docs/adr/0018). */
 export function PinnedTabPage({ place, index, language }: PinnedTabPageProps) {
   const page = useRef<HTMLDivElement>(null);
   const { held } = useHeldWhileHidden(index, page);

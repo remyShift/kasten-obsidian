@@ -6,7 +6,6 @@ interface Question {
   leave: string;
 }
 
-/** Asks whether the changes not saved yet can be lost. Closing it another way than by its buttons keeps them. */
 export function askToLeave(app: App, question: Question): Promise<boolean> {
   return new Promise((answer) => new LeaveQuestion(app, question, answer).open());
 }
@@ -25,7 +24,6 @@ class LeaveQuestion extends Modal {
   override onOpen() {
     const { question, stay, leave } = this.copy;
     this.contentEl.createEl('p', { text: question });
-    // The names Obsidian lays its own questions out by.
     const buttons = this.modalEl.createDiv({ cls: 'modal-button-container' });
     new ButtonComponent(buttons).setButtonText(stay).onClick(() => this.close());
     new ButtonComponent(buttons)

@@ -18,7 +18,6 @@ let mount: PluginMount;
 const openNote = vi.fn();
 const openLink = vi.fn();
 
-// The index waits by the timers of the window.
 beforeEach(() => void vi.stubGlobal('window', globalThis));
 afterEach(() => {
   liveIndex.close();

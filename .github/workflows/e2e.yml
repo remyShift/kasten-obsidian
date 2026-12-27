@@ -1,7 +1,6 @@
 name: Obsidian specs
 
-# The built plugin in Obsidian itself, in the container `pnpm e2e` runs everywhere (docs/adr/0014). `main` requires its
-# job, `obsidian`: when the download of Obsidian or its window is what failed, run the job again.
+# `main` requires the job `obsidian`: when the download of Obsidian or its window is what failed, run the job again.
 on:
   pull_request:
   push:
@@ -29,7 +28,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm e2e
-      # What the specs saw, and the state of the window where one failed. Made on the test vault.
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:

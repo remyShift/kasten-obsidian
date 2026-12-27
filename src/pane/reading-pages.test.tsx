@@ -167,7 +167,6 @@ describe('the tabs of the pane', () => {
   });
 
   it('bring the current one into sight again once the settings moved it out', async () => {
-    // Tabs of 100 px in a strip of 200: jsdom lays nothing out.
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       if (this.tagName !== 'A') return new DOMRect(0, 0, 200, 40);
       const position = [...(this.parentElement?.children ?? [])].indexOf(this);
@@ -302,7 +301,6 @@ describe('a pinned tab', () => {
   });
 });
 
-/** What git answers, without starting one: `src/activity/git-history.test.ts` starts it. */
 function gitAnswering(answers: GitSnapshot[]) {
   const listeners = new Set<() => void>();
   let snapshot: GitSnapshot = { days: null, problem: null };

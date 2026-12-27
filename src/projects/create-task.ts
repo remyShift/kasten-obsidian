@@ -11,7 +11,6 @@ const REFUSALS = [
   [PropertyWriteError, 'template-broken'],
 ] as const;
 
-/** Creates a task from the project's templates, as the site does; a sub-task goes under a task of the same project. */
 export function createTaskIn(
   projects: ProjectsVault,
   { project, ...task }: NewTask,

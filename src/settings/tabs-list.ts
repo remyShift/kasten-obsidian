@@ -13,7 +13,6 @@ export interface TabsListOptions {
   redraw: () => void;
 }
 
-/** What the list uses of a row and of a switch of Obsidian's (its `Setting` and `ToggleComponent`). */
 interface SwitchRow {
   setName: (name: string) => unknown;
   addToggle: (fill: (toggle: Switch) => unknown) => unknown;
@@ -26,7 +25,6 @@ interface Switch {
 
 export const tabbedFolders = (own: OwnSettings): TabbedFolders => ({ pinned: own.pinned, plugins: pluginsOf(own) });
 
-/** Every tab of the pane, to move and to hide (docs/adr/0021). A change keeps the names of the tabs there are, and no other. */
 export function tabsList({ store, messages, language, redraw }: TabsListOptions) {
   // Asked for again by each action: a switch turned since the page was drawn does not draw it again.
   const tabs = () => arrangedTabs(tabsOf(tabbedFolders(store.settings), language), store.settings.tabs);
@@ -48,7 +46,6 @@ export function tabsList({ store, messages, language, redraw }: TabsListOptions)
           toggle.setTooltip(messages.showTab(label));
           toggle.onChange((shown) => keep(tabs().map((tab) => (tab.id === id ? { ...tab, hidden: !shown } : tab))));
         });
-        // The name of a tab can be typed beside.
         return store.follow(id, () => row.setName(tabs().find((tab) => tab.id === id)?.label ?? label));
       },
     })),

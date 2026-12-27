@@ -12,7 +12,6 @@ const NOTES = { 'Projects/Show/Show.md': '', [TASK]: '---\nstatus: To do\n---\n'
 let liveIndex: LiveIndex;
 afterEach(() => liveIndex.close());
 
-/** Obsidian's confirmation, answered with yes unless told otherwise. */
 async function started() {
   const { files, projects, ...live } = await liveVault(NOTES);
   ({ liveIndex } = live);

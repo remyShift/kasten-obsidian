@@ -4,8 +4,6 @@ import sonarjs from 'eslint-plugin-sonarjs';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-// The clean code rules of Kasten's eslint.config.mjs (its ADR 0011), without a baseline: nothing here predates them.
-
 const TEST_AND_TOOLING_FILES = ['**/*.test.ts', '**/*.test.tsx', 'e2e/**', 'test/**', '**/*.config.*'];
 
 // Inline callbacks are left out: a library dictates their signature (`onOpenChange(open: boolean)`).

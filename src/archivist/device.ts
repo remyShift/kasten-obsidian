@@ -3,8 +3,6 @@
  * colleague may write (docs/adr/0019).
  */
 export interface Device {
-  /** Null when nothing was kept under this key. */
   load: (key: string) => unknown;
-  /** Throws when there is no room left. */
   save: (key: string, value: unknown) => void;
 }

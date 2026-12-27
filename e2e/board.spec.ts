@@ -37,7 +37,6 @@ test.afterAll(async () => {
   await obsidian?.close();
 });
 
-/** What the pane draws, in Obsidian's main window or in one of its own. */
 const drawnIn = (window: Page) => {
   const pane = window.locator('.kasten-host');
   return {
@@ -49,7 +48,6 @@ const drawnIn = (window: Page) => {
 const main = () => drawnIn(page);
 const onDisk = (title: string) => readFileSync(join(obsidian.vaultDir, taskPath(title)));
 const today = () => dayName(TODAY);
-/** In source mode, where the properties are typed as text: elsewhere they are a form of Obsidian's. */
 const openBeside = (title: string) =>
   page.evaluate(async (path) => {
     const leaf = app.workspace.getLeaf('split');
@@ -108,7 +106,6 @@ test('a note open beside the board, typed in and not saved yet, loses nothing to
   await openBeside('Paint the sign');
   await typeOver('One coat', 'Two thin coats');
   expect(onDisk('Paint the sign').toString()).toContain('One coat');
-  // To a column in sight: the board shares the window with the note.
   await card('Paint the sign').dragTo(column('To do'));
   await expect(column('To do').getByRole('article', { name: 'Paint the sign' })).toBeVisible();
   await expect(card('Paint the sign').locator('xpath=..')).not.toHaveAttribute('data-pending');
@@ -348,7 +345,6 @@ test('nothing was logged as an error', () => {
   expect(obsidian.errors).toEqual([]);
 });
 
-/** Every column the card is drawn in from now on, frame by frame. The answer looks at one more frame, then stops it. */
 async function followCard(window: Page, title: string): Promise<() => Promise<string[]>> {
   await window.evaluate((name) => {
     const seen: string[] = [];
@@ -369,14 +365,12 @@ async function followCard(window: Page, title: string): Promise<() => Promise<st
   return () =>
     window.evaluate(async () => {
       const { kastenFollow } = globalThis as unknown as { kastenFollow: { seen: string[]; isOn: boolean } };
-      // The page can hold the card in its new column before any frame has shown it there.
       await new Promise(requestAnimationFrame);
       kastenFollow.isOn = false;
       return kastenFollow.seen;
     });
 }
 
-/** Cmd+P with the dialog of the columns open, then once Escape has closed it. */
 async function pressBehindDialog(window: Page): Promise<void> {
   const { pane } = drawnIn(window);
   const palettes = () => Promise.all([page, window].map((one) => one.locator('.prompt').count()));
@@ -393,7 +387,6 @@ async function pressBehindDialog(window: Page): Promise<void> {
   await expect.poll(palettes).toEqual([0, 0]);
 }
 
-/** Picks a card up and holds it over a column, until the mouse is let go. */
 async function hold(window: Page, card: Locator, column: Locator) {
   await card.hover();
   await window.mouse.down();
@@ -414,7 +407,6 @@ const textTyped = () =>
     return editor.getValue();
   });
 
-/** Types over a text of the open note, which Obsidian saves two seconds later. */
 async function typeOver(typedOver: string, typed: string): Promise<void> {
   await page.evaluate(
     ([before, after]) => {

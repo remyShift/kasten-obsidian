@@ -4,11 +4,9 @@ import { isRecord } from './setting-rules';
 
 interface SettingsStoreOptions {
   save: (saved: object) => Promise<void>;
-  /** Called once new settings are in force, whether they come from the page or from the file. */
   apply: () => void;
 }
 
-/** The settings in force, and the file they are kept in. Only checked settings get in. */
 export class SettingsStore {
   readonly #options: SettingsStoreOptions;
   readonly #listeners = new Map<string, () => void>();
@@ -28,8 +26,8 @@ export class SettingsStore {
   }
 
   /**
-   * For what is on screen while a setting is changed beside it. One listener per name: Obsidian may close its settings
-   * without saying so, and what they drew the next time takes the place of what they drew before.
+   * One listener per name: Obsidian may close its settings without saying so, and what they drew the next time takes
+   * the place of what they drew before.
    */
   follow(name: string, listener: () => void): () => void {
     this.#listeners.set(name, listener);
@@ -38,7 +36,6 @@ export class SettingsStore {
     };
   }
 
-  /** Takes what the file holds, when the plugin starts or when a sync has written it. */
   load(saved: unknown): void {
     this.#saved = saved;
     this.#read = readOwnSettings(saved);

@@ -1,8 +1,3 @@
-/*
- * What Tailwind compiles into the pane's shadow root, through scripts/stylesheets.ts (docs/adr/0004). Kasten's own
- * stylesheet comes first, unchanged: its tokens and primitives are in its docs/design-system.md.
- */
-
 /* Before every other layer, so whatever they set wins over the reset below. */
 @layer isolation;
 
@@ -12,7 +7,7 @@
 @import '../src/pane/note-text.css';
 
 @source '../src/pane';
-/* What the pane draws of Kasten's: a class of theirs is compiled only from the folders named here. */
+/* A class of Kasten's is compiled only from the folders named here. */
 @source '../node_modules/@remyshift/kasten/src/features/archivist';
 @source '../node_modules/@remyshift/kasten/src/features/capture';
 @source '../node_modules/@remyshift/kasten/src/features/corkboard';
@@ -23,17 +18,14 @@
 @source '../node_modules/@remyshift/kasten/src/features/projects';
 @source '../node_modules/@remyshift/kasten/src/features/registers';
 @source '../node_modules/@remyshift/kasten/src/features/shell';
-/* Its two official plugins, drawn as pages of the pane (docs/adr/0023). */
 @source '../node_modules/@kasten-plugins/tracking/src';
 @source '../node_modules/@kasten-plugins/timetable/src';
 @source not '../node_modules/@kasten-plugins/*/src/**/*.test.*';
 /* A checkout of Kasten holds its tests too (`pnpm kasten local`), whose classes the pane never draws. */
 @source not '../node_modules/@remyshift/kasten/src/**/*.test.*';
 
-/*
- * A pane of Obsidian is narrower than its window: Kasten's breakpoints follow the pane. Widest first, as
- * Tailwind orders them, so that the narrowest wins.
- */
+/* A pane of Obsidian is narrower than its window: Kasten's breakpoints follow the pane. Widest first,
+   as Tailwind orders them, so that the narrowest wins. */
 @custom-variant max-2xl (@container (width < 1201px));
 @custom-variant max-xl (@container (width < 1001px));
 @custom-variant max-lg (@container (width < 901px));

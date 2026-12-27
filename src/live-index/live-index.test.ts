@@ -25,7 +25,6 @@ async function started(vault: FakeVault, readSettings = () => settingsWith(['Tem
   return index;
 }
 
-/** Past the delay events wait for, and the work they start. */
 async function settled(index: LiveIndex) {
   await vi.advanceTimersByTimeAsync(BATCH_DELAY_MS);
   await index.idle();
@@ -311,7 +310,6 @@ describe('an update that fails', () => {
       shown.push({ problem, old: content && searchText(content.db, 'old', 5).length });
     });
     vault.write('A.md', 'new words');
-    // A rename to a path the index still holds: an event was missed, and the index refuses the whole batch.
     const [file] = vault.list().filter(({ path }) => path === 'B.md');
     if (file) index.record({ kind: 'renamed', from: 'A.md', file });
     await settled(index);
@@ -433,7 +431,6 @@ async function rebuiltFrom(vault: FakeVault) {
   return index;
 }
 
-/** The same series of changes on every run (mulberry32). */
 function seededRandom(seed: number): () => number {
   let state = seed;
   return () => {

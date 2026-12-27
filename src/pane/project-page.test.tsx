@@ -108,7 +108,6 @@ const settled = () =>
     await liveIndex.idle();
   });
 
-/** A step at a time, as a hand does: each is drawn before the next. */
 async function moveCard(title: string, to: string) {
   await act(async () => void fireEvent.dragStart(drawn().getByRole('article', { name: title })));
   await act(async () => void fireEvent.drop(drawn().getByRole('region', { name: new RegExp(`^${to},`) })));

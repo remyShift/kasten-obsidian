@@ -11,7 +11,6 @@ import {
   type OpenedObsidian,
 } from './testUtils/obsidian';
 
-/** A French vault in an English Obsidian, whose settings keep the daily notes side by side (docs/adr/0025). */
 test.describe.configure({ mode: 'serial' });
 
 let obsidian: OpenedObsidian;

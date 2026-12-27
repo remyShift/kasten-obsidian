@@ -9,7 +9,6 @@ import { DEFAULT_CONFIG, indexedNotes, readVaultSettings } from './vault-setting
 const VAULT_DIR = '/vault';
 const NOTHING_CHOSEN = { locale: 'en', own: NO_OWN_SETTINGS };
 
-/** Reads Obsidian's own settings from these files, by their path in its folder. */
 const configFiles =
   (files: Record<string, string>): ConfigFileReader =>
   (path) =>

@@ -5,16 +5,13 @@ import { UnusableDailyError } from '../daily/todays-daily';
 import type { PaneMessages } from './messages';
 
 interface DailyActions {
-  /** Opens today's daily, created if it is missing; fails with the reason it could not. */
   open: (event: MouseEvent) => Promise<void>;
   isThere: boolean;
   messages: { pane: PaneMessages; desk: SharedMessages['desk'] };
 }
 
-/** `Desk` gives its daily button no more than a class: the rest reaches it from the pane this way. */
 export const DailyContext = createContext<DailyActions | null>(null);
 
-/** Nothing once today's daily is there: the card's own link opens it, and a second button would do the same. */
 export function TodaysDailyButton({ className, first }: DailyButtonProps) {
   const daily = useContext(DailyContext);
   const [state, setState] = useState<{ isOpening: boolean; failure: string | null }>({

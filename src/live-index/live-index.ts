@@ -11,7 +11,6 @@ import { planChanges } from './change-plan';
 import { timed } from './timed';
 import type { VaultEvent, VaultFile, VaultNotes } from './vault-notes';
 
-/** How long events wait for others: a renamed folder sends one per note, which make a single update. */
 export const BATCH_DELAY_MS = 500;
 /** Files read at once: thousands together would run out of file descriptors. */
 const READS_AT_ONCE = 100;
@@ -19,20 +18,14 @@ const READS_AT_ONCE = 100;
 export interface FilledIndex {
   db: Database;
   settings: VaultSettings;
-  /** Their order gives their colour, and changes with the notes they hold. */
   drawers: Drawer[];
-  /** What the notes show, whether the settings name a format or not (docs/adr/0020). */
   dateFormat: DeducedDateFormat;
 }
 
 export interface IndexSnapshot {
-  /** The last index that could be built or updated, a new object each time; null until the vault is read once. */
   index: FilledIndex | null;
-  /** Why `index` does not follow the vault any more, until a rebuild catches up. */
   problem: string | null;
-  /** The notes `index` leaves out because they could not be read. They are tried again with each change. */
   unread: UnreadNote[];
-  /** Every file of the vault, those `index` leaves out too: the same array until one comes or goes. */
   files: string[];
 }
 
@@ -46,11 +39,6 @@ export interface LiveIndexOptions {
   readSettings: () => Promise<VaultSettings>;
 }
 
-/**
- * The vault's index, in memory, kept up to date from the vault's events (docs/adr/0002). Updates and rebuilds run one
- * after another. A note that cannot be read is left out, and named. An update that fails changes nothing in the index,
- * then a full rebuild catches up.
- */
 export class LiveIndex {
   readonly #options: LiveIndexOptions;
   readonly #db = openDatabase(':memory:');
@@ -73,16 +61,13 @@ export class LiveIndex {
     return () => this.#listeners.delete(listener);
   };
 
-  /** Whether a note is in the index: not before the vault is read, nor when the settings leave it out. */
   holds(path: string): boolean {
     if (!this.#snapshot.index) return false;
     return this.#db.prepare('SELECT 1 FROM notes WHERE path = ?').get(path) !== undefined;
   }
 
-  /** Reads the whole vault again, after the work under way. */
   readonly rebuild = (): Promise<void> => this.#queue(() => this.#rebuild());
 
-  /** Looks at the settings again, and reads the whole vault again only when they changed. */
   readonly followSettings = (): Promise<void> => this.#queue(() => this.#followSettings());
 
   /** The batch leaves a fixed delay after its first event, so a vault that never goes quiet still reaches the index. */
@@ -95,13 +80,11 @@ export class LiveIndex {
     }, BATCH_DELAY_MS);
   }
 
-  /** Takes the events there are without their delay, so what the plugin has just written is in the index at once. */
   readonly catchUp = (): Promise<void> => {
     this.#forgetTimer();
     return this.#queue(() => this.#catchUp());
   };
 
-  /** Settles once the work already asked for is done. */
   idle(): Promise<void> {
     return this.#work;
   }
@@ -136,7 +119,6 @@ export class LiveIndex {
 
   async #followSettings(): Promise<void> {
     const { index } = this.#snapshot;
-    // A desk open since the last session can ask before Obsidian has listed the vault.
     if (!index || (await this.#readsAs(index.settings))) return;
     await this.#rebuild();
   }

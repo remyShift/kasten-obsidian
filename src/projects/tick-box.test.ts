@@ -7,7 +7,6 @@ import { tickBoxIn, type BoxTick } from './tick-box';
 const TASK = 'Projects/Show/Labels.md';
 const TEXT = 'Before:\n\n- [ ] Print\n  - [x] Proof\n\n> - [ ] Cut\n';
 const NOTE = `---\nstatus: To do\n---\n${TEXT}`;
-/** Their lines in the file, as Obsidian lists them. */
 const BOXES = [5, 6, 8];
 const FIRST: BoxTick = { path: TASK, markdown: TEXT, drawn: 3, position: 0, checked: true };
 

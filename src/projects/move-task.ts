@@ -16,7 +16,6 @@ const REFUSALS = [
   [NoteEncodingError, 'unreadable'],
 ] as const;
 
-/** Writes a task's new status, and dates it in its history. */
 export function moveTaskIn(
   projects: ProjectsVault,
   { path, from, to }: TaskMove,

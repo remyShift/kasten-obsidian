@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// Stands in for `claude -p --output-format stream-json`. The question picks what it does: it fails on FAKE_ERROR,
-// goes silent after its first words on FAKE_SLOW, and tries to run code and to load an image on FAKE_UNSAFE. It cites the
-// note the question names, else the first it was given.
 let prompt = '';
 for await (const chunk of process.stdin) prompt += chunk;
 

@@ -3,7 +3,6 @@ import { settingsMessagesFor } from './messages';
 import { NO_OWN_SETTINGS, readOwnSettings } from './own-settings';
 
 const en = settingsMessagesFor('en');
-/** With what the settings tab says of each entry left out. */
 function read(saved: unknown) {
   const { settings, refusals } = readOwnSettings(saved);
   return { settings, refused: refusals.map(({ place, setting }) => `${place}: ${setting.reasonIn(en)}`) };

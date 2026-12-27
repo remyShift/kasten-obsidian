@@ -16,7 +16,6 @@ import { fileURLToPath } from 'node:url';
 import { chromium, expect, type Browser, type Page } from '@playwright/test';
 import type { App, Command, Hotkey, Plugin } from 'obsidian';
 
-/** Parts of Obsidian outside its public API, which only these specs use. */
 type DrivenApp = App & {
   plugins: {
     plugins: Record<string, Plugin | undefined>;
@@ -49,12 +48,10 @@ export const TEST_VAULT = join(ROOT, 'e2e/vault');
 export interface OpenedObsidian {
   page: Page;
   vaultDir: string;
-  /** What the window logged as an error since it opened. */
   errors: string[];
   close: () => Promise<void>;
 }
 
-/** A fresh copy of a vault in `.cache-e2e/`: the original is never opened. */
 export function copyVault(source: string, name: string): string {
   const vaultDir = join(CACHE, name);
   rmSync(vaultDir, { recursive: true, force: true });
@@ -63,11 +60,7 @@ export function copyVault(source: string, name: string): string {
   return vaultDir;
 }
 
-/**
- * Opens a vault in a second Obsidian, with a profile made for this run and deleted after it. The user's own Obsidian,
- * its settings and its vaults are another profile, which this one never reads. Community plugins are turned on in
- * this profile only.
- */
+/** The user's own Obsidian, its settings and its vaults are another profile, which this one never reads. */
 export async function openObsidian(vaultDir: string): Promise<OpenedObsidian> {
   if (!existsSync(OBSIDIAN)) throw new Error(`No Obsidian at ${OBSIDIAN}: name it in OBSIDIAN_PATH`);
   const profile = mkdtempSync(join(tmpdir(), 'kasten-obsidian-profile-'));
@@ -107,7 +100,6 @@ export async function installPlugin({ page, vaultDir }: OpenedObsidian): Promise
   });
 }
 
-/** Loads the window again, once Obsidian saved its layout with `tab` in it and its list of plugins: it writes both late. */
 export async function restartOnceSaved(obsidian: OpenedObsidian, tab: string): Promise<void> {
   const { vaultDir } = obsidian;
   const saved = (name: string) => {
@@ -151,7 +143,6 @@ export async function backToPane(page: Page): Promise<void> {
   await expect.poll(typeAfterBack).toBe('kasten-desk');
 }
 
-/** Obsidian opens its settings in a window of their own. */
 export async function openSettings(page: Page): Promise<Page> {
   const opened = page.context().waitForEvent('page');
   await page.evaluate(() => {

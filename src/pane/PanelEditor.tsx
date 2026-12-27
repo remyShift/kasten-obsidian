@@ -5,12 +5,10 @@ import { PanelTextEditor } from '@/features/projects/PanelTextEditor';
 import type { TextEditorProps } from '@/features/projects/panel-text';
 import { usePanelTab } from './panel-tab';
 
-/** The site's editor, over the CodeMirror of Obsidian (docs/adr/0026). */
 export function PanelEditor(props: TextEditorProps) {
   return <PanelTextEditor {...props} Editor={EditorOfWindow} />;
 }
 
-/** Made anew in another window, with the text being typed. */
 function EditorOfWindow(props: MarkdownEditorProps) {
   const { moves } = usePanelTab();
   return (

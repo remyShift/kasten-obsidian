@@ -1,4 +1,3 @@
-/** The parts of a text a model wrote, in the markdown models write. */
 export type Block =
   | { kind: 'heading'; level: number; text: string }
   | { kind: 'paragraph'; text: string }
@@ -10,7 +9,6 @@ export type Block =
 
 export interface ListItem {
   blocks: Block[];
-  /** Null when it is no task. */
   isDone: boolean | null;
 }
 
@@ -24,7 +22,6 @@ const TABLE_RULE = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/;
 /** A quote or a list deeper than this is drawn as a paragraph: no answer is, but a text can be made to be. */
 const DEEPEST = 12;
 
-/** What one kind of block takes of the lines, from the first one; null when they start with something else. */
 type Reader = (lines: string[], depth: number) => { block: Block; taken: number } | null;
 
 export function blocksOf(text: string): Block[] {
@@ -124,13 +121,11 @@ const readList: Reader = (lines, depth) => {
   return { block: { kind: 'list', start: number === undefined ? null : Number(number), items }, taken };
 };
 
-/** A numbered list ends where bullets start, and the other way round. */
 const isItemOf = (line: string | undefined, list: 'bullets' | 'numbers') => {
   const item = ITEM.exec(line ?? '');
   return item !== null && (item[2] === undefined ? 'bullets' : 'numbers') === list && !RULE.test(line ?? '');
 };
 
-/** The line of the marker, and those under it that are set further in, with the blank ones between. */
 function itemLines(lines: string[]): string[] {
   const own = indentOf(lines[0] ?? '');
   const isOutside = (line: string) => !isBlank(line) && indentOf(line) <= own;

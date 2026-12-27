@@ -1,7 +1,5 @@
 name: Obsidian checks
 
-# What Obsidian publishes of its directory's review, on the pull requests that name a new version (docs/adr/0007). Its
-# findings are warnings and its job is not required: the whole review runs on Obsidian's site only.
 on:
   pull_request:
     paths:

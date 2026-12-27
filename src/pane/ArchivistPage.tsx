@@ -20,7 +20,6 @@ interface ArchivistPageProps {
   keepPage: (page: Page) => void;
 }
 
-/** The archivist, asked in the plugin itself (docs/adr/0019). */
 export function ArchivistPage({ place, index, language, archivist, keepPage }: ArchivistPageProps) {
   const { history, choices } = archivist;
   useSyncExternalStore(choices.subscribe, () => choices.choices);
@@ -73,7 +72,6 @@ function useHost({ archivist, keepPage, strictLineBreaks }: HostOptions): Archiv
   );
 }
 
-/** Null too for an answer that left the history since. Its links lead where they would now. */
 function shownAnswer(archivist: Archivist, id: number | undefined): ShownAnswer | null {
   const kept = id === undefined ? null : archivist.history.read(id);
   if (!kept) return null;

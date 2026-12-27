@@ -4,10 +4,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { bundlePlugin, type Bundle } from './bundle.ts';
 import { ROOT } from './paths.ts';
 
-/** What it is made of is in docs/adr/0023, and its last raise in 0026. */
 const MAX_SIZE_KB = 790;
 
-/** What Obsidian gives its plugins of the editor it runs on. */
 const EDITOR = /^@(codemirror|lezer)\//;
 
 let bundle: Bundle;
@@ -17,7 +15,6 @@ beforeAll(async () => {
   inputs = Object.keys(bundle.metafile.inputs);
 });
 
-/** The modules whose code ends up in the bundle, unlike those esbuild only read. */
 function bundled(): string[] {
   const [output] = Object.values(bundle.metafile.outputs);
   return Object.entries(output?.inputs ?? {}).flatMap(([path, { bytesInOutput }]) => (bytesInOutput > 0 ? [path] : []));

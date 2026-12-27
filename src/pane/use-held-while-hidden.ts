@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 
 /**
- * The value as it was when the element was last in sight. Obsidian hides a tab behind another, or in a collapsed
- * sidebar, with `display: none`, which leaves it no size: what depends on the value then waits to be shown again
- * (docs/adr/0002).
+ * Obsidian hides a tab behind another, or in a collapsed sidebar, with `display: none`, which leaves it no size: what
+ * depends on the value then waits to be shown again (docs/adr/0002).
  */
 export function useHeldWhileHidden<Value>(
   value: Value,

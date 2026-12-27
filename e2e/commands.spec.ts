@@ -11,7 +11,6 @@ import {
   type OpenedObsidian,
 } from './testUtils/obsidian';
 
-/** Every page and every pinned tab opens from the command palette, whatever the header shows (docs/adr/0027). */
 test.describe.configure({ mode: 'serial' });
 
 const PINNED = 'kasten:open-pinned:Knowledge';
@@ -41,7 +40,6 @@ const settingsFile = () => join(obsidian.vaultDir, '.obsidian/plugins/kasten/dat
 const saved = () => JSON.parse(readFileSync(settingsFile(), 'utf8')) as object;
 const syncSettings = (changes: object) => writeFileSync(settingsFile(), JSON.stringify({ ...saved(), ...changes }));
 
-/** What the palette lists for these words. */
 async function searchPalette(words: string) {
   await command('command-palette:open');
   await page.locator('.prompt-input').fill(words);

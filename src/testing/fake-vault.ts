@@ -1,18 +1,10 @@
 import type { VaultEvent, VaultFile, VaultNotes } from '../live-index/vault-notes';
 import type { VaultFiles } from '../vault-access/vault-access';
 
-/**
- * A vault in memory that tells what happens to it and refuses what Obsidian refuses: the test's side of the one seam
- * with Obsidian.
- */
 export class FakeVault implements VaultNotes, VaultFiles {
-  /** Set to make every reading fail, as a disk error would. */
   readingError: Error | null = null;
-  /** The paths whose reading fails while the others can be read, as a file without permissions. */
   readonly unreadable = new Set<string>();
-  /** When its files were created. */
   createdAt = new Date(0);
-  /** How many times a file was read. */
   readings = 0;
   readonly #files = new Map<string, { raw: string; mtimeMs: number }>();
   readonly #folders = new Set<string>();
@@ -24,7 +16,6 @@ export class FakeVault implements VaultNotes, VaultFiles {
     for (const folder of emptyFolders) this.#folders.add(folder);
   }
 
-  /** What each file holds, by its path. */
   get contents(): Record<string, string> {
     return Object.fromEntries([...this.#files].map(([path, { raw }]) => [path, raw]));
   }
@@ -87,7 +78,6 @@ export class FakeVault implements VaultNotes, VaultFiles {
     this.#folders.add(path);
   }
 
-  /** As the disks of macOS and Windows see it. */
   #isTaken(path: string): boolean {
     return [...this.files(), ...this.#folders].some((taken) => taken.toLowerCase() === path.toLowerCase());
   }

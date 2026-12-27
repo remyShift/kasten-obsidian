@@ -1,11 +1,9 @@
 name: CI
 
-# The specs that need Obsidian itself run apart, in `e2e.yml`.
 on:
   pull_request:
   push:
     branches: [main]
-  # `release.yml` runs the same checks on a tag, then releases the files they built.
   workflow_call:
 
 permissions:

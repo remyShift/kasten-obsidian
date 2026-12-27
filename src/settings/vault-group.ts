@@ -9,7 +9,6 @@ export interface VaultGroupOptions extends VaultContents {
 
 type Field = keyof VaultChoices;
 
-/** The settings of the vault as a whole, in fields Obsidian draws, checks and keeps through the functions below. */
 export function vaultGroup(options: VaultGroupOptions) {
   const { messages } = options;
   const typedRow = <Type extends 'text' | 'textarea' | 'folder' | 'file'>(
@@ -44,14 +43,12 @@ export function vaultGroup(options: VaultGroupOptions) {
 const PATTERN_EXAMPLE = '**/_template.md';
 const DAILY_FORMAT_EXAMPLE = 'YYYY/MMMM/DD-MM-YYYY';
 
-/** What a field shows; undefined when the setting is none of these. */
 export function chosenForVault({ settings }: SettingsStore, key: string): string | undefined {
   if (!isField(key)) return undefined;
   const value = settings[key];
   return Array.isArray(value) ? value.join('\n') : value;
 }
 
-/** Keeps what a field holds once it was found right. */
 export async function chooseForVault(store: SettingsStore, key: string, value: unknown): Promise<void> {
   if (isField(key)) await store.change(withVaultChoice(store.settings, key, typed(key, value)));
 }
@@ -60,7 +57,6 @@ const isField = (key: string): key is Field => Object.hasOwn(NO_VAULT_CHOICES, k
 
 const typed = (key: Field, value: unknown) => (key === 'excludedPatterns' ? String(value).split('\n') : value);
 
-/** Beside its rule, a folder or a note chosen here is one the vault holds. */
 function reasonAgainst(options: VaultGroupOptions, key: Field, value: string): string | undefined {
   const { store, messages } = options;
   const changed = valueOrRefusal(() => withVaultChoice(store.settings, key, typed(key, value)));

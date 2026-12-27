@@ -1,9 +1,7 @@
-# Obsidian for Linux on a screen nobody sees, for `pnpm e2e` (docs/adr/0014). The image stays on the machine that builds
-# it: Obsidian's licence lets no one hand the app on.
+# The image stays on the machine that builds it: Obsidian's licence lets no one hand the app on.
 FROM node:26-bookworm-slim
 
-# What Obsidian needs of a desktop: a screen, a window manager, the libraries of Electron, and typefaces that have the
-# signs Kasten draws. Git is for `activity.spec.ts`.
+# The typefaces have the signs Kasten draws. Git is for `activity.spec.ts`.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
     xvfb herbstluftwm ca-certificates curl git fonts-dejavu-core fonts-inter \

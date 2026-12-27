@@ -1,6 +1,5 @@
 import type { Device } from '../archivist/device';
 
-/** What Obsidian keeps for a vault on this computer, in memory; `room` is how many characters each value may take. */
 export class FakeDevice implements Device {
   readonly kept = new Map<string, string>();
 

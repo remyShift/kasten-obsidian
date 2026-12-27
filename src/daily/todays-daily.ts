@@ -4,13 +4,10 @@ import type { VaultSettings } from '@/settings/settings';
 import { vaultSegments } from '@/shared/vault-path';
 import { dailyNotePath, findTodaysDaily } from '@/vault-index/daily';
 
-/** What finding and creating a daily needs from the vault. */
 export interface DailyVault extends Pick<VaultAccess, 'readNote' | 'createNote' | 'findPath'> {
-  /** The path of every note there is now, those the index leaves out too. */
   notes: () => string[];
 }
 
-/** The vault has no daily notes, names a template it does not hold, or a path outside its visible folders. */
 export type DailyTrouble = 'off' | 'noTemplate' | 'badPath';
 
 export class UnusableDailyError extends Error {
@@ -19,10 +16,6 @@ export class UnusableDailyError extends Error {
   }
 }
 
-/**
- * The path of today's daily: the one already there, else a new one, filled from the template as Obsidian's Daily notes
- * do (docs/adr/0005).
- */
 export async function todaysDaily(
   vault: DailyVault,
   { daily, dailyTemplate }: Pick<VaultSettings, 'daily' | 'dailyTemplate'>,

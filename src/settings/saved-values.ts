@@ -1,13 +1,10 @@
 import { RefusedSetting, valueOrRefusal } from './setting-rules';
 
-/** A value of the settings file that was left out. */
 export interface Refusal {
-  /** Where it was, in the words of the file: `drawers, 2`. */
   place: string;
   setting: RefusedSetting;
 }
 
-/** The entries of a list that follow its rule: one that is refused does not take the others down. */
 export function readList<Entry>(
   place: string,
   list: unknown,
@@ -27,7 +24,6 @@ export function readList<Entry>(
 
 const NOT_A_LIST = new RefusedSetting((messages) => messages.notAList);
 
-/** What each value of these choices has to be; a rule throws the `RefusedSetting` it breaks. */
 export type Rules<Choices> = { [Key in keyof Choices]: (value: unknown) => Choices[Key] };
 
 export interface ReadChoices<Choices> {
@@ -35,7 +31,6 @@ export interface ReadChoices<Choices> {
   refusals: Refusal[];
 }
 
-/** The choices the file holds, those it does not name as they are when nothing is chosen. */
 export function readChoices<Choices extends object>(
   rules: Rules<Choices>,
   none: Choices,

@@ -1,25 +1,17 @@
 import { canonical, type Board, type BoardInput } from '@/features/corkboard/layout';
 
-/** As many as Kasten's site keeps. */
 const BOARDS_KEPT = 8;
 
 interface KeptBoard {
   asked: BoardInput;
-  /** In an order that does not depend on the centre: a recentre asks for the same notes in another one. */
   inOrder: BoardInput;
   board: Board;
 }
 
-/**
- * The last boards laid out, found again by their notes and links. Kasten's site compares a digest of them, which needs
- * a module of Node's that the plugin does not take (docs/adr/0009).
- */
 export class BoardCache {
-  /** The most recently asked for first. */
   #kept: KeptBoard[] = [];
 
   find(asked: BoardInput): Board | undefined {
-    // Most changes of a vault leave a board as it was, and ask for it in the same order: no need to sort it.
     const found = this.#kept.find((kept) => isSameInput(kept.asked, asked)) ?? this.#findInOrder(asked);
     if (!found) return undefined;
     this.#putFirst({ ...found, asked });

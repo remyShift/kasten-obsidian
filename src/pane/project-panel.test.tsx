@@ -61,7 +61,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** The pane in a tab, which goes to the pages it is asked for as the view does. */
 async function opened(page: Page, notes: Record<string, string> = {}) {
   const live = await liveVault({ ...NOTES, ...notes });
   ({ files, liveIndex } = live);
@@ -121,7 +120,6 @@ const MATH_CSS = 'mjx-mfrac { display: inline-block }';
 const boxDrawn = (_: string, mark: string, text: string) =>
   `<li data-task="${mark.trim()}"><input type="checkbox" class="task-list-item-checkbox" ${mark === ' ' ? '' : 'checked'}>${text}</li>`;
 
-/** Obsidian's side of a note's text: the tests write it as the HTML Obsidian would draw, but for its checkboxes. */
 function drawnTexts(linked: Record<string, string>): TextDrawer & { closed: string[] } {
   const closed: string[] = [];
   return {

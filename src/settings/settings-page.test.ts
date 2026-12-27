@@ -15,7 +15,6 @@ let store: SettingsStore;
 const save = vi.fn<(saved: object) => Promise<void>>();
 const applied = vi.fn();
 const redraw = vi.fn();
-/** The folder the user picks next, among those offered. */
 let pick: (folders: string[]) => string;
 
 const page = (language: Language = 'en') =>
@@ -47,7 +46,6 @@ function listNamed(heading: string): FoldersList {
   return list;
 }
 
-/** What Obsidian calls once a row was dragged. */
 function reorderingOf(heading: string) {
   const list = listNamed(heading);
   if (!('onReorder' in list)) throw new Error(`The rows of ${heading} have no handle`);
@@ -68,7 +66,6 @@ interface TabRow {
   turn: (shown: boolean) => void;
 }
 
-/** The rows of the tabs as Obsidian draws them: a name, what kind of tab it is, and a switch. */
 const tabRows = () =>
   tabsList().items.map(({ name, desc, render }) => {
     const row: TabRow = { name, desc, shown: true, tooltip: '', turn: () => {} };
@@ -85,7 +82,6 @@ const tabRows = () =>
   });
 const tabNames = () => tabRows().map(({ name, shown }) => (shown ? name : `(${name})`));
 
-/** A row as Obsidian draws it: its fields, by the name the user reads, and the reason it shows. */
 function rowOf(heading: string, position: number) {
   const list = listNamed(heading);
   if (list.id === 'excludedFolders') throw new Error(`The rows of ${heading} have no field`);

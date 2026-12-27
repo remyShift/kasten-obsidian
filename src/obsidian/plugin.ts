@@ -24,10 +24,8 @@ import { textDrawer } from './text-drawer';
 import { folderOf, localDevice, newNoteFolder, noteAt, vaultFile, vaultFiles } from './vault-files';
 import { ICON, KastenView, tabOn, VIEW_TYPE, type TabProps } from './view';
 
-/** A name being typed changes the settings at each key: the vault is read again once it stops. */
 const TYPING_PAUSE_MS = 500;
 
-/** What the plugin adds to Obsidian, and what the rest of it takes from there (docs/adr/0001). */
 export default class KastenPlugin extends Plugin {
   private readonly languageOfObsidian: Language = languageOfObsidian();
   private shownLanguage: Language | null = null;
@@ -108,7 +106,6 @@ export default class KastenPlugin extends Plugin {
       openNote: (path, event) => void this.openNote(path, event),
       openTodaysDaily: (event) => this.openTodaysDaily(event),
       openSettings: () => this.openSettings(),
-      // Obsidian hands it to the browser.
       openLink: (url) => void window.open(url),
       followDialog: () => this.silenceShortcuts(),
     };
@@ -132,7 +129,6 @@ export default class KastenPlugin extends Plugin {
     void this.gitHistory.look();
   }
 
-  /** On screen, and in the settings, whose rows Obsidian draws from what it was last given. */
   private followLanguage() {
     const { language } = this;
     if (language === this.shownLanguage) return;
@@ -164,7 +160,6 @@ export default class KastenPlugin extends Plugin {
       this.addCommand({
         id: `open-${id}`,
         name: messages.openPlugin[id],
-        // Only once it has a folder: its page has nothing to show before.
         checkCallback: (checking) => {
           const isSetUp = pluginsOf(store.settings).some((plugin) => plugin.id === id);
           if (isSetUp && !checking) void this.openTab(pluginOn(id));
@@ -188,7 +183,6 @@ export default class KastenPlugin extends Plugin {
     });
   }
 
-  /** One for each page and each pinned tab, whether its tab is hidden or not (docs/adr/0027). */
   private addPageCommands() {
     const { liveIndex, messages, store } = this;
     const add = ({ id, name, page }: PageCommand) =>
@@ -231,14 +225,12 @@ export default class KastenPlugin extends Plugin {
     return path !== undefined && this.liveIndex.holds(path) ? path : null;
   }
 
-  /** The question is Obsidian's own, and the note goes where its settings say. */
   private async askToDelete(path: string) {
     const file = noteAt(this.app.vault, path);
     if (!file) throw new Error(`No note at ${path}`);
     return this.app.fileManager.promptForDeletion(file);
   }
 
-  /** Obsidian's own settings are read at the click: they decide what is written, and may have changed since. */
   private async openTodaysDaily(event: MouseEvent) {
     const notes = () => this.app.vault.getMarkdownFiles().map(({ path }) => path);
     const path = await todaysDaily({ ...this.vaultAccess, notes }, await this.readSettings(), new Date());
@@ -253,7 +245,6 @@ export default class KastenPlugin extends Plugin {
     setting.openTabById(this.manifest.id);
   }
 
-  /** Keeps Obsidian's shortcuts from acting behind a dialog of the pane, until what it gives back is called. */
   private silenceShortcuts() {
     const scope = new Scope();
     this.app.keymap.pushScope(scope);
@@ -281,7 +272,6 @@ export default class KastenPlugin extends Plugin {
     );
   }
 
-  /** In the tab already on this page, else in the first one there is, whose Back then returns to what it showed. */
   private async openTab(asked: Page) {
     const { workspace } = this.app;
     const page = withMostCited(asked, this.liveIndex.getSnapshot().index);
@@ -293,7 +283,6 @@ export default class KastenPlugin extends Plugin {
     await workspace.revealLeaf(leaf);
   }
 
-  /** Over the page of the tab in front, else of another one of Kasten's, else over the desk. */
   private async writeCard() {
     const { workspace } = this.app;
     const inFront = workspace.getActiveViewOfType(KastenView);

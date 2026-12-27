@@ -12,7 +12,6 @@ import {
   type OpenedObsidian,
 } from './testUtils/obsidian';
 
-/** A vault that writes its dates with the day first (docs/adr/0020). */
 test.describe.configure({ mode: 'serial' });
 
 let obsidian: OpenedObsidian;
@@ -38,7 +37,6 @@ test.afterAll(async () => {
 
 const pane = () => page.locator('.kasten-host');
 const panel = () => pane().getByRole('complementary');
-/** The bar of a task, whose name holds its dates. */
 const bar = (title: string) => pane().getByRole('link', { name: new RegExp(`^${title}, `) });
 const settingsFile = () => join(obsidian.vaultDir, '.obsidian/plugins/kasten/data.json');
 const onDisk = (title: string) => readFileSync(join(obsidian.vaultDir, dayFirstTaskPath(title)), 'utf8');

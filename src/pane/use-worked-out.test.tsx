@@ -5,7 +5,6 @@ import { useWorkedOut } from './use-worked-out';
 
 beforeEach(() => void Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true }));
 
-/** Work that ends when the test says so, one `finish` for each time it was started. */
 function heldWork() {
   const finishes: ((result: string) => Promise<void>)[] = [];
   const work = vi.fn(() => new Promise<string>((answer) => finishes.push((result) => act(async () => answer(result)))));

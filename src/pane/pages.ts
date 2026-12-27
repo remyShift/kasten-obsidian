@@ -4,7 +4,6 @@ import type { ProjectView } from '@/features/projects/projects-host';
 import { isPluginId, type PluginId } from '../settings/plugin-choices';
 import { isRecord } from '../settings/setting-rules';
 
-/** What the Kasten tab shows. Obsidian keeps it as the tab's state, in its history and from one session to the next. */
 export type Page =
   | { page: 'desk' }
   | DrawerPlace
@@ -18,19 +17,15 @@ export type Page =
 
 export interface DrawerPlace {
   page: 'drawer';
-  /** From the vault's root, which is ''. */
   folder: string;
 }
 
 export interface PinnedPlace {
   page: 'pinned';
-  /** The folder pinned in the settings: the one name of the tab that its label does not change. */
   tab: string;
-  /** The one shown: the tab's, or one under it. */
   folder: string;
 }
 
-/** A page of one of Kasten's official plugins. Its folder is in the settings. */
 export interface PluginPlace {
   page: 'plugin';
   id: PluginId;
@@ -38,24 +33,19 @@ export interface PluginPlace {
 
 export interface CorkboardPlace extends Scope {
   page: 'corkboard';
-  /** The path of the note in the middle. The most cited one without it, as when the vault was not read yet. */
   centre?: string;
 }
 
 export interface ArchivistPlace {
   page: 'archivist';
-  /** Written in the form, for the user to ask. Empty, the form waits for it. */
   question?: string;
-  /** The number of an answer of the history. */
   answer?: number;
 }
 
 export interface ProjectPlace {
   page: 'project';
-  /** The project's folder, without the path of the projects folder. */
   name: string;
   view: ProjectView;
-  /** The path of the note open in the panel, when one is. */
   peek?: string;
 }
 
@@ -110,15 +100,12 @@ function corkboardFrom(state: Record<string, unknown>): CorkboardPlace {
   return place;
 }
 
-/** As the site reads it in an address, where everything is text. */
 const textOf = (value: unknown) => (typeof value === 'string' || typeof value === 'number' ? String(value) : undefined);
 
 export const samePage = (one: Page, other: Page): boolean => isDeepStrictEqual(named(one), named(other));
 
-/** Without the fields it leaves empty. */
 const named = (page: Page) => Object.fromEntries(Object.entries(page).filter(([, value]) => value !== undefined));
 
-/** What the panel opens beside: it stays as far down as it was when a note opens there, or closes. */
 export function withoutPanel(page: Page): Page {
   return page.page === 'project' ? { page: 'project', name: page.name, view: page.view } : page;
 }

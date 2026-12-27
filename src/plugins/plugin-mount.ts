@@ -8,15 +8,12 @@ import { FolderWatch } from './folder-watch';
 export interface PluginMountOptions {
   liveIndex: Pick<LiveIndex, 'getSnapshot' | 'catchUp'>;
   vault: NoteEditingAccess;
-  /** `event` is the click it was asked by, which tells where to open it. */
   openNote: (path: string, event: MouseEvent | null) => void;
-  /** An `http` or `https` address, in the browser. */
   openLink: (url: string) => void;
 }
 
 export interface MountedPlugin extends PluginScope {
   locale: string;
-  /** The name of its tab, and its own settings. */
   settings: Record<string, string>;
 }
 
@@ -26,13 +23,8 @@ const WRITES: ReadonlySet<string> = new Set([
   'createNote',
 ] satisfies PluginRequest['type'][]);
 const NOT_READ_YET = { status: 503, body: { error: 'The vault is not read yet' } };
-/** The page draws with the pane's stylesheet, which has them all. */
 const NO_TOKENS = { colors: {}, statusColors: {}, fonts: {}, typefaces: [] };
 
-/**
- * One of Kasten's plugins on screen. What it knows of Kasten is answered here in memory, by what answers it on the site:
- * the same folder, the same version of the API, the same refusals (docs/adr/0023).
- */
 export class PluginMount {
   readonly kasten: Kasten;
   readonly #options: PluginMountOptions;
@@ -51,7 +43,6 @@ export class PluginMount {
     };
   }
 
-  /** The click a request may come from: the plugins do not hand it over. */
   clicked(event: MouseEvent): void {
     this.#click = event;
   }
@@ -60,7 +51,6 @@ export class PluginMount {
     this.#watch.follow(index);
   }
 
-  /** Never fails: what is thrown for a note is a 503 for the page, which says that nothing was saved. */
   #host(): PluginHost {
     const { openNote, openLink } = this.#options;
     const click = this.#click;

@@ -1,8 +1,4 @@
-/*
- * A note's text in the panel: Obsidian writes the elements, Kasten's `note-prose` styles them as on the site, and these
- * rules cover what only Obsidian writes (docs/adr/0013). In no layer, so they win over Kasten's.
- */
-
+/* In no layer, so these rules win over Kasten's. */
 .note-prose {
   /* A border, not an underline: Obsidian's review warns on any text-decoration but a single keyword. */
   & a[href] {
@@ -23,7 +19,6 @@
     font-size: var(--text-13);
   }
 
-  /* The properties are above, the bullets are the browser's, and nothing here folds, is copied or goes to a footnote. */
   &
     :is(
       .frontmatter,

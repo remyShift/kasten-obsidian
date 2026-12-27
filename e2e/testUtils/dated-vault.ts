@@ -1,16 +1,13 @@
 import { mkdirSync, readdirSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** How many notes were created in each of the eleven months before this one, the oldest first. The others are new. */
 const NOTES_PER_MONTH = [1, 3, 1, 2, 4, 1, 0, 2, 3, 1, 2];
 
-/** Local, as the daily notes are named. */
 export function dayName(date: Date): string {
   const padded = (part: number) => String(part).padStart(2, '0');
   return `${date.getFullYear()}-${padded(date.getMonth() + 1)}-${padded(date.getDate())}`;
 }
 
-/** Gives the vault what depends on the day the specs run: daily notes, and notes created over the past year. */
 export function dateVault(vaultDir: string, today: Date): { lastDaily: string; sixMonthsAgo: string } {
   const lastDaily = dayName(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 2));
   const sixMonthsAgo = dayName(new Date(today.getFullYear(), today.getMonth() - 6, today.getDate()));

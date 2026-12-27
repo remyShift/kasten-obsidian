@@ -18,12 +18,10 @@ interface PaneHeaderProps {
   page: Page;
   index: FilledIndex | null;
   language: Language;
-  /** Those in force, while the vault is not read yet: a hidden tab would show for an instant. */
   ownSettings: () => OwnSettings;
   newCard: NewCardProps;
 }
 
-/** The site's header, without what Obsidian already has: its search, its theme and its settings. */
 export function PaneHeader({ page, index, language, ownSettings, newCard }: PaneHeaderProps) {
   const messages = useSharedMessages();
   const count = useMemo(() => (index ? noteCount(index.db) : null), [index]);

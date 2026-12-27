@@ -12,7 +12,6 @@ function writePackage(folder: string, content: Record<string, unknown>) {
   writeFileSync(join(folder, 'package.json'), JSON.stringify(content));
 }
 
-/** A repository as pnpm leaves it, beside a checkout of Kasten. */
 beforeEach(() => {
   const parent = realpathSync(mkdtempSync(join(tmpdir(), 'use-kasten-')));
   root = join(parent, 'kasten-obsidian');

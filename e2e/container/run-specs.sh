@@ -1,6 +1,4 @@
 #!/bin/bash
-# Runs the specs on a screen in memory. Leaves their captures in /captures, and in /captures/failed what the window held
-# when one failed. Takes Playwright's own arguments.
 rm -rf /captures/failed
 export DISPLAY=:99
 Xvfb "$DISPLAY" -screen 0 1920x1200x24 -noreset >/dev/null 2>&1 &

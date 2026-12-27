@@ -12,10 +12,8 @@ import {
   type OpenedObsidian,
 } from './testUtils/obsidian';
 
-/** The settings of the vault as a whole (docs/adr/0006). */
 test.describe.configure({ mode: 'serial' });
 
-/** The group is captured whole, and is taller than the window Obsidian opens. */
 const ROOM_FOR_THE_GROUP = { width: 900, height: 1200 };
 const IN_A_MINUTE = new Date(Date.now() + 60_000);
 

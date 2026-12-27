@@ -1,16 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface WorkedOut<Result> {
-  /** Null until it is first worked out; the last one stays while the next is under way. */
   shown: { result: Result } | null;
-  /** Works it out again, and answers once that is on screen. */
   redraw: () => Promise<void>;
 }
 
 /**
- * What a page shows, worked out each time `workOut` is another function, so its caller has to keep the same one while
- * nothing it reads from changed. `redraw` is for what changes out of its sight: the index holds neither a Bases file
- * nor a note of the templates folder.
+ * Worked out each time `workOut` is another function: its caller has to keep the same one while nothing it reads from
+ * changed.
  */
 export function useWorkedOut<Result>(workOut: () => Promise<Result>): WorkedOut<Result> {
   const [round, setRound] = useState(0);

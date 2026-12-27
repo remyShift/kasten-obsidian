@@ -1,7 +1,5 @@
 name: Release
 
-# A tag equal to the manifest's version, pushed on main, drafts the GitHub release Obsidian installs from. The owner
-# tries its files, then publishes it (docs/adr/0007).
 on:
   push:
     tags: ['*']

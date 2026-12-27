@@ -1,4 +1,3 @@
-/* The only rule the plugin adds to Obsidian's own document: the pane draws up to its edges. */
 .view-content.kasten-view {
   padding: 0;
 }

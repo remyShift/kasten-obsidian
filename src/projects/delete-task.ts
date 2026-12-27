@@ -5,13 +5,11 @@ import type { FilledIndex } from '../live-index/live-index';
 import { refusalFor, type ProjectsVault } from './answer';
 
 export interface DeletingVault extends Pick<ProjectsVault, 'liveIndex'> {
-  /** Obsidian's own question, then the deletion where its settings send it; false when the user says no. */
   askToDelete: (path: string) => Promise<boolean>;
 }
 
 const refused = (refusal: DeletionRefusal) => ({ ok: false, refused: refusal }) as const;
 
-/** Deletes a task once the user agreed. One that still has sub-tasks is refused, as on the site (Kasten's ADR 0019). */
 export async function deleteTaskIn(
   { liveIndex, askToDelete }: DeletingVault,
   path: string,

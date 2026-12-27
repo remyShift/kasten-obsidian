@@ -15,7 +15,6 @@ import {
   type OpenedObsidian,
 } from './testUtils/obsidian';
 
-/** The archivist, with programs of `e2e/programs/` in the place of `claude` and of a search server. */
 test.describe.configure({ mode: 'serial' });
 
 let obsidian: OpenedObsidian;
@@ -48,8 +47,6 @@ const asked = () => pane().getByRole('region', { name: 'ALREADY ASKED' }).getByR
 const tabState = () => page.evaluate(() => app.workspace.getLeavesOfType('kasten-desk')[0]!.getViewState().state);
 const capture = (name: string) => page.screenshot({ path: join(CAPTURES, `${name}.png`) });
 
-/** The settings, in the window of their own Obsidian opens. */
-/** As the settings keep them on this computer, then Obsidian opened again. */
 async function setUp(choices: Record<string, string>) {
   await page.evaluate((changed) => {
     const kept = app.loadLocalStorage('kasten-archivist') as object;
@@ -58,7 +55,6 @@ async function setUp(choices: Record<string, string>) {
   await restartOnceSaved(obsidian, 'kasten-desk');
 }
 
-/** A server that speaks as llama.cpp and Ollama do, and lets in the pages of this origin. */
 async function modelServer(origin: string | null) {
   const server = createServer((request, response) => {
     if (origin) response.setHeader('access-control-allow-origin', origin);
@@ -116,7 +112,6 @@ test('the settings of the archivist stay out of the vault, and refuse a program 
   await settings.setViewportSize({ width: 900, height: 1500 });
   const group = settings.locator('.setting-group').filter({ hasText: 'These settings stay on this computer' });
   await group.screenshot({ path: join(CAPTURES, 'settings-archivist.png') });
-  // Obsidian checks a field once it is left.
   const fill = async (value: string) => {
     await row("Claude's program").getByRole('textbox').fill(value);
     await row("Claude's program").getByRole('textbox').blur();
@@ -257,6 +252,5 @@ test('what the archivist started stops with the plugin', async () => {
   expect(isRunning(pid)).toBe(true);
   await page.evaluate(() => app.plugins.disablePluginAndSave('kasten'));
   await expect.poll(() => isRunning(pid)).toBe(false);
-  // The server that does not let Obsidian in.
   expect(obsidian.errors.filter((error) => !/net::ERR_FAILED|CORS policy/.test(error))).toEqual([]);
 });

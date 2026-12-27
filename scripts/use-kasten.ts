@@ -3,11 +3,6 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { ROOT } from './paths.ts';
 
-/**
- * Points the plugin at a Kasten on this machine, or back at the one from npm (docs/adr/0003). It only moves the link in
- * `node_modules`, which git ignores: nothing of it can be committed, and CI installs the version `package.json` names.
- */
-
 const PACKAGE = '@remyshift/kasten';
 const DEFAULT_CHECKOUT = '../kasten';
 const USAGE = `Usage: pnpm kasten local [folder, ${DEFAULT_CHECKOUT} by default] | pnpm kasten npm`;
