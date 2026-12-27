@@ -3,15 +3,12 @@ import { isRecord } from '../settings/setting-rules';
 import type { Device } from './device';
 
 const KEY = 'kasten-answers';
-/** As many as the site keeps in sight. */
 const MOST_KEPT = 50;
 
-/** An answer as it is kept. Its number is the time it came at: it stands for no other one, on this computer or another. */
 export interface KeptAnswer extends NewAnswer {
   id: number;
 }
 
-/** The last answers, newest first, on this computer. */
 export class AnswerHistory {
   readonly #device: Device;
   readonly #now: () => Date;
@@ -38,7 +35,6 @@ export class AnswerHistory {
     return () => this.#listeners.delete(listener);
   };
 
-  /** The same list until an answer is added. */
   readonly getSnapshot = (): readonly KeptAnswer[] => this.#answers;
 
   latest(): HistorySummary[] {

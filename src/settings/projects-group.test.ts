@@ -29,7 +29,6 @@ const group = (languageOfVault: Language = 'en') =>
     deducedDateFormat: () => 'DD.MM.YYYY',
   });
 
-/** What Obsidian does with a value typed in the field of this name: it keeps it, or shows the reason it gets. */
 function typeIn(name: string, value: string): string | undefined {
   const control = group().items.find((item) => item.name === name)?.control;
   if (!control) throw new Error(`No field named ${name}`);

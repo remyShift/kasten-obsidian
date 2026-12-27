@@ -13,7 +13,6 @@ import {
   type OpenedObsidian,
 } from './testUtils/obsidian';
 
-/** The pages that only read the vault: the drawer, the registers and the pinned tabs. */
 test.describe.configure({ mode: 'serial' });
 
 let obsidian: OpenedObsidian;

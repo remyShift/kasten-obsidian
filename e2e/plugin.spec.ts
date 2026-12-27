@@ -31,7 +31,6 @@ test.beforeAll(async () => {
   vaultBefore = notesOf(vaultDir);
   obsidian = await openObsidian(vaultDir);
   ({ page } = obsidian);
-  // Obsidian draws its file list after its layout is ready.
   await page.locator('.nav-file-title').first().waitFor();
   obsidianStylesBefore = await page.evaluate(obsidianStyles);
   await installPlugin(obsidian);
@@ -42,9 +41,7 @@ test.afterAll(async () => {
   await obsidian?.close();
 });
 
-// Playwright's locators look inside open shadow roots.
 const pane = () => page.locator('.kasten-host');
-/** The card under this heading: Kasten's cards are sections, without a name of their own. */
 const card = (heading: string | RegExp) => pane().locator('section').filter({ hasText: heading });
 const pile = () => card('ON THE PILE').getByRole('link');
 const openFile = () => page.evaluate(() => app.workspace.getActiveFile()?.path ?? null);
@@ -56,7 +53,6 @@ const project = (name: string) =>
     .locator('main')
     .getByRole('link', { name: new RegExp(`^${name}`) });
 const activeTab = () => page.locator('.workspace-tab-header.mod-active');
-/** What Obsidian would save of each Kasten tab. */
 const tabStates = () =>
   page.evaluate(() => app.workspace.getLeavesOfType('kasten-desk').map((leaf) => leaf.getViewState().state));
 const viewType = () => page.evaluate(() => app.workspace.getMostRecentLeaf()?.view.getViewType());
@@ -429,7 +425,6 @@ test('the settings give drawers, shelves, pinned tabs and excluded folders, refu
   await list('Shelves').getByLabel('Format of the date').fill('YYYY-MM-DD');
   await list('Pinned tabs').getByLabel('Name').fill('Loose ends');
   await expect(list('Header tabs').locator('.setting-item').last()).toContainText('Loose ends');
-  // Tall enough for every list.
   await settings.setViewportSize({ width: 900, height: 1190 });
   await settings.getByText('Language', { exact: true }).scrollIntoViewIfNeeded();
   await settings.screenshot({ path: join(CAPTURES, 'settings.png') });
@@ -496,7 +491,6 @@ test('the settings of the projects change the list at once, refuse what the vaul
   await row('Task templates').getByRole('combobox').selectOption({ label: 'One for every task' });
   await fill('Board columns', 'Open, Closed');
   await fill('Start on the timeline', 'begins');
-  // High enough for the README's picture to hold every field of the group.
   await settings.setViewportSize({ width: 900, height: 800 });
   await row('Projects folder').scrollIntoViewIfNeeded();
   await settings.screenshot({ path: join(CAPTURES, 'settings-projects.png') });
@@ -630,7 +624,6 @@ test('nothing was logged as an error, but the note that could not be read', () =
   expect(obsidian.errors.filter((error) => !error.includes('Locked.md'))).toEqual([]);
 });
 
-/** As Obsidian's settings would write it. Returns what puts the files back. */
 function turnDailyNotesOff(): () => void {
   const dailySettings = join(obsidian.vaultDir, '.obsidian/daily-notes.json');
   const corePlugins = join(obsidian.vaultDir, '.obsidian/core-plugins.json');
@@ -643,12 +636,10 @@ function turnDailyNotesOff(): () => void {
   };
 }
 
-/** Playwright makes a window believe it always has the focus: coming back to it has to be told. */
 function comeBackTo(target: Page): Promise<boolean> {
   return target.evaluate(() => window.dispatchEvent(new Event('focus')));
 }
 
-/** Of each Kasten tab in the layout Obsidian opens next, which it writes a moment after the tabs change. */
 function savedTabStates(): unknown[] {
   const layout = readFileSync(join(obsidian.vaultDir, '.obsidian/workspace.json'), 'utf8');
   const states: unknown[] = [];
@@ -659,13 +650,11 @@ function savedTabStates(): unknown[] {
   return states;
 }
 
-/** Fails while Obsidian is still writing the file: to be read inside `toPass`, unless nothing has just changed. */
 function savedSettings(): Record<string, unknown> {
   const file = join(obsidian.vaultDir, '.obsidian/plugins/kasten/data.json');
   return JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
 }
 
-/** Every file of the vault but Obsidian's own, which it writes as its windows move. */
 function notesOf(vaultDir: string): Record<string, string> {
   const files = readdirSync(vaultDir, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile());
   const paths = files.map((entry) => join(entry.parentPath, entry.name)).filter((path) => !/\/\.obsidian\//.test(path));

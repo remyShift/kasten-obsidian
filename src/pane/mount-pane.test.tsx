@@ -175,7 +175,6 @@ describe('the pane', () => {
   });
 
   it('in a window of its own, hears of its size from that window, which renders even when the main one does not', async () => {
-    // The main window's pane works out no desk of its own meanwhile.
     act(() => pane.show(PROJECTS));
     const frame = document.body.appendChild(document.createElement('iframe'));
     const ownWindow = frame.contentWindow!;

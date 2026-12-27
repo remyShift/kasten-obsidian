@@ -17,7 +17,6 @@ const fr = {
   writeCard: 'Écrire une nouvelle fiche',
   pluginNames: { tracking: 'Suivi', timetable: 'Emploi du temps' } satisfies Record<PluginId, string>,
   openPlugin: { tracking: 'Ouvrir le suivi', timetable: "Ouvrir l'emploi du temps" } satisfies Record<PluginId, string>,
-  /** As the plugin itself would name it. */
   timetableNote: 'Emploi du temps',
   noFolder: "Cette page est éteinte, ou n'a pas de dossier.",
   excludedNotes:
@@ -120,10 +119,6 @@ export function paneMessagesFor(language: Language): PaneMessages {
   return MESSAGES[language];
 }
 
-/**
- * Kasten's strings for the desk, but one: the daily card's link is named for the site, which opens Obsidian. Here it
- * leads to today's daily once there is one, and to the last one before that.
- */
 export function deskMessagesFor(language: Language, daily: DeskData['daily']): SharedMessages {
   const messages = sharedMessagesFor(language);
   const dailyOpen = daily?.exists ? messages.desk.dailyToday : MESSAGES[language].openLastDaily;

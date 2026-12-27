@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { noteHref } from './links';
 import { forReading } from './note-text';
 
-/** As Obsidian 1.x writes them. */
 const internal = (link: string) =>
   `<a data-href="${link}" href="${link}" class="internal-link" target="_blank" rel="noopener nofollow">${link}</a>`;
 const NOTES: Record<string, string> = {
@@ -13,7 +12,6 @@ const NOTES: Record<string, string> = {
 };
 
 const TASK = 'Projects/Show/Labels.md';
-/** As written in the task, or in the note embedded in it, from which the same link leads elsewhere. */
 const linkedNote = (link: string, from: string) =>
   from === TASK ? (NOTES[link] ?? null) : (EMBEDDED[`${from} > ${link}`] ?? null);
 

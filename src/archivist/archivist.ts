@@ -22,10 +22,6 @@ export interface ArchivistOptions extends ProjectsVault {
   fileCard: FileCard;
 }
 
-/**
- * Answers questions from the vault. What it starts, `claude` and the search server, starts at a question and never
- * outlives the plugin (docs/adr/0019).
- */
 export class Archivist {
   readonly #options: ArchivistOptions;
   readonly #closing = new AbortController();
@@ -44,7 +40,6 @@ export class Archivist {
     return this.#options.choices;
   }
 
-  /** Those set up: a search always is. */
   get modes(): ArchivistMode[] {
     return availableModes(this.#settings.archivist);
   }
@@ -63,12 +58,10 @@ export class Archivist {
     yield* ask(question, mode, this.#answering(mode, index), AbortSignal.any([signal, this.#closing.signal]));
   }
 
-  /** Filed as a new card is: in the same folder, from the same template. */
   file({ title, body }: Draft): Promise<Filed> {
     return this.#options.fileCard({ title, text: body });
   }
 
-  /** The path of the note a wikilink opens now, or null. */
   noteResolver(): (target: string) => string | null {
     const { index } = this.#options.liveIndex.getSnapshot();
     if (!index) return () => null;
@@ -102,7 +95,6 @@ export class Archivist {
     }
   }
 
-  /** To tell whether it changed. */
   get #searchServer(): string {
     return JSON.stringify(this.#settings.semanticSearch);
   }

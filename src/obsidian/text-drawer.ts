@@ -5,7 +5,6 @@ import { noteAt } from './vault-files';
 /** Where Obsidian keeps the rules of the formulas it has drawn. It is not in its public API (docs/adr/0013). */
 const MATH_STYLES = '#MJX-CHTML-styles';
 
-/** The text of a note as Obsidian draws it, for the panel of a project. */
 export function textDrawer(app: App): TextDrawer {
   /** As Obsidian spells it: it looks a link up from the folder of the note that holds it. */
   const spelled = (path: string) => noteAt(app.vault, path)?.path ?? path;

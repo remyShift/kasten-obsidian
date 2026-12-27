@@ -14,9 +14,7 @@ import {
 
 test.describe.configure({ mode: 'serial' });
 
-/** Past the time a click waits for a second one. */
 const CLICK_SETTLED_MS = 700;
-/** Enough notes for the message to be seen while they are pinned. */
 const CROWD = 1_200;
 
 let obsidian: OpenedObsidian;
@@ -28,7 +26,6 @@ test.beforeAll(async () => {
   await page.setViewportSize({ width: 1600, height: 1000 });
   await installPlugin(obsidian);
   await command('kasten:open-desk');
-  // Before the vault is read, a click on the tab of the corkboard cannot name its note.
   await page.locator('.kasten-host').getByText('MOST CITED').waitFor();
 });
 
@@ -36,7 +33,6 @@ test.afterAll(async () => {
   await obsidian?.close();
 });
 
-/** What the pane draws, in Obsidian's main window or in one of its own. */
 const drawnIn = (window: Page) => {
   const pane = window.locator('.kasten-host');
   const board = pane.getByRole('group', { name: /^Graph centered on/ });
@@ -45,7 +41,6 @@ const drawnIn = (window: Page) => {
     board,
     centre: pane.getByRole('heading', { level: 1 }),
     card: (title: string) => board.getByRole('link', { name: new RegExp(`^${title},`) }),
-    /** The part of the board in sight. */
     sight: async () => (await board.getAttribute('viewBox'))!.split(' ').map(Number),
   };
 };
@@ -54,7 +49,6 @@ const command = (id: string) => page.evaluate((name) => app.commands.executeComm
 const openFile = () => page.evaluate(() => app.workspace.getActiveFile()?.path ?? null);
 const tabStates = () =>
   page.evaluate(() => app.workspace.getLeavesOfType('kasten-desk').map((leaf) => leaf.getViewState().state));
-/** As the command palette asks each command whether to list it. */
 const isOffered = () =>
   page.evaluate(() => app.commands.commands['kasten:show-on-corkboard']!.checkCallback!(true) === true);
 const on = (centre: string) => ({ page: 'corkboard', centre, by: 'links', depth: 1 });
@@ -191,7 +185,6 @@ test('a large board says it is being pinned over the last one, then stays while 
   for (let note = 0; note < CROWD; note += 1) {
     writeFileSync(join(crowd, `Pin ${note}.md`), `[[Pin ${Math.floor(note / 8)}]] [[Pin ${(note * 7) % CROWD}]]`);
   }
-  // The index hears of the last notes a little later than Obsidian: the plate counts those it holds.
   await expect
     .poll(async () => cardsFiled(await pane.locator('.kasten-page').innerText()), { timeout: 30_000 })
     .toBeGreaterThan(CROWD);
@@ -229,8 +222,6 @@ test('the board works the same in a window of its own', async () => {
   const popout = await opened;
   const { centre, card, board } = drawnIn(popout);
   await expect(card('Mundaneum')).toBeVisible();
-  // A window of its own opens at one size or another, and can still be taking it: the board would be fitted again.
-  // No box yet is neither tall nor low.
   const height = async () => (await board.boundingBox())?.height ?? NaN;
   await popout.setViewportSize({ width: 1300, height: 900 });
   await expect.poll(height).toBeGreaterThan(500);
@@ -251,10 +242,6 @@ test('nothing was logged as an error', () => {
 
 const cardsFiled = (text: string) => Number(/([\d,]+) cards, filed/.exec(text)?.[1]?.replace(',', '') ?? 0);
 
-/**
- * The board is measured a moment after it is drawn, and each time its window is resized. In a window that has just
- * opened, it can have no box yet.
- */
 async function fillsItsFrame(window: Page): Promise<void> {
   const { board, sight } = drawnIn(window);
   await expect
@@ -266,7 +253,6 @@ async function fillsItsFrame(window: Page): Promise<void> {
     .toBeCloseTo(1, 1);
 }
 
-/** Each way to move the board, from a board fitted to the pane and back to it. */
 async function steer(window: Page): Promise<void> {
   const { pane, board, sight } = drawnIn(window);
   await fillsItsFrame(window);

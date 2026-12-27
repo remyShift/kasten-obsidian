@@ -16,15 +16,11 @@ import {
 } from './setting-rules';
 import { NO_VAULT_CHOICES, readVaultChoices, type VaultChoices } from './vault-choices';
 
-/** What the plugin asks its user, kept in its `data.json`. Everything else comes from Obsidian (docs/adr/0006). */
 export interface OwnSettings extends VaultChoices, ProjectChoices, PluginChoices {
-  /** Their order gives their colour. Empty: one drawer per folder at the root of the vault. */
   drawers: DrawerInput[];
   excludedFolders: string[];
   shelves: ShelfInput[];
-  /** The folders with a tab of their own, in the order of their tabs when `tabs` gives none. */
   pinned: PinnedProject[];
-  /** The order of the tabs and those hidden, by their names (docs/adr/0021). */
   tabs: TabsLayout;
 }
 
@@ -37,7 +33,6 @@ export const NO_OWN_SETTINGS: OwnSettings = {
 
 export interface ReadSettings {
   settings: OwnSettings;
-  /** Where each entry left out was, and the rule it broke. */
   refusals: Refusal[];
 }
 

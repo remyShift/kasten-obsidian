@@ -5,7 +5,6 @@ import { todaysDaily, UnusableDailyError, type DailyVault } from './todays-daily
 
 const NOW = new Date('2026-12-16T09:05');
 
-/** A vault holding these notes, and those created in it since. */
 function vaultWith(notes: Record<string, string>, emptyFolders: string[] = []) {
   const files = new FakeVault(notes, emptyFolders);
   const vault: DailyVault = { ...vaultAccess(files), notes: () => files.files() };

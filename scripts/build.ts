@@ -4,7 +4,6 @@ import { ROOT } from './paths.ts';
 import { compileStylesheets } from './stylesheets.ts';
 import { describeKasten } from './use-kasten.ts';
 
-/** `dist/` holds the three files Obsidian installs, and nothing else. */
 const OUT = `${ROOT}/dist`;
 const BYTES_PER_KB = 1024;
 

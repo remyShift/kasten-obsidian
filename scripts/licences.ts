@@ -11,7 +11,6 @@ type BundledModules = Metafile['outputs'][string]['inputs'];
  */
 const ALWAYS_BUNDLED = ['@remyshift/kasten', 'tailwindcss'].map((name) => `${ROOT}/node_modules/${name}`);
 const PACKAGE_FOLDER = /^.*node_modules\/(?:@[^/]+\/)?[^/]+(?=\/)/;
-/** The licences the build knows how to carry, each found by how its text starts. */
 const LICENCES = [
   { name: 'MIT', start: 'Permission is hereby granted, free of charge' },
   { name: 'ISC', start: 'Permission to use, copy, modify, and/or distribute this software' },

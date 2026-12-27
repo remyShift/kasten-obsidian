@@ -24,16 +24,13 @@ export const DEFAULT_CONFIG: Omit<UserConfig, 'vaultDir'> = {
   tabs: { order: [], hidden: [] },
 };
 
-/** Kasten's settings name the vault's folder on the disk, which nothing here opens (docs/adr/0009). */
 const NO_FOLDER = '';
 
 export interface ChosenSettings {
-  /** The language of Obsidian, which is the vault's unless the user chose another. */
   locale: string;
   own: OwnSettings;
 }
 
-/** `readConfigFile` reads a file of Obsidian's own settings, by its path from their folder. */
 export async function readVaultSettings(
   readConfigFile: ConfigFileReader,
   { locale, own }: ChosenSettings,
@@ -57,13 +54,11 @@ export async function readVaultSettings(
   return resolveSettings(config, NO_FOLDER, await obsidianSettingsFrom(readConfigFile));
 }
 
-/** What was not chosen comes from Obsidian's own settings. */
 const dailyConfig = ({ dailyFolder, dailyFormat }: VaultChoices): UserConfig['daily'] => ({
   ...(dailyFolder && { folder: dailyFolder }),
   ...(dailyFormat && { pathFormat: dailyFormat }),
 });
 
-/** Only what was chosen: Kasten finds or names the rest. */
 function projectsConfig({ pinned, ...chosen }: ProjectChoices & Pick<OwnSettings, 'pinned'>): UserConfig['projects'] {
   const { projectsFolder, tasksFolder, taskTemplate, templateMode, columns, timelineStart, timelineEnd } = chosen;
   return {
@@ -82,9 +77,8 @@ function projectsConfig({ pinned, ...chosen }: ProjectChoices & Pick<OwnSettings
 const everythingIn = (folder: string) => `${folder.replaceAll(/[\\!*?+@|()[\]{}]/g, String.raw`\$&`)}/**`;
 
 /**
- * Whether a file belongs in the index, by the rules of Kasten's scan (`vault-files.ts`): a visible note, with neither
- * its path nor one of its folders excluded. The scan walks folders, where events and Obsidian give whole paths. It also
- * skips symbolic links, which the plugin keeps on purpose (docs/adr/0002).
+ * By the rules of Kasten's scan (`vault-files.ts`), which also skips symbolic links: the plugin keeps them on purpose
+ * (docs/adr/0002).
  */
 export function indexedNotes(exclude: string[]): (path: string) => boolean {
   const isExcluded = picomatch(exclude.length > 0 ? exclude : ['!**'], { dot: true });

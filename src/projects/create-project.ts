@@ -11,10 +11,6 @@ const REFUSALS = [
   [InvalidNotePathError, 'invalid'],
 ] as const;
 
-/**
- * Creates the project's folder with its note and its Bases file, as the site does, in the projects folder or the one a
- * vault without any is given. It answers once the index holds the project, which is opened next.
- */
 export async function createProjectIn(
   { liveIndex, vault }: ProjectsVault,
   name: string,

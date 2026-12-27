@@ -14,7 +14,6 @@ import {
   type OpenedObsidian,
 } from './testUtils/obsidian';
 
-/** The days counted from the history of git (docs/adr/0024). */
 test.describe.configure({ mode: 'serial' });
 
 let obsidian: OpenedObsidian;

@@ -15,7 +15,6 @@ export type PanelNote = Pick<ProjectPageProps, 'opened' | 'text'>;
 
 interface PeekedNote {
   board: BoardView | null;
-  /** The path the tab has open in the panel. */
   peek: string | undefined;
   vault: Pick<VaultAccess, 'readNote'>;
   texts: TextDrawer;
@@ -23,10 +22,6 @@ interface PeekedNote {
 
 const CLOSED: PanelNote = { opened: null, text: null };
 
-/**
- * The note open in the panel, with its text. The panel opens once the text is read, and the one before stays until then.
- * A note the project no longer has, deleted or renamed since, leaves the board alone.
- */
 export function useOpenedNote({ board, peek, vault, texts }: PeekedNote): PanelNote {
   const read = useCallback(
     async () => (board && peek && openedNote(board, peek) ? { path: peek, text: await textOf(vault, peek) } : null),
@@ -44,7 +39,6 @@ export function useOpenedNote({ board, peek, vault, texts }: PeekedNote): PanelN
   }, [board, path, editable, texts]);
 }
 
-/** Null when the note is not text: its panel says so. */
 async function textOf(vault: Pick<VaultAccess, 'readNote'>, path: string): Promise<EditableBody | null> {
   const raw = await vault.readNote(path);
   return raw === null || raw.includes(UNDECODED) ? null : editableBody(raw, versionOf);

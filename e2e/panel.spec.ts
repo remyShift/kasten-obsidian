@@ -51,7 +51,6 @@ test.afterAll(async () => {
   await obsidian?.close();
 });
 
-/** What the pane draws, in Obsidian's main window or in one of its own. */
 const drawnIn = (window: Page) => {
   const pane = window.locator('.kasten-host');
   return {
@@ -75,7 +74,6 @@ const openCard = async (title: string, window = page) => {
   await expect(drawnIn(window).panel.getByRole('heading', { name: title })).toBeVisible();
 };
 const closePanel = (window = page) => drawnIn(window).panel.getByRole('link', { name: 'Close the panel' }).click();
-/** Obsidian's own windows over the page, in whichever of its windows they opened. */
 const modals = () =>
   obsidian.page
     .context()
@@ -123,7 +121,6 @@ test('the text of a note is drawn in the style of the site, formulas included', 
   await expect(text.getByRole('link', { name: 'Card catalogue' }).first()).toHaveCSS('border-bottom-style', 'solid');
   await expect(text.getByText('A note never written')).toHaveCSS('border-bottom-style', 'dashed');
   await expect(text.locator('.math mjx-container')).toBeVisible();
-  // Without MathJax's own rules, a fraction reads as two numbers side by side.
   const fraction = text.locator('mjx-mfrac');
   await expect(fraction).toBeVisible();
   const [over, under] = await fraction.evaluate((node) =>
@@ -148,7 +145,6 @@ test('an embedded note has the rules of its formulas, and links that start from 
   await openCard(EMBEDDING);
   const signs = panel.locator('mjx-container mjx-c');
   await expect(signs.first()).toBeVisible();
-  // Each sign has a rule of its own, whose padding is its width: without it, the signs run into each other.
   const widths = () =>
     signs.evaluateAll((all) =>
       all.map((sign) => {
@@ -193,7 +189,6 @@ test('a link of the text opens its note, and one to a missing note creates nothi
   await embedded.click();
   await expect.poll(openFile).toBe('Knowledge/Card catalogue.md');
   await backToPane(page);
-  // Its name is its address, which Obsidian writes as its label.
   const external = text.getByText('the site');
   await expect(external).toHaveAttribute('href', 'https://example.com/frames');
   await expect(external).toHaveAttribute('target', '_blank');
@@ -405,7 +400,6 @@ test('nothing was logged as an error', () => {
   expect(obsidian.errors).toEqual([]);
 });
 
-/** Changes a task's status and saves it by its key, then closes its panel by its own. */
 async function useKeys(window: Page, title: string): Promise<void> {
   const { panel, status } = drawnIn(window);
   await openCard(title, window);

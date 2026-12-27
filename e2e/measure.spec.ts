@@ -4,17 +4,12 @@ import { test, type Page } from '@playwright/test';
 import { dateVault } from './testUtils/dated-vault';
 import { copyVault, installPlugin, openObsidian } from './testUtils/obsidian';
 
-/** How long the index and the desk hold Obsidian's only thread, on a generated vault. Prints figures, checks none. */
-
 const NOTES = 1_400;
 const LINKS_PER_NOTE = 7;
 const FOLDERS = 20;
-/** How many of the notes are the tasks of one project, whose board is opened. */
 const TASKS = 100;
 const ROUNDS = 20;
-/** Past the delay events wait for (`BATCH_DELAY_MS`), and the work they start. */
 const ROUND_MS = 900;
-/** From the index on, what the plugin does with an event is over by then. */
 const AFTERMATH_MS = 200;
 
 test('the index on a large vault', async () => {
@@ -114,7 +109,6 @@ async function measureRegisters(page: Page): Promise<void> {
   await report(page, 'a note modified, the registers open');
 }
 
-/** The whole vault on the corkboard: laid out piece by piece, then followed. */
 async function measureCorkboard(page: Page): Promise<void> {
   const show = (centre: string, reach: object) =>
     page.evaluate(
@@ -169,7 +163,6 @@ async function openBoard(page: Page, panel: { peek?: string } = {}): Promise<voi
   await measured(page);
 }
 
-/** Runs the same edit on another note each round, each in a batch of its own. */
 async function repeat(page: Page, edit: (round: number) => Promise<unknown>): Promise<void> {
   for (let round = 0; round < ROUNDS; round += 1) {
     await page.evaluate(edit, round);
@@ -181,13 +174,10 @@ interface Measure {
   name: string;
   start: number;
   duration: number;
-  /** How long Obsidian answered nothing around it: the index, then the pane drawn again. */
   held: number;
-  /** All the time it answered nothing from then on, in as many pieces: the browser's painting and collecting included. */
   heldInAll: number;
 }
 
-/** Collects the plugin's own measures, and beside them the gaps in a heartbeat, which show the thread held. */
 async function observe(page: Page): Promise<void> {
   await page.evaluate((aftermath) => {
     const measures: Measure[] = [];
@@ -216,12 +206,10 @@ async function observe(page: Page): Promise<void> {
   }, AFTERMATH_MS);
 }
 
-/** The measures since the last call. */
 function measured(page: Page): Promise<Measure[]> {
   return page.evaluate(() => (globalThis as unknown as { kastenMeasures: Measure[] }).kastenMeasures.splice(0));
 }
 
-/** How long Obsidian answered nothing, each time since the last call. */
 function holds(page: Page): Promise<number[]> {
   return page.evaluate(() => {
     const { kastenGaps } = globalThis as unknown as { kastenGaps: { start: number; end: number }[] };
@@ -256,7 +244,6 @@ async function report(page: Page, label: string, name = 'kasten:update'): Promis
 
 const ms = (duration: number) => `${duration.toFixed(1)} ms`;
 
-/** The same notes on every run: a few paragraphs, a property, and links to other notes. Daily notes are on. */
 function generateVault(folder: string): void {
   rmSync(folder, { recursive: true, force: true });
   mkdirSync(join(folder, '.obsidian'), { recursive: true });

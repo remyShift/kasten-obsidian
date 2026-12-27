@@ -7,14 +7,10 @@ import type { CardDialog } from './NewCard';
 import { Pane, type PaneProps, type ShownPaneProps } from './Pane';
 
 export interface MountedPane {
-  /** Nothing is drawn before the first page: Obsidian opens the view, then says where the tab was. */
   show: (page: Page) => void;
   setTheme: (theme: 'light' | 'dark') => void;
-  /** Everything on screen is written again, where it was. */
   speak: (language: Language) => void;
-  /** Opens the dialog of a new card, over the page shown. */
   writeCard: () => void;
-  /** Obsidian moved the tab to another window, as it does without telling what is drawn in it. */
   moved: () => void;
   unmount: () => void;
 }
@@ -64,7 +60,6 @@ function Drawn({ css, isWritingCard, cardDialog, ...props }: DrawnProps) {
   );
 }
 
-/** What scrolls is the pane's and not its page's: another page starts at its top, as on the site. */
 function Scroller({ page, children }: { page: Page; children: ReactNode }) {
   const scroller = useRef<HTMLDivElement>(null);
   const place = pageHref(withoutPanel(page));

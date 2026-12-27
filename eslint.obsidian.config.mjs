@@ -1,10 +1,9 @@
 import obsidianmd from 'eslint-plugin-obsidianmd';
 import { defineConfig, globalIgnores } from 'eslint/config';
 
-// The rules of the review each release gets in Obsidian's directory, run with no warning allowed (docs/adr/0007). Kept
-// apart from eslint.config.mjs: they look at the files the review looks at, package.json included, and at no other.
+// Kept apart from eslint.config.mjs: these rules look at the files the review of Obsidian's directory looks at,
+// package.json included, and at no other (docs/adr/0007).
 
-/** What the review turns on over the plugin's recommended rules, from Obsidian's `obsidian-workflows` action. */
 const SCANNER_RULES = Object.fromEntries(
   [
     'commands/no-command-in-command-id',
@@ -35,7 +34,6 @@ const SEEN_BY_THE_REVIEW_ONLY = [
 ];
 
 export default defineConfig([
-  // The names the review leaves out, from the FAQ of Obsidian's directory, and what Git does not follow.
   globalIgnores([
     '**/*.{test,tests,spec,specs}.*',
     '**/{test,tests,__tests__,testUtils,e2e-tests,mocks,__mocks__}/**',

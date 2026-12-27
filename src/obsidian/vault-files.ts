@@ -4,12 +4,10 @@ import type { Device } from '../archivist/device';
 import type { VaultFile } from '../live-index/vault-notes';
 import type { VaultFiles } from '../vault-access/vault-access';
 
-/** The file a link names by its composed (NFC) path, a note or not, however Obsidian spells it. */
 export function noteAt(vault: Vault, path: string): TFile | undefined {
   return vault.getFileByPath(path) ?? vault.getFiles().find((file) => file.path.normalize('NFC') === path);
 }
 
-/** All the plugin reads and writes by path, through Obsidian's own API (docs/adr/0010). */
 export function vaultFiles({ vault, workspace }: App): VaultFiles {
   const fileAt = (path: string) => {
     const file = vault.getFileByPath(path);
@@ -32,7 +30,6 @@ export function vaultFiles({ vault, workspace }: App): VaultFiles {
   };
 }
 
-/** A note as the index reads it. */
 export function vaultFile(vault: Vault, file: TFile): VaultFile {
   const path = file.path.normalize('NFC');
   return {
@@ -49,11 +46,9 @@ export function vaultFile(vault: Vault, file: TFile): VaultFile {
   };
 }
 
-/** The vault's folder on this computer: for git alone, since the plugin opens no file (docs/adr/0009, 0024). */
 export const folderOf = ({ adapter }: Vault): string | null =>
   adapter instanceof FileSystemAdapter ? adapter.getBasePath() : null;
 
-/** What Obsidian keeps in its own profile on this computer, for this vault. */
 export const localDevice = (app: App): Device => ({
   load: (key) => app.loadLocalStorage(key) as unknown,
   save: (key, value) => app.saveLocalStorage(key, value),

@@ -26,7 +26,6 @@ const groups = (languageOfVault: Language = 'en') =>
     notes: () => [],
   });
 
-/** What Obsidian does with a value typed in this field: it keeps it, or shows the reason it gets. */
 function typeIn(key: string, value: string): string | undefined {
   const control = groups()
     .flatMap(({ items }) => items)

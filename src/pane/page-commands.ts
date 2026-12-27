@@ -5,7 +5,6 @@ import type { OwnSettings } from '../settings/own-settings';
 import type { PaneMessages } from './messages';
 import { ASK, CORKBOARD, DESK, drawerOn, pinnedOn, PROJECTS, REGISTERS, type Page } from './pages';
 
-/** A command of Obsidian's that opens a page (docs/adr/0027). */
 export interface PageCommand {
   /** Obsidian keeps a hotkey under it: changed, the user's hotkey is lost. */
   id: string;
@@ -26,15 +25,14 @@ export function pageCommands(messages: PaneMessages): PageCommand[] {
 
 interface PinnedTabsOptions {
   liveIndex: Pick<LiveIndex, 'getSnapshot' | 'subscribe'>;
-  /** Those in force, while the vault is not read yet. */
   ownSettings: () => OwnSettings;
   messages: PaneMessages;
   commands: { add: (command: PageCommand) => void; remove: (id: string) => void };
 }
 
 /**
- * Gives each pinned tab its command, and keeps them in step with the settings the vault was last read with, as the
- * header does: a command given sooner would lead to a page that does not know its folder yet.
+ * In step with the settings the vault was last read with, as the header is: a command given sooner would lead to a
+ * page that does not know its folder yet.
  */
 export function followPinnedTabs({ liveIndex, ownSettings, messages, commands }: PinnedTabsOptions): () => void {
   let labels = new Map<string, string>();
@@ -57,5 +55,4 @@ const pinnedCommand = ({ folder, label }: PinnedProject, messages: PaneMessages)
   page: pinnedOn(folder),
 });
 
-/** From the folder, which a new label does not change. */
 const pinnedCommandId = (folder: string) => `open-${pinnedTabId(folder)}`;

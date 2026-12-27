@@ -13,7 +13,6 @@ import {
   type OpenedObsidian,
 } from './testUtils/obsidian';
 
-/** The plugin in one language, and Obsidian, with what is written in the vault, in the other (docs/adr/0022). */
 test.describe.configure({ mode: 'serial' });
 
 let obsidian: OpenedObsidian;

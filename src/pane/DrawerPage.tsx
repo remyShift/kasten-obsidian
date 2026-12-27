@@ -15,7 +15,6 @@ interface DrawerPageProps {
   language: Language;
 }
 
-/** A folder of the vault: its drawer, its subfolders and its notes. */
 export function DrawerPage({ folder, index, language }: DrawerPageProps) {
   const page = useRef<HTMLDivElement>(null);
   const { held } = useHeldWhileHidden(index, page);

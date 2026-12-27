@@ -5,7 +5,6 @@ import type { FilledIndex } from '../live-index/live-index';
 import { timed } from '../live-index/timed';
 import { useToday } from './use-today';
 
-/** What the desk shows, with the day it was worked out for. Without `creations`, the dates of the files count. */
 export function useDesk(
   index: FilledIndex,
   creations: Map<string, number> | undefined,

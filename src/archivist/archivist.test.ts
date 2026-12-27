@@ -21,7 +21,6 @@ const NOTES = {
 const FILED = { ok: true, path: 'Inbox/What is CQRS.md', href: '#' } as const;
 
 let archivist: Archivist | undefined;
-// The index waits by the timers of the window; the rest runs programs, which jsdom gets in the way of.
 beforeEach(() => void vi.stubGlobal('window', globalThis));
 afterEach(async () => {
   await archivist?.close();
@@ -39,7 +38,6 @@ async function hired(chosen: Partial<ArchivistChoices> = {}) {
   return { archivist, history, choices, fileCard };
 }
 
-/** `servers` gives the process of each search server a question went to. */
 async function withSearchServer() {
   const folder = mkdtempSync(join(tmpdir(), 'kasten-search-'));
   onTestFinished(() => rmSync(folder, { recursive: true }));

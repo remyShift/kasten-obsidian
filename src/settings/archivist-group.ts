@@ -15,7 +15,6 @@ export interface ArchivistGroupOptions {
 
 const LOCAL_URL_EXAMPLE = 'http://127.0.0.1:11434/v1/chat/completions';
 
-/** The settings of the archivist, in fields Obsidian draws and checks. They stay on this computer (docs/adr/0019). */
 export function archivistGroup({ choices, messages }: ArchivistGroupOptions) {
   const row = <Control>(key: keyof ArchivistChoices, control: Control) => ({
     name: messages[key],
@@ -51,11 +50,9 @@ export function archivistGroup({ choices, messages }: ArchivistGroupOptions) {
   };
 }
 
-/** What a field shows; undefined when the setting is none of these. */
 export const chosenForArchivist = ({ choices }: ArchivistChoicesStore, key: string): string | undefined =>
   isArchivistChoice(key) ? choices[key] : undefined;
 
-/** Keeps what a field holds once it was found right. */
 export function chooseForArchivist(store: ArchivistChoicesStore, key: string, value: unknown): void {
   if (isArchivistChoice(key)) store.change(withArchivistChoice(store.choices, key, value));
 }

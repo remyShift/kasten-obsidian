@@ -6,7 +6,6 @@ export const PROJECT = 'Open drawers';
 const FOLDER = `Projects/${PROJECT}`;
 export const taskPath = (title: string) => `${FOLDER}/${title}.md`;
 
-/** Written as no tool would: what a move must leave alone, down to its line endings and its spaces. */
 export const ODD_TASK = [
   '---',
   'owner:   "Ada"   # until March',
@@ -22,13 +21,11 @@ export const ODD_TASK = [
   '',
 ].join('\r\n');
 
-/** A project without a Bases file nor a template, its accents apart from their letters, as some disks and programs write them. */
 export const BARE_PROJECT = 'Été à Séoul';
 const BARE_FOLDER = `Projects/${BARE_PROJECT.normalize('NFD')}`;
 
 const BYTE_ORDER_MARK = '﻿';
 
-/** Adds a project to a copy of the test vault: tasks in each column, on the timeline, and some hard to write into. */
 export function addProject(vaultDir: string, today: Date): void {
   const day = (offset: number) => dayName(new Date(today.getFullYear(), today.getMonth(), today.getDate() + offset));
   const task = (properties: string[], body = '') => ['---', ...properties, '---', body].join('\n');
@@ -66,7 +63,6 @@ export function addProject(vaultDir: string, today: Date): void {
   writeNote(vaultDir, 'Templates/Drawer task.md', task(['owner: Ada'], '# {{title}}\n'));
 }
 
-/** A task with something of all that Obsidian draws, whose text is read in the panel. */
 export const ILLUSTRATED = 'Choose the frames';
 export const ILLUSTRATED_TEXT = [
   'Two sizes, as for the [[Card catalogue]] and [the lenders](Ask%20the%20lenders.md), not [[A note never written]].',
@@ -96,10 +92,8 @@ export const ILLUSTRATED_TEXT = [
   '',
 ].join('\n');
 
-/** A task whose text is another note, in another folder: its formula and its links are that note's. */
 export const EMBEDDING = 'Order the glass';
 
-/** Not a note, and its accents apart from their letters, as some disks and programs write them. */
 export const DRAWING = 'Découpe.canvas'.normalize('NFD');
 
 export function addIllustratedTask(vaultDir: string): void {

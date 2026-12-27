@@ -13,16 +13,12 @@ import { vaultGroup } from './vault-group';
 import { tabsList, type TabsListOptions } from './tabs-list';
 
 export interface SettingsPageOptions extends ProjectsGroupOptions, PluginGroupsOptions, TabsListOptions {
-  /** Both kept apart from the store: they stay on this computer. */
   choices: ArchivistChoicesStore;
   gitProgram: GitProgram;
-  /** Asks the user for one of these folders. */
   pickFolder: (folders: string[], picked: (folder: string) => void) => void;
-  /** Draws the page again, once its lists have changed. */
   redraw: () => void;
 }
 
-/** What the page uses of a row and of a text field of Obsidian's (its `Setting` and `TextComponent`). */
 export interface SettingRow {
   addText: (fill: (text: TextField) => unknown) => unknown;
   setErrorMessage: (reason: string | null) => unknown;
@@ -34,10 +30,6 @@ export interface TextField {
   onChange: (changed: (value: string) => void) => unknown;
 }
 
-/**
- * What the settings tab shows, in the shape Obsidian draws by itself (its `getSettingDefinitions`): `src/obsidian/settings-tab.ts` only
- * hands it over.
- */
 export function settingsPage(options: SettingsPageOptions) {
   const { store, messages } = options;
   const reasons = store.refusals.map(({ place, setting }) => `${place}: ${setting.reasonIn(messages)}`);
@@ -70,29 +62,24 @@ export function settingsPage(options: SettingsPageOptions) {
   ];
 }
 
-/** First, for who does not read the language they find. */
 const languageRow = (messages: SettingsMessages) => ({
   name: messages.language,
   desc: messages.languageHint,
   control: { type: 'dropdown' as const, key: 'language' as const, options: messages.languages },
 });
 
-/** The lists whose entries are a folder with a name. */
 type NamedList = 'drawers' | 'shelves' | 'pinned';
 type NamedEntry = DrawerInput & ShelfInput;
 
 interface EntryField {
   field: 'label' | 'key' | 'dateFormat';
-  /** What the user reads when they point at the field. */
   name: string;
-  /** Shown while the field is empty. */
   example: (entry: NamedEntry) => string;
 }
 
 interface NamedListShape {
   list: NamedList;
   texts: ListTexts;
-  /** What an entry may have beside its name. */
   detail?: EntryField;
 }
 
@@ -102,7 +89,6 @@ interface ListTexts {
   add: string;
 }
 
-/** With a handle on each row. The pinned folders have none: the list of the tabs orders them (docs/adr/0021). */
 function orderedList(options: SettingsPageOptions, shape: NamedListShape) {
   const { store, redraw } = options;
   const { list } = shape;
@@ -157,11 +143,9 @@ interface FolderList<List extends ListOfFolders> {
   list: List;
   texts: ListTexts;
   folders: () => string[];
-  /** The settings with one more folder in the list. */
   add: (folder: string) => Partial<OwnSettings>;
 }
 
-/** What the lists share: a folder is added by picking it, never typed, and removed from its row. */
 function listOfFolders<List extends ListOfFolders>(
   options: SettingsPageOptions,
   { list, texts, folders, add }: FolderList<List>,
@@ -193,7 +177,6 @@ interface RowContent {
   fields: EntryField[];
 }
 
-/** One text field per value. A value that breaks a rule stays in its field, with the reason, and is not kept. */
 function fillRow({ store, messages }: SettingsPageOptions, row: SettingRow, { list, position, fields }: RowContent) {
   const reasons = new Map<EntryField['field'], string>();
   for (const { field, name, example } of fields) {
@@ -227,7 +210,6 @@ interface TypedValue {
   value: string;
 }
 
-/** The list with this value in one of its entries; throws the `RefusedSetting` of the rule it breaks. */
 function withValue(entries: NamedEntry[], { list, position, field, value }: TypedValue): Partial<OwnSettings> {
   const others = entries.filter((_, other) => other !== position);
   const entry = ENTRY_RULES[list]({ ...entries[position], [field]: value }, others);

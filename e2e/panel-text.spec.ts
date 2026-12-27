@@ -11,11 +11,9 @@ import {
 } from './testUtils/obsidian';
 import { addProject, PROJECT, taskPath } from './testUtils/project-vault';
 
-/** The text of a note changed from the panel: its checkboxes, and all of it in the editor (docs/adr/0026). */
 test.describe.configure({ mode: 'serial' });
 
 const TASK = 'Hang the frames';
-/** Kasten's `accent-text` with the lamp on: the ink of a title in the editor. */
 const TITLE_INK = 'rgb(176, 58, 8)';
 const HEAD = '---\nstatus: To do\nowner:  Ada # until March\n---\n';
 const TEXT = [
@@ -150,7 +148,6 @@ test('the text is edited in the panel with the colours of its markdown, and save
   await page.keyboard.press('End');
   await page.keyboard.type(' twice');
   await page.keyboard.press('Enter');
-  // A list goes on by itself, as in Obsidian.
   await page.keyboard.type('Then once more');
   await page.keyboard.press('Escape');
   await expect(editor()).toBeVisible();

@@ -61,7 +61,6 @@ function repository() {
   commit('2026-12-03');
 }
 
-/** With a signature git would ask a program to check. */
 function signLastCommit() {
   const [head = '', ...message] = git('cat-file', 'commit', 'HEAD').toString().split('\n\n');
   const signature = 'gpgsig -----BEGIN PGP SIGNATURE-----\n \n AAAA\n -----END PGP SIGNATURE-----';
@@ -70,7 +69,6 @@ function signLastCommit() {
   git('update-ref', 'HEAD', signed.toString().trim());
 }
 
-/** A program that leaves a trace each time it is started. */
 function traced(script: string) {
   const [command, trace] = [join(folder, 'traced/git'), join(folder, 'trace')];
   mkdirSync(dirname(command), { recursive: true });
@@ -91,7 +89,6 @@ describe("the vault's git history", () => {
     const { days, problem } = await readWith(GIT);
     expect(problem).toBeNull();
     expect(days?.creations).toEqual(new Map([['2026-12-01', 2]]));
-    // The former name of the moved note counts too, as on the site.
     expect(days?.activity).toEqual(
       new Map([
         ['2026-12-01', 2],

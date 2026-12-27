@@ -20,10 +20,8 @@ const REFUSALS = [
   [BodyReadsAsPropertiesError, 'body-reads-as-properties'],
 ] as const;
 
-/** Tells a text from another: itself, which costs nothing to work out and is never kept. */
 export const versionOf = (body: string) => body;
 
-/** Writes what was changed in the panel, properties and text, in one go. */
 export async function saveNoteIn(projects: ProjectsVault, { path, set, expect, body }: NoteSave): Promise<SaveOutcome> {
   const refusal: { now?: SaveConflict } = {};
   const outcome = await answered(
@@ -37,7 +35,6 @@ export async function saveNoteIn(projects: ProjectsVault, { path, set, expect, b
   return refusal.now ? { ok: false, refused: 'conflict', now: refusal.now } : outcome;
 }
 
-/** Null once written; otherwise nothing was, and this is what changed meanwhile, as it is now. */
 async function conflictOf(
   vault: Pick<VaultAccess, 'changeNote'>,
   path: string,

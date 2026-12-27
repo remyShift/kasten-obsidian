@@ -7,15 +7,12 @@ import type { FakeVault } from '../testing/fake-vault';
 import { CORKBOARD, corkboardOn, type CorkboardPlace } from './pages';
 import { useCorkboard } from './use-corkboard';
 
-/** Over the forty that are laid out in one go. */
 const CROWD = 60;
 const WHOLE: CorkboardPlace = { ...CORKBOARD, centre: 'Hub.md', by: 'folders', depth: 'all' };
-/** Far more than a layout takes, one piece at a time. */
 const LONG_ENOUGH_MS = 5_000;
 
 let files: FakeVault;
 let liveIndex: LiveIndex;
-/** The boards outlive a page: each test has notes of its own, which no other laid out. */
 let run = 0;
 const index = (): FilledIndex => liveIndex.getSnapshot().index!;
 
@@ -25,7 +22,6 @@ async function vaultOf(count: number) {
   ({ files, liveIndex } = await liveVault({ 'Hub.md': '', 'Far.md': '', ...Object.fromEntries(spokes) }));
 }
 
-/** The index once it holds what was just written. */
 const update = async (path: string, text: string) => {
   files.write(path, text);
   await liveIndex.catchUp();
@@ -55,7 +51,6 @@ it('stays the very same while the vault changes elsewhere, so nothing is drawn a
   expect(result.current.view?.nodes.map(({ path }) => path)).toContain('Far.md');
 });
 
-/** What DevTools would show: how long a board took to lay out, when one was. */
 const layouts = () => performance.getEntriesByName('kasten:layout');
 
 it('is laid out again only when its notes or its links change', async () => {

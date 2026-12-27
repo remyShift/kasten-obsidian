@@ -2,17 +2,13 @@ import { programEnvironment } from '@/archivist/program-environment';
 import { readGitActivity, readGitCreations, readGitHead } from '@/vault-index/git-history';
 import type { GitProgram } from './git-program';
 
-/** The notes counted per local day (`YYYY-MM-DD`), as Kasten's pages take them. */
 export interface GitDays {
-  /** Those changed that day. */
   activity: Map<string, number>;
   creations: Map<string, number>;
 }
 
 export interface GitSnapshot {
-  /** Null while git is not set up, not read yet, or could not be read: the dates of the files count then. */
   days: GitDays | null;
-  /** Why it could not be read. */
   problem: string | null;
 }
 
@@ -20,20 +16,14 @@ const NOTHING: GitSnapshot = { days: null, problem: null };
 
 export interface GitHistoryOptions {
   program: GitProgram;
-  /** Null when the vault is no folder of this computer. */
   vaultFolder: () => string | null;
 }
 
-/**
- * What the vault's git history counts, read by the program the user named and by no other (docs/adr/0024). Nothing is
- * started while there is none. The history is read once per commit, apart from Obsidian's thread.
- */
 export class GitHistory {
   readonly #options: GitHistoryOptions;
   readonly #listeners = new Set<() => void>();
   readonly #stopFollowing: () => void;
   #snapshot = NOTHING;
-  /** The commit the snapshot is about. */
   #head: string | null = null;
   #reading: { stop: AbortController; done: Promise<void> } | null = null;
 
@@ -49,7 +39,6 @@ export class GitHistory {
     return () => this.#listeners.delete(listener);
   };
 
-  /** Asks git whether there is a new commit, and reads the history again when there is. */
   readonly look = (): Promise<void> => {
     const { command } = this.#options.program;
     if (!command) return Promise.resolve();
@@ -62,7 +51,6 @@ export class GitHistory {
     });
   };
 
-  /** Even if the last commit is the one that could not be read. */
   readonly lookAgain = (): Promise<void> => {
     // One already under way would stop at that same commit.
     this.#stopReading();
@@ -133,7 +121,6 @@ function environment(command: string): NodeJS.ProcessEnv {
   return { ...env, GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' };
 }
 
-/** What git said, when it said something. */
 function reasonOf(error: unknown): string {
   const { killed, stderr, message } = error as { killed?: boolean; stderr?: string; message?: string };
   if (stderr?.trim()) return stderr.trim();

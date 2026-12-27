@@ -9,13 +9,10 @@ const PANE_CSS = `${ROOT}/scripts/pane-tailwind.pcss`;
 const DOCUMENT_CSS = `${ROOT}/src/pane/document.css`;
 
 export interface Stylesheets {
-  /** Goes into the pane's shadow root. */
   pane: string;
-  /** `styles.css`, which Obsidian loads into its own document. */
   document: string;
 }
 
-/** Kasten's stylesheet and the pane's, limited to the classes the pane uses, then split in two (docs/adr/0004). */
 export async function compileStylesheets(): Promise<Stylesheets> {
   const source = await readFile(PANE_CSS, 'utf8');
   const tailwind = tailwindcss({ base: ROOT, optimize: false });
@@ -28,7 +25,6 @@ export async function compileStylesheets(): Promise<Stylesheets> {
   };
 }
 
-/** What the site writes for its document, and what stands for it in the pane. */
 const PANE_SELECTORS = new Map([
   [":root[data-theme='dark']", ":host([data-theme='dark'])"],
   ['html', ':host'],

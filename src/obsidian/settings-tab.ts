@@ -10,7 +10,6 @@ import { settingsPage, type SettingsPageOptions } from '../settings/settings-pag
 import { chooseForVault, chosenForVault } from '../settings/vault-group';
 import { ICON } from './view';
 
-/** The page of `settings-page.ts`, as Obsidian draws it. */
 export class KastenSettingTab extends PluginSettingTab {
   constructor(
     plugin: Plugin,
@@ -62,7 +61,6 @@ export class KastenSettingTab extends PluginSettingTab {
     if (this.shape() !== shape) this.update();
   }
 
-  /** What rows there are, and the language of the names in grey: another one, and the page is drawn again. */
   private shape(): string {
     const { settings } = this.kept.store;
     const { trackingOn, timetableOn } = settings;

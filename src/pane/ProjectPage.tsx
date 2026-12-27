@@ -21,11 +21,9 @@ export interface ProjectPageProps extends ProjectsPageProps {
   project: ProjectPlace;
   language: Language;
   texts: TextDrawer;
-  /** How many times the tab went from a window to another. */
   moves: number;
 }
 
-/** A project's board or timeline, and its panel. Going from one to the other works nothing out again. */
 export function ProjectPage({ project, language, texts, moves, index, hasFile, ...given }: ProjectPageProps) {
   const { vault, liveIndex } = given;
   const { name, view, peek } = project;
@@ -63,7 +61,6 @@ function View({ board, view, panel, dates }: ViewProps) {
   return <ProjectBoard board={board} {...panel} />;
 }
 
-/** A tab can come back to a project that was renamed or deleted since. */
 function MissingProject({ name, language }: { name: string; language: Language }) {
   const copy = useSharedMessages().projects;
   const back = { href: pageHref(PROJECTS), label: copy.allProjects };

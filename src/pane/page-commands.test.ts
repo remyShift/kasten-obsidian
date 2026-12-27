@@ -43,9 +43,7 @@ describe('the commands of the pages', () => {
 });
 
 describe('the commands of the pinned tabs', () => {
-  /** What the palette offers, by the id a hotkey is kept under. */
   let offered: Map<string, PageCommand>;
-  /** The settings as they are now. */
   let own: Pick<OwnSettings, 'pinned' | 'tabs'>;
   const commands = {
     add: (command: PageCommand) => void offered.set(command.id, command),

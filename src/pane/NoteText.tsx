@@ -9,10 +9,6 @@ interface NoteTextProps {
   texts: TextDrawer;
 }
 
-/**
- * A note's text, drawn by Obsidian in the style of Kasten's notes. It is drawn again only when it changed. Its
- * checkboxes are ticked in the note.
- */
 export function NoteText({ path, markdown, texts }: NoteTextProps) {
   const place = useRef<HTMLDivElement>(null);
   const { tickOf, refused } = useBoxes({ path, markdown });
@@ -32,13 +28,11 @@ export function NoteText({ path, markdown, texts }: NoteTextProps) {
 
 type TickOf = (text: Element, box: HTMLInputElement) => void;
 
-/** Puts the text in its place. Gives the rules its formulas need, null until they are known. */
 function useDrawnText(
   place: React.RefObject<HTMLDivElement | null>,
   { path, markdown, texts }: NoteTextProps,
   onTick: TickOf,
 ) {
-  /** The formulas are hidden meanwhile, since a fraction without its rules reads as two numbers. */
   const [mathCss, setMathCss] = useState<string | null>(null);
   const ticked = useEffectEvent(onTick);
   useEffect(() => {
@@ -46,7 +40,6 @@ function useDrawnText(
     let isClosed = false;
     const makeReady = () => {
       forReading(element, { path, linkedNote: texts.linkedNote });
-      // No rule yet, and perhaps a first formula: hidden until its rules are read.
       setMathCss((known) => known || null);
       void readMathCss().then((css) => {
         if (!isClosed) setMathCss(css);
@@ -70,7 +63,6 @@ function useDrawnText(
   return mathCss;
 }
 
-/** A box ticked from the keyboard keeps the focus in the text drawn again. */
 function replaceText(place: HTMLElement, element: HTMLElement): void {
   const { activeElement } = place.getRootNode() as Document | ShadowRoot;
   const focused = boxesIn(place).findIndex((box) => box === activeElement);
@@ -78,9 +70,6 @@ function replaceText(place: HTMLElement, element: HTMLElement): void {
   boxesIn(element)[focused]?.focus();
 }
 
-/**
- * The ticks wait for one another. One that wrote nothing takes the box back to what the note has, and says why.
- */
 function useBoxes({ path, markdown }: Pick<BoxTick, 'path' | 'markdown'>) {
   const { tick, notTicked } = usePanelTab();
   const [refusal, setRefusal] = useState<TickRefusal | null>(null);
@@ -112,7 +101,6 @@ function useBoxes({ path, markdown }: Pick<BoxTick, 'path' | 'markdown'>) {
   };
 }
 
-/** The texts the ticks wrote. The one on screen can be a former one of them, until it is drawn again. */
 class OwnTexts {
   readonly #texts: string[] = [];
 

@@ -3,23 +3,17 @@ import type { ArchivistMode } from '@/settings/user-config';
 import { isRecord, programFrom, RefusedSetting, textOf, valueOrRefusal } from '../settings/setting-rules';
 import type { Device } from './device';
 
-/** What the user chose for the archivist, as typed: each is a field of the settings. Empty, nothing is started or sent. */
 export interface ArchivistChoices {
-  /** The mode a question starts in. */
   defaultMode: ArchivistMode;
-  /** Added to every question to a model. */
   instructions: string;
   localUrl: string;
   localModel: string;
-  /** A JSON object: more fields for each request to the local model. */
   localOptions: string;
   claudeCommand: string;
   claudeModel: string;
   searchCommand: string;
-  /** One per line. */
   searchArguments: string;
   searchTool: string;
-  /** What the tool calls the text looked for, and how many notes are wanted. */
   queryArgument: string;
   limitArgument: string;
 }
@@ -31,13 +25,11 @@ export const NO_ARCHIVIST_CHOICES: ArchivistChoices = {
   ...{ searchCommand: '', searchArguments: '', searchTool: '', queryArgument: '', limitArgument: '' },
 };
 
-/** What Kasten's config takes for a field left empty. */
 export const ARCHIVIST_DEFAULTS = { claudeModel: 'sonnet', queryArgument: 'query', limitArgument: 'limit' };
 
 export const isArchivistChoice = (key: string): key is keyof ArchivistChoices =>
   Object.hasOwn(NO_ARCHIVIST_CHOICES, key);
 
-/** The choices with this one made; throws the `RefusedSetting` of the rule it breaks. */
 export function withArchivistChoice<Key extends keyof ArchivistChoices>(
   choices: ArchivistChoices,
   key: Key,
@@ -92,7 +84,6 @@ function parsed(text: string): unknown {
   }
 }
 
-/** The choices as Kasten's settings have them. */
 export function archivistSettings(choices: ArchivistChoices): Pick<VaultSettings, 'archivist' | 'semanticSearch'> {
   const { instructions, localUrl, localModel, localOptions, claudeCommand, claudeModel } = choices;
   const models: Pick<ArchivistSettings, 'local' | 'claude'> = {
@@ -121,7 +112,6 @@ function semanticSearchOf(choices: ArchivistChoices): VaultSettings['semanticSea
 
 const KEY = 'kasten-archivist';
 
-/** The choices in force, kept on this computer. */
 export class ArchivistChoicesStore {
   readonly #device: Device;
   readonly #listeners = new Set<() => void>();
@@ -136,7 +126,6 @@ export class ArchivistChoicesStore {
     return this.#choices;
   }
 
-  /** Only checked choices get in. */
   change(choices: ArchivistChoices): void {
     this.#choices = choices;
     this.#device.save(KEY, choices);
@@ -149,7 +138,6 @@ export class ArchivistChoicesStore {
   };
 }
 
-/** A value that breaks a rule is left out, and does not take the others down. */
 function choicesIn(saved: unknown): ArchivistChoices {
   let choices = NO_ARCHIVIST_CHOICES;
   for (const [key, value] of Object.entries(isRecord(saved) ? saved : {}).filter(([name]) => isArchivistChoice(name))) {

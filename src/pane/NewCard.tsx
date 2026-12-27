@@ -3,7 +3,6 @@ import { useSharedMessages } from '@/shared/i18n/I18nProvider';
 import type { FileCard } from '../capture/card-filing';
 import { PlainLink } from './PlainLink';
 
-/** The dialog of a new card, which the command of Obsidian opens too. */
 export interface CardDialog {
   isOpen: boolean;
   open: () => void;
@@ -16,7 +15,6 @@ export interface NewCardProps {
   followDialog: () => () => void;
 }
 
-/** "+ new card", as in the site's header. */
 export function NewCard({ cardDialog: { isOpen, open, close }, fileCard, followDialog }: NewCardProps) {
   const { header } = useSharedMessages();
   return (

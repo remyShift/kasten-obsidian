@@ -6,7 +6,6 @@ interface MissingPageProps {
   instead: { href: string; label: string };
 }
 
-/** Obsidian gives a tab back where it was, whatever left the vault since. */
 export function MissingPage({ name, message, instead }: MissingPageProps) {
   return (
     <main className="mx-auto max-w-page px-gutter pt-5 pb-16">

@@ -1,13 +1,11 @@
 import type { ReactNode } from 'react';
 
 interface WarningProps {
-  /** What the button does about it, and its name. */
   act: () => void;
   action: string;
   children: ReactNode;
 }
 
-/** What went wrong with what the page shows, above it. */
 export function Warning({ act, action, children }: WarningProps) {
   return (
     <div className="mx-auto max-w-page px-gutter pt-7">

@@ -11,7 +11,6 @@ beforeEach(() => {
   choices = new ArchivistChoicesStore(new FakeDevice());
 });
 
-/** What Obsidian does with a value typed in the field of this name: it keeps it, or shows the reason it gets. */
 function typeIn(name: string, value: string): string | undefined {
   const item = archivistGroup({ choices, messages: en }).items.find((other) => other.name === name);
   if (!item || !('control' in item)) throw new Error(`No field named ${name}`);

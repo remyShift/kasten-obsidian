@@ -17,7 +17,6 @@ export interface CorkboardPageProps extends Pick<LinkTargets, 'openNote' | 'open
   language: Language;
 }
 
-/** Drawn again only for another view: its props are the same from one update of the index to the next. */
 const SteadyCorkboard = memo(Corkboard);
 
 export function CorkboardPage({ place, index, language, openNote, openPage }: CorkboardPageProps) {
@@ -40,7 +39,6 @@ export function CorkboardPage({ place, index, language, openNote, openPage }: Co
   );
 }
 
-/** Over the board before it, if there is one. It fades in, so that a board placed in no time shows none of it. */
 function Placing({ count, language }: { count: number; language: Language }) {
   return (
     <p

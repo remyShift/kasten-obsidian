@@ -57,7 +57,6 @@ function List({ start, items, drawing }: { start: number | null; items: ListItem
   return <ol start={start === 1 ? undefined : start}>{drawn}</ol>;
 }
 
-/** The first paragraph of an item is its line, without the space around a paragraph. */
 function Item({ item: { blocks, isDone }, drawing }: { item: ListItem; drawing: Drawing }) {
   const [first, ...others] = blocks;
   const line = first?.kind === 'paragraph' ? first.text : null;
@@ -149,7 +148,6 @@ function marked({ groups = {} }: RegExpExecArray, drawing: Drawing): ReactNode {
   return <BareAddress address={bare ?? ''} />;
 }
 
-/** `Note`, `Note#Title` or either with `|` and the text to show. */
 function NoteLink({ link, drawing }: { link: string; drawing: Drawing }) {
   const [place = '', shown] = link.replace(String.raw`\|`, '|').split('|');
   const [target = '', heading] = place.split('#').map((part) => part.trim());
@@ -167,7 +165,6 @@ function OutsideLink({ address, children }: { address: string; children: ReactNo
   );
 }
 
-/** The point that ends a sentence is not in the address before it. */
 function BareAddress({ address }: { address: string }) {
   const [after = ''] = /[.,;:!?'"]*$/.exec(address) ?? [];
   const whole = address.slice(0, address.length - after.length);

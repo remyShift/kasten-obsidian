@@ -12,14 +12,12 @@ import { answered, projectNamed, type ProjectsVault } from './answer';
 
 const REFUSALS = [
   [NoteExistsError, 'exists'],
-  // The project names a template already, or the settings do.
   [PropertyConflictError, 'exists'],
   [GeneralTemplateSetError, 'exists'],
 ] as const;
 
 type Creation = Promise<Outcome<CreationRefusal>>;
 
-/** The project's Bases file, with the columns its board shows now. */
 export function createObsidianViewIn(projects: ProjectsVault, name: string): Creation {
   return answered(
     projects,
@@ -31,7 +29,6 @@ export function createObsidianViewIn(projects: ProjectsVault, name: string): Cre
   );
 }
 
-/** The project's own template, linked from its note. */
 export function createTaskTemplateIn(projects: ProjectsVault, name: string): Creation {
   return answered(
     projects,
@@ -40,7 +37,6 @@ export function createTaskTemplateIn(projects: ProjectsVault, name: string): Cre
   );
 }
 
-/** The template every project shares, at the root of their folder. */
 export function createGeneralTemplateIn(projects: ProjectsVault): Creation {
   return answered(
     projects,

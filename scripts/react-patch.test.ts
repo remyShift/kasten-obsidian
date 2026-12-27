@@ -20,7 +20,6 @@ beforeEach(() => {
   dom = require('react-dom') as typeof ReactDOM;
 });
 
-/** React reports what fails while it draws, and throws what fails while it fills the head. */
 function draw(drawn: ReactNode): { html: string; failure: unknown } {
   let failure: unknown = null;
   const container = document.createElement('div');

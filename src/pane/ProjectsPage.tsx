@@ -10,7 +10,6 @@ export interface ProjectsPageProps
   index: FilledIndex;
 }
 
-/** The list of the projects, where a new one is created. */
 export function ProjectsPage({ index, hasFile, ...given }: ProjectsPageProps) {
   const { vault } = given;
   const workOut = useCallback(() => {

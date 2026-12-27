@@ -13,7 +13,6 @@ import {
   type OpenedObsidian,
 } from './testUtils/obsidian';
 
-/** A card written from the header or from the command, and filed in the vault (docs/adr/0010). */
 test.describe.configure({ mode: 'serial' });
 
 let obsidian: OpenedObsidian;
@@ -92,7 +91,6 @@ test('it never replaces a note, and starts from the template of the settings in 
   await expect(field('Capture template')).toContainText('Templates/Capture');
   await settings.close();
   await pane().getByRole('button', { name: '+ new card' }).click();
-  // What was not filed is still there.
   await dialog().getByRole('textbox', { name: 'Title' }).fill('Later');
   await dialog().getByRole('button', { name: 'File it' }).click();
   await expect(dialog().getByRole('link', { name: 'Knowledge/Later.md' })).toBeVisible();

@@ -24,9 +24,7 @@ import { RegistersPage } from './RegistersPage';
 import { tabIdOf } from './tabs';
 import { Warning } from './Warning';
 
-/** The pages that share out the height of the pane rather than go down as far as they need. */
 const FILLS_THE_PANE: ReadonlySet<string> = new Set([tabIdOf(pluginOn('timetable'))]);
-/** More would push the page out of sight. */
 const NOTES_NAMED = 5;
 
 export interface PaneProps
@@ -34,23 +32,17 @@ export interface PaneProps
   liveIndex: Pick<LiveIndex, 'subscribe' | 'getSnapshot' | 'rebuild' | 'catchUp'>;
   openTodaysDaily: (event: MouseEvent) => Promise<void>;
   archivist: Archivist;
-  /** Also gives a note to be edited, for the plugins (docs/adr/0023). */
   vault: NoteEditingAccess;
-  /** An `http` or `https` address, in the browser. */
   openLink: (url: string) => void;
   fileCard: FileCard;
   gitHistory: GitHistory;
-  /** The settings of the plugin, as they are now. */
   ownSettings: () => OwnSettings;
-  /** What the page shows has become this one, without going to it: the tab comes back to it. */
   keepPage: (page: Page) => void;
 }
 
 export interface ShownPaneProps extends PaneProps {
   page: Page;
-  /** How many times the tab went from a window to another. */
   moves: number;
-  /** How many times a page was gone to. */
   visits: number;
   cardDialog: CardDialog;
 }
@@ -86,12 +78,10 @@ export function Pane(props: ShownPaneProps) {
   );
 }
 
-/** Only the page shown is worked out. */
 function PageOfVault({ page, moves, visits, ...props }: ShownPaneProps & { index: FilledIndex; files: string[] }) {
   const { index, language, openTodaysDaily, files, texts, archivist, gitHistory, keepPage, ...projects } = props;
   const { openNote, openPage } = props;
   if (page.page === 'desk') return <DeskPage {...{ index, language, gitHistory, openTodaysDaily, openPage }} />;
-  // Keyed by the visit: the tab is kept on the answer to a question, while the page it was asked from is still there.
   if (page.page === 'archivist')
     return <ArchivistPage key={visits} place={page} {...{ index, language, archivist, keepPage }} />;
   if (page.page === 'drawer') return <DrawerPage folder={page.folder} {...{ index, language }} />;
@@ -106,7 +96,6 @@ function PageOfVault({ page, moves, visits, ...props }: ShownPaneProps & { index
     return <PluginPage place={page} {...{ index, language, liveIndex, vault, openNote, openLink }} />;
   }
   if (page.page === 'projects') return <ProjectsPage index={index} {...projects} />;
-  // Keyed by its name: Back can go from one project to another, whose board is not the first one's.
   return <ProjectPage key={page.name} project={page} {...{ index, language, texts, moves }} {...projects} />;
 }
 
@@ -116,7 +105,6 @@ interface TroubleProps {
   rebuild: () => void;
 }
 
-/** What keeps the index from holding the whole vault as it is now. */
 function Trouble({ snapshot: { index, problem, unread }, messages, rebuild }: TroubleProps) {
   if (problem !== null)
     return (

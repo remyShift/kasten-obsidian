@@ -9,7 +9,6 @@ export interface ActivityGroupOptions {
 
 const KEY = 'gitCommand';
 
-/** Where the days are counted from. It stays on this computer (docs/adr/0024). */
 export function activityGroup({ messages }: ActivityGroupOptions) {
   const validate = (value: string) => {
     const checked = valueOrRefusal(() => gitFrom(value));
@@ -28,11 +27,9 @@ export function activityGroup({ messages }: ActivityGroupOptions) {
   };
 }
 
-/** What a field shows; undefined when the setting is another one. */
 export const chosenForActivity = ({ command }: GitProgram, key: string): string | undefined =>
   key === KEY ? command : undefined;
 
-/** Keeps what a field holds once it was found right. */
 export function chooseForActivity(program: GitProgram, key: string, value: unknown): void {
   if (key === KEY) program.change(value);
 }

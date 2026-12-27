@@ -27,12 +27,10 @@ export interface PluginProjectsHostProps
     Pick<LinkTargets, 'openPage'>,
     Required<Pick<ProjectsHost, 'followDialog' | 'followPanel'>> {
   index: Pick<FilledIndex, 'settings' | 'dateFormat'>;
-  /** Works the page out again, and answers once it is on screen. */
   redraw: () => Promise<void>;
   children: ReactNode;
 }
 
-/** What the plugin gives Kasten's project pages (its ADR 0041): the tab's own pages, and the vault through Obsidian. */
 export function PluginProjectsHost({ children, ...given }: PluginProjectsHostProps) {
   const { index, liveIndex, vault, askToDelete, openPage, followDialog, followPanel, redraw } = given;
   const { format, locale } = vaultDatesOf(index.settings, index.dateFormat);
@@ -59,7 +57,6 @@ export function PluginProjectsHost({ children, ...given }: PluginProjectsHostPro
 
 function actionsOn(projects: ProjectsVault & DeletingVault, redraw: () => Promise<void>): ProjectActions {
   return {
-    // Its board opens next, in place of the list.
     createProject: (name) => createProjectIn(projects, name),
     moveTask: (move) => onceDrawn(moveTaskIn(projects, move), redraw),
     createTask: (task) => onceDrawn(createTaskIn(projects, task), redraw),
@@ -72,7 +69,6 @@ function actionsOn(projects: ProjectsVault & DeletingVault, redraw: () => Promis
   };
 }
 
-/** An action answers once the page shows what it did, or what made it refuse: a card never goes back for an instant. */
 export async function onceDrawn<Answer>(action: Promise<Answer>, redraw: () => Promise<void>): Promise<Answer> {
   const answer = await action;
   await redraw();

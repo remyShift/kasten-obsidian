@@ -11,12 +11,10 @@ import { askToLeave } from './leave-question';
 export const VIEW_TYPE = 'kasten-desk';
 export const ICON = 'archive';
 
-/** What every tab draws with; each opens its pages and follows its panel itself. */
 export type TabProps = Omit<PaneProps, 'language' | 'openPage' | 'followPanel' | 'keepPage'>;
 
 export const tabOn = (page: Page): ViewState => ({ type: VIEW_TYPE, state: { ...page }, active: true });
 
-/** A Kasten tab: its pane, and the page it is on (docs/adr/0011). */
 export class KastenView extends ItemView {
   /** A click opens its note in the tab itself, and Obsidian's Back returns to the page. */
   override navigation = true;
@@ -31,17 +29,14 @@ export class KastenView extends ItemView {
     super(leaf);
   }
 
-  /** For what takes this tab to another page without a link of its own: the ribbon's icon and the commands. */
   mayLeave() {
     return this.panel.mayLeave();
   }
 
-  /** The language chosen in the settings has changed. */
   speak() {
     this.pane?.speak(this.content.language());
   }
 
-  /** Over the page the tab is on, which stays as it is. */
   writeCard() {
     this.pane?.writeCard();
   }
@@ -66,7 +61,6 @@ export class KastenView extends ItemView {
     return { ...super.getState(), ...this.page };
   }
 
-  /** Called when the tab opens, comes back from the last session, or goes to another page (docs/adr/0011). */
   override async setState(state: unknown, result: ViewStateResult) {
     const page = pageFrom(state);
     if (!this.page || !samePage(this.page, page)) {
@@ -109,7 +103,6 @@ export class KastenView extends ItemView {
     return Promise.resolve();
   }
 
-  /** Obsidian reads it when the tab goes to another page, or when it saves its layout. */
   private keepPage(page: Page) {
     this.page = page;
     this.app.workspace.requestSaveLayout();

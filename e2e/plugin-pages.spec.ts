@@ -15,7 +15,6 @@ import {
 } from './testUtils/obsidian';
 import { addPluginFolders, OFFERS, offerPath, PLANNING, TIMETABLE, WEEK } from './testUtils/plugin-folders';
 
-/** Kasten's two official plugins, drawn as pages of the pane (docs/adr/0023). */
 test.describe.configure({ mode: 'serial' });
 
 let obsidian: OpenedObsidian;
@@ -49,7 +48,6 @@ const field = (settings: Page, name: string) =>
   settings.locator('.setting-item').filter({ has: settings.getByText(name, { exact: true }) });
 const turn = (settings: Page, name: string) => field(settings, name).locator('.checkbox-container').click();
 const capture = (name: string) => page.screenshot({ path: join(CAPTURES, `${name}.png`) });
-/** A card unfolds in 300 ms. */
 const stillness = () => page.waitForTimeout(500);
 const openFile = () => page.evaluate(() => app.workspace.getActiveFile()?.path ?? null);
 
@@ -107,7 +105,6 @@ test('the tracking follows a change made outside, and refuses one over it', asyn
   writeFileSync(join(obsidian.vaultDir, path), onDisk(path).replace('status: Found', 'status: Applied'));
   await expect(status('Beta - Fullstack developer')).toHaveValue('Applied');
 
-  // Changed on the disk and by the user at once: the index does not know yet, the note does.
   await page.evaluate(async (note) => {
     const file = app.vault.getFileByPath(note)!;
     await app.vault.process(file, (text) => text.replace('status: Applied', 'status: Rejected'));
@@ -132,7 +129,6 @@ test('an address opens in the browser, never in Obsidian', async () => {
   await page.evaluate(() => {
     const { open } = window;
     const opened: string[] = [];
-    // Put back at once: Obsidian opens its own windows with it.
     const once = (url: string) => {
       opened.push(url);
       Object.assign(window, { open });
@@ -202,7 +198,6 @@ test('a slot is dragged to another day', async () => {
   const [start, end] = [middle(from), middle(to)];
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
-  // From Monday to Friday, a column further than Thursday, whose place is free.
   await page.mouse.move(end.x + (end.x - start.x) / 3, end.y, { steps: 8 });
   await page.mouse.up();
   await expect(slot(/^Run, Friday 18:30/)).toBeVisible();
@@ -262,7 +257,6 @@ test('the timetable works in a window of its own', async () => {
   await popout.keyboard.press('Enter');
   await expect.poll(() => onDisk(TIMETABLE)).toContain('| Train |');
   await popout.screenshot({ path: join(CAPTURES, 'timetable-popout.png') });
-  // By Obsidian, which would otherwise still count a tab in it.
   const closed = popout.waitForEvent('close');
   await page.evaluate(() => app.workspace.detachLeavesOfType('kasten-desk'));
   await closed;
@@ -277,7 +271,6 @@ test('both open again where they were, dark and in the language chosen', async (
   await expect(pane().getByRole('heading', { level: 1, name: 'Suivi' })).toBeVisible();
   await capture('tracking-french-dark');
   await command('kasten:open-timetable');
-  // Its note keeps the name it had: Obsidian is still in English.
   await expect(slot(/^Train, Lundi/i)).toBeVisible();
   await capture('timetable-french-dark');
   await restartOnceSaved(obsidian, '"timetable"');

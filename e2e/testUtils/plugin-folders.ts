@@ -18,7 +18,6 @@ export const WEEK = [
   '',
 ].join('\n');
 
-/** Adds a folder of offers, dated from today, and a timetable. */
 export function addPluginFolders(vaultDir: string, today: Date): void {
   const day = (ago: number) => dayName(new Date(today.getFullYear(), today.getMonth(), today.getDate() - ago));
   const offers = {

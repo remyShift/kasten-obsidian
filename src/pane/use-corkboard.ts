@@ -10,20 +10,13 @@ import { noteHref, pageHref } from './links';
 import { samePage, type CorkboardPlace } from './pages';
 
 interface ShownCorkboard {
-  /** Null while the first board is on its way, when the note of the place is gone, and when no note links to another. */
   view: CorkboardView | null;
-  /** How many notes are being placed for a board that is not in sight yet, zero when there is none. */
   placing: number;
 }
 
-/** For all the tabs, and for those that come back from a note. */
 const boards = new BoardCache();
 const NOWHERE: Board = { width: 0, height: 0, spacing: 0, positions: new Map() };
 
-/**
- * The board of a place. A small one is laid out at once, a large one piece by piece while it is in sight (docs/adr/0016):
- * the last board stays meanwhile.
- */
 export function useCorkboard(
   index: FilledIndex,
   { place, isShown }: { place: CorkboardPlace; isShown: boolean },
@@ -60,7 +53,6 @@ interface PlacedBoard {
 
 interface ReadBoard {
   view: CorkboardView | null;
-  /** What has to be laid out before there is a view. */
   unplaced: BoardInput | null;
 }
 
@@ -89,7 +81,6 @@ function isSameUnplaced(one: BoardInput | null, other: BoardInput | null): boole
   return one !== null && other !== null && isSameInput(one, other);
 }
 
-/** Gives back the last value while the next ones are the same: most changes of a vault show nothing new on a board. */
 function keepWhile<Value>(isSame: (one: Value, other: Value) => boolean): <Next extends Value>(next: Next) => Next {
   let kept: { value: unknown } | null = null;
   return (next) => {

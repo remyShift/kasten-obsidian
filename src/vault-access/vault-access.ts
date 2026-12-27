@@ -7,17 +7,11 @@ import {
 } from '@/authoring/vault-access';
 import { vaultSegments } from '@/shared/vault-path';
 
-/**
- * What reading and writing need of Obsidian, which `src/obsidian/` gives. Paths are those Obsidian lists, spelled the
- * same; nothing under a hidden folder is listed.
- */
 export interface VaultFiles {
   files: () => string[];
   folders: () => string[];
   read: (path: string) => Promise<string>;
-  /** Writes what `change` makes of the file as it is on the disk, or nothing when it throws. */
   process: (path: string, change: (text: string) => string) => Promise<void>;
-  /** Fails when the file exists, or when its folder is missing. */
   create: (path: string, text: string) => Promise<void>;
   createFolder: (path: string) => Promise<void>;
 }
@@ -26,7 +20,6 @@ const BYTE_ORDER_MARK = '\uFEFF';
 /** What Obsidian leaves where the bytes of a file are not UTF-8: writing the text back would damage the note. */
 export const UNDECODED = '\uFFFD';
 
-/** The vault as Kasten's authoring reads and writes it (its ADR 0040), over Obsidian's API (docs/adr/0010). */
 export function vaultAccess(vault: VaultFiles): NoteEditingAccess {
   return {
     readNote: (path) => readNote(vault, path),
@@ -45,7 +38,6 @@ async function readNote(vault: VaultFiles, path: string): Promise<string | null>
   return text === null ? null : withoutMark(text);
 }
 
-/** Refused as a change would be, where `readNote` gives null or a damaged text. */
 async function readForEdit(vault: VaultFiles, path: string): Promise<string> {
   const file = samePath(vault.files(), path);
   if (file === undefined) throw new NoteNotFoundError(path);
@@ -74,7 +66,6 @@ async function createFile(vault: VaultFiles, path: string, text: string): Promis
   return created;
 }
 
-/** The segments of the folder, each as the one already there spells it, created where there is none. */
 async function folderFor(vault: VaultFiles, segments: string[]): Promise<string[]> {
   let folder: string[] = [];
   for (const segment of segments) {

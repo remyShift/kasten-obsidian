@@ -4,11 +4,8 @@ import { ROOT } from './paths.ts';
 interface Typeface {
   /** A name of the plugin's own: another plugin may bring the same typeface in another version. */
   family: string;
-  /** The npm package that holds the files, at the exact version `package.json` names. */
   fontPackage: string;
-  /** Latin only, like the site: every other character falls back on the next typeface. */
   files: { weight: string; file: string }[];
-  /** When the package's licence does not name the typeface's authors: the notice written in the font file. */
   copyright?: string;
 }
 
@@ -48,7 +45,6 @@ const TYPEFACES: Typeface[] = [
 
 const LICENCE_START = 'This Font Software is licensed under the SIL Open Font License';
 
-/** Obsidian installs `styles.css` alone: the files are written into it. */
 export function fontFaces(): string {
   return TYPEFACES.flatMap(({ family, fontPackage, files }) =>
     files.map(({ weight, file }) => {
