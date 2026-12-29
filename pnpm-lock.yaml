@@ -29,11 +29,11 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
       '@kasten-plugins/timetable':
-        specifier: github:remyShift/kasten-plugins#20a95b17afd64fe85504f742399ef374e631aaae&path:/plugins/timetable
-        version: https://codeload.github.com/remyShift/kasten-plugins/tar.gz/20a95b17afd64fe85504f742399ef374e631aaae#path:/plugins/timetable
+        specifier: github:remyShift/kasten-plugins#e1ae53f650e6ae05464927880bbdae213c822103&path:/plugins/timetable
+        version: https://codeload.github.com/remyShift/kasten-plugins/tar.gz/e1ae53f650e6ae05464927880bbdae213c822103#path:/plugins/timetable
       '@kasten-plugins/tracking':
-        specifier: github:remyShift/kasten-plugins#20a95b17afd64fe85504f742399ef374e631aaae&path:/plugins/tracking
-        version: https://codeload.github.com/remyShift/kasten-plugins/tar.gz/20a95b17afd64fe85504f742399ef374e631aaae#path:/plugins/tracking
+        specifier: github:remyShift/kasten-plugins#e1ae53f650e6ae05464927880bbdae213c822103&path:/plugins/tracking
+        version: https://codeload.github.com/remyShift/kasten-plugins/tar.gz/e1ae53f650e6ae05464927880bbdae213c822103#path:/plugins/tracking
       '@remyshift/kasten':
         specifier: 0.15.0
         version: 0.15.0(@babel/core@7.29.20)(@playwright/test@1.66.0)(@types/node@26.6.12)(@types/react@19.3.4)
@@ -657,13 +657,13 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@kasten-plugins/timetable@https://codeload.github.com/remyShift/kasten-plugins/tar.gz/20a95b17afd64fe85504f742399ef374e631aaae#path:/plugins/timetable':
-    resolution: {path: /plugins/timetable, tarball: https://codeload.github.com/remyShift/kasten-plugins/tar.gz/20a95b17afd64fe85504f742399ef374e631aaae}
-    version: 1.0.0
+  '@kasten-plugins/timetable@https://codeload.github.com/remyShift/kasten-plugins/tar.gz/e1ae53f650e6ae05464927880bbdae213c822103#path:/plugins/timetable':
+    resolution: {path: /plugins/timetable, tarball: https://codeload.github.com/remyShift/kasten-plugins/tar.gz/e1ae53f650e6ae05464927880bbdae213c822103}
+    version: 1.0.1
 
-  '@kasten-plugins/tracking@https://codeload.github.com/remyShift/kasten-plugins/tar.gz/20a95b17afd64fe85504f742399ef374e631aaae#path:/plugins/tracking':
-    resolution: {path: /plugins/tracking, tarball: https://codeload.github.com/remyShift/kasten-plugins/tar.gz/20a95b17afd64fe85504f742399ef374e631aaae}
-    version: 1.1.0
+  '@kasten-plugins/tracking@https://codeload.github.com/remyShift/kasten-plugins/tar.gz/e1ae53f650e6ae05464927880bbdae213c822103#path:/plugins/tracking':
+    resolution: {path: /plugins/tracking, tarball: https://codeload.github.com/remyShift/kasten-plugins/tar.gz/e1ae53f650e6ae05464927880bbdae213c822103}
+    version: 1.2.0
 
   '@keyv/bigmap@1.3.1':
     resolution: {integrity: sha512-WbzE9sdmQtKy8vrNPa9BRnwZh5UF4s1KTmSK0KUVLo3eff5BlQNNWDnFOouNpKfPKDnms9xynJjsMYjMaT/aFQ==}
@@ -3755,12 +3755,12 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@kasten-plugins/timetable@https://codeload.github.com/remyShift/kasten-plugins/tar.gz/20a95b17afd64fe85504f742399ef374e631aaae#path:/plugins/timetable':
+  '@kasten-plugins/timetable@https://codeload.github.com/remyShift/kasten-plugins/tar.gz/e1ae53f650e6ae05464927880bbdae213c822103#path:/plugins/timetable':
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(patch_hash=30c0659d48dbb140561527eb5010236048330b08570e095dd859a35c0d9b99d1)(react@19.3.1)
 
-  '@kasten-plugins/tracking@https://codeload.github.com/remyShift/kasten-plugins/tar.gz/20a95b17afd64fe85504f742399ef374e631aaae#path:/plugins/tracking':
+  '@kasten-plugins/tracking@https://codeload.github.com/remyShift/kasten-plugins/tar.gz/e1ae53f650e6ae05464927880bbdae213c822103#path:/plugins/tracking':
     dependencies:
       dayjs: 1.11.23
       react: 19.3.1
