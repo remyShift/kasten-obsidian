@@ -122,7 +122,7 @@ Job offers, clients, leads: anything that arrives, moves through statuses and ne
 - **History:** every change of status, day by day.
 - **Follow-ups:** what has stayed too long in a status, once the project note says how long.
 
-A click unfolds the properties of a note. Its status changes on the spot, and is dated in its `history`. The project note, which has the name of the folder, says the rest, each line optional:
+In the first two, a click unfolds a day. Another unfolds the properties of a note. Its status changes on the spot, and is dated in its `history`. The project note, which has the name of the folder, says the rest, each line optional:
 
 ```markdown
 ---

@@ -42,6 +42,7 @@ const tab = (name: string) =>
 const command = (id: string) => page.evaluate((name) => app.commands.executeCommandById(name), id);
 const onDisk = (path: string) => readFileSync(join(obsidian.vaultDir, path), 'utf8');
 const status = (title: string) => pane().getByRole('combobox', { name: `Status of ${title}` });
+const arrivalDay = (arrivals: string) => pane().getByRole('button', { name: `· ${arrivals}` });
 const slot = (name: string | RegExp, window = page) => pane(window).getByRole('button', { name });
 const form = () => pane().getByRole('dialog');
 const field = (settings: Page, name: string) =>
@@ -82,6 +83,10 @@ test('the settings give each its folder, typed letter by letter, and its tab com
 
 test('the tracking lists what arrived, day by day, and changes a status with its line of history', async () => {
   await tab('Tracking').click();
+  await expect(arrivalDay('2 arrivals')).toBeVisible();
+  await expect(status(ACME)).toBeHidden();
+  await arrivalDay('2 arrivals').click();
+  await arrivalDay('1 arrival').click();
   await expect(status(ACME)).toHaveValue('Applied');
   await expect(pane().getByRole('button', { name: /Follow-ups/ })).toContainText('1');
   await pane()
@@ -122,6 +127,7 @@ test('a note opens in the tab, and Back returns to the tracking', async () => {
   await pane().getByRole('link', { name: ACME }).click();
   await expect.poll(openFile).toBe(offerPath(ACME));
   await backToPane(page);
+  await arrivalDay('1 arrival').click();
   await expect(status(ACME)).toBeVisible();
 });
 
