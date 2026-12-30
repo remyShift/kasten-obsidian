@@ -126,6 +126,11 @@ describe('the bundle', () => {
     expect(bundle.code).not.toMatch(/\(0,\s*[\w$]+\.(?:jsxs?|use[A-Z]\w*)\)/);
   });
 
+  it("takes the names of React's production build, whatever NODE_ENV the build runs with (docs/adr/0007)", () => {
+    expect(bundle.code).toContain('useEffectEvent');
+    expect(bundle.code).not.toContain('captureOwnerStack');
+  });
+
   it('writes accents as they are, not as escapes twice as long', () => {
     expect(bundle.code).toContain('é');
     expect(bundle.code).not.toMatch(/\\xE9/i);

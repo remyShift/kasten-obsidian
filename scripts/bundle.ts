@@ -1,6 +1,6 @@
 import { realpathSync } from 'node:fs';
 import { createRequire, isBuiltin } from 'node:module';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { build, type Metafile, type Plugin } from 'esbuild';
 import { licenceNotices } from './licences.ts';
 import { ROOT } from './paths.ts';
@@ -122,9 +122,13 @@ function oneReact(): Plugin {
  * React is published as CommonJS, so every call to it goes through its module, `(0, react.useState)(...)`, more than a
  * thousand times. Its functions are taken out once, by name, and called alone. The module behind them is React's own
  * (docs/adr/0003).
+ *
+ * The names are read in its production build, the one bundled: `react` itself exports two more unless NODE_ENV says
+ * production where the build runs, and `main.js` would depend on it (docs/adr/0007).
  */
 function reactByName(): Plugin {
   const requireReact = createRequire(`${ROOT}/package.json`);
+  const productionBuilds = join(dirname(requireReact.resolve('react')), 'cjs');
   return {
     name: 'react-by-name',
     setup({ onResolve, onLoad }) {
@@ -132,7 +136,8 @@ function reactByName(): Plugin {
         kind === 'import-statement' ? { path, namespace: REACT_BY_NAME, sideEffects: false } : undefined,
       );
       onLoad({ filter: /.*/, namespace: REACT_BY_NAME }, ({ path }) => {
-        const names = Object.keys(requireReact(path) as object).filter((name) => /^[a-z]\w*$/i.test(name));
+        const production = `${productionBuilds}/${path.replace('/', '-')}.production.js`;
+        const names = Object.keys(requireReact(production) as object).filter((name) => /^[a-z]\w*$/i.test(name));
         return {
           contents: `const react = require('${path}');
             export default react;
