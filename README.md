@@ -244,6 +244,7 @@ The rest comes from Obsidian: the template of the daily notes, and their folder 
 - **Programs:** none, unless you name some. **Git**, if you named its program, is asked for the last commit when the home page or the statistics open and, with a tab of Kasten open, each time you come back to that tab or to Obsidian, and for the history when that commit is new. It only reads (`git rev-parse` and `git log`), and starts nothing that the repository's own settings name. The **assistant** starts the two you named, and only when you ask a question: `claude`, for one answer, and the server that searches by meaning, which is given the question, and stays until its settings change or the plugin stops. What each does with it is its own: `claude` follows your Claude Code settings, and keeps its sessions in its own folder, `~/.claude`, with the question and the excerpts.
 - **On this computer, outside the vault:** the settings of the assistant and its last fifty answers, and the path of git's program, in Obsidian's own storage. Turning the plugin off leaves them there.
 - **Other files outside the vault:** none. The plugin opens no file by itself: Obsidian reads and writes them all.
+- **Clipboard:** used only when you cut, copy or paste yourself, or click **Copy my text**, which the panel offers when the note you were editing was changed elsewhere meanwhile.
 - **Writing:** only on a click or a key of yours, listed below, and the plugin's own settings, in its `data.json`.
 
 | What you do | What is written |
