@@ -46,7 +46,8 @@ export function addPluginFolders(vaultDir: string, today: Date): void {
       `  - ${day(1)} Interview`,
     ],
   };
-  const project = ['columns:', ...COLUMNS.map((column) => `  - ${column}`), 'followUp:', '  - "Applied: 7"'];
+  const columns = ['columns:', ...COLUMNS.map((column) => `  - ${column}`)];
+  const project = [...columns, 'followUp:', '  - "Applied: 7"', 'dates:', '  - "Interview: interview"'];
   for (const folder of [OFFERS, PLANNING]) mkdirSync(join(vaultDir, folder), { recursive: true });
   for (const [title, properties] of Object.entries({ ...offers, [OFFERS]: project }))
     writeFileSync(join(vaultDir, offerPath(title)), ['---', ...properties, '---', ''].join('\n'));

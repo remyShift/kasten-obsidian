@@ -6,7 +6,7 @@ import {
 } from '@/authoring/properties';
 import { NoteEncodingError, NoteNotFoundError } from '@/authoring/vault-access';
 import type { ProjectActions, TaskMove } from '@/features/projects/projects-host';
-import { answered, type ProjectsVault } from './answer';
+import { answered, dateFormatOf, type ProjectsVault } from './answer';
 
 const REFUSALS = [
   [PropertyConflictError, 'conflict'],
@@ -21,5 +21,9 @@ export function moveTaskIn(
   { path, from, to }: TaskMove,
 ): ReturnType<ProjectActions['moveTask']> {
   const update = { set: { status: to }, expect: { status: from } };
-  return answered(projects, ({ vault }) => updateTask(vault, path, update), REFUSALS);
+  return answered(
+    projects,
+    ({ vault }, index) => updateTask(vault, path, { ...update, dateFormat: dateFormatOf(index) }),
+    REFUSALS,
+  );
 }

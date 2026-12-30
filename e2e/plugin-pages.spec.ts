@@ -105,6 +105,36 @@ test('the tracking lists what arrived, day by day, and changes a status with its
   await expect(status(ACME)).toHaveValue('Interview');
 });
 
+test('the date of a status is written in the property its project note names', async () => {
+  const interviewDay = pane().getByLabel(`interview of ${ACME}`);
+  await interviewDay.fill('2027-01-05');
+  await expect(() => expect(onDisk(offerPath(ACME))).toMatch(/^interview: "?2027-01-05"?$/m)).toPass();
+  await expect(interviewDay).toBeEnabled();
+  await expect(interviewDay).toHaveValue('2027-01-05');
+  await stillness();
+  await capture('tracking-date');
+});
+
+test('the tracking narrows by a status and by a search typed letter by letter', async () => {
+  const found = pane().getByRole('button', { name: /^Found: / });
+  await found.click();
+  await expect(status(ACME)).toHaveCount(0);
+  await expect(status('Beta - Fullstack developer')).toBeVisible();
+  await found.click();
+  const search = pane().getByRole('searchbox', { name: 'Search the notes' });
+  await search.pressSequentially('lyon front');
+  await expect(search).toHaveValue('lyon front');
+  await expect(status('Beta - Fullstack developer')).toHaveCount(0);
+  // A day the filters emptied comes back folded.
+  await arrivalDay('1 arrival').click();
+  await expect(status(ACME)).toBeVisible();
+  await stillness();
+  await capture('tracking-search');
+  await search.fill('');
+  await arrivalDay('2 arrivals').click();
+  await expect(status('Beta - Fullstack developer')).toBeVisible();
+});
+
 test('the tracking follows a change made outside, and refuses one over it', async () => {
   const path = offerPath('Beta - Fullstack developer');
   writeFileSync(join(obsidian.vaultDir, path), onDisk(path).replace('status: Found', 'status: Applied'));
