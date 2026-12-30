@@ -18,14 +18,18 @@ function packageUnder(licence: string): string {
 
 describe('the licence notices at the top of main.js', () => {
   let head: string;
+  let rest: string;
   beforeAll(async () => {
     const { code } = await bundlePlugin('');
     head = code.slice(0, code.indexOf('*/'));
+    rest = code.slice(head.length);
   });
 
   it.each([
     ['@remyshift/kasten', 'Rémy (remyShift)'],
+    ['react', 'Meta Platforms, Inc. and affiliates.'],
     ['react-dom', 'Meta Platforms, Inc. and affiliates.'],
+    ['scheduler', 'Meta Platforms, Inc. and affiliates.'],
     ['js-yaml', 'Vitaly Puzrin'],
     ['picomatch', 'Jon Schlinkert.'],
     ['dayjs', 'iamkun'],
@@ -33,6 +37,10 @@ describe('the licence notices at the top of main.js', () => {
     const notice = head.split('\n').find((line) => line.startsWith(`${name} `));
     expect(notice).toContain('Copyright');
     expect(notice).toContain(holder);
+  });
+
+  it("are the only ones: those React's files carry are not repeated at the end", () => {
+    expect(rest).not.toContain('@license');
   });
 
   it("name Tailwind, whose rules come with the pane's stylesheet", () => {
