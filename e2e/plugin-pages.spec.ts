@@ -115,24 +115,29 @@ test('the date of a status is written in the property its project note names', a
   await capture('tracking-date');
 });
 
-test('the tracking narrows by a status and by a search typed letter by letter', async () => {
+test('the tracking narrows by a status and by a search typed letter by letter, and unfolds the days they keep', async () => {
   const found = pane().getByRole('button', { name: /^Found: / });
+  const beta = status('Beta - Fullstack developer');
+  await arrivalDay('2 arrivals').click();
+  await expect(beta).toBeHidden();
   await found.click();
   await expect(status(ACME)).toHaveCount(0);
-  await expect(status('Beta - Fullstack developer')).toBeVisible();
+  await expect(beta).toBeVisible();
   await found.click();
+  await expect(beta, 'folded as before the filter').toBeHidden();
+  await expect(status(ACME), 'unfolded as before the filter').toBeVisible();
   const search = pane().getByRole('searchbox', { name: 'Search the notes' });
   await search.pressSequentially('lyon front');
   await expect(search).toHaveValue('lyon front');
-  await expect(status('Beta - Fullstack developer')).toHaveCount(0);
-  // A day the filters emptied comes back folded.
-  await arrivalDay('1 arrival').click();
+  await expect(beta).toHaveCount(0);
   await expect(status(ACME)).toBeVisible();
   await stillness();
   await capture('tracking-search');
   await search.fill('');
+  await expect(status(ACME)).toBeVisible();
+  await expect(beta).toBeHidden();
   await arrivalDay('2 arrivals').click();
-  await expect(status('Beta - Fullstack developer')).toBeVisible();
+  await expect(beta).toBeVisible();
 });
 
 test('the tracking follows a change made outside, and refuses one over it', async () => {

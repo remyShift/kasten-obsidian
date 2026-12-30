@@ -124,7 +124,7 @@ Job offers, clients, leads: anything that arrives, moves through statuses and ne
 
 Every view narrows by a click on a status, by a search, and by the values of a property which sorts the notes in a few groups.
 
-In the first two views, a click unfolds a day. Another unfolds the properties of a note. Its status changes on the spot, and is dated in its `history`. A status can also have a day of its own, an interview's for instance: with `dates`, a note in that status has a field for it, saved in the property you name. The project note, which has the name of the folder, says the rest, each line optional:
+In the first two views, a click unfolds a day, and a filter unfolds the days it keeps. A click on a note unfolds its properties. Its status changes on the spot, and is dated in its `history`. A status can also have a day of its own, an interview's for instance: with `dates`, a note in that status has a field for it, saved in the property you name. The project note, which has the name of the folder, says the rest, each line optional:
 
 ```markdown
 ---
