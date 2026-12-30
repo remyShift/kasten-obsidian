@@ -2,7 +2,7 @@ import { PropertyWriteError, UnreadablePropertiesError } from '@/authoring/prope
 import { createTask } from '@/authoring/projects';
 import { InvalidNotePathError, NoteExistsError } from '@/authoring/vault-access';
 import type { NewTask, ProjectActions } from '@/features/projects/projects-host';
-import { answered, projectNamed, type ProjectsVault } from './answer';
+import { answered, dateFormatOf, projectNamed, type ProjectsVault } from './answer';
 
 const REFUSALS = [
   [NoteExistsError, 'exists'],
@@ -21,7 +21,7 @@ export function createTaskIn(
       const { ref, board } = projectNamed(index, project);
       if (task.parent !== undefined && !board.tasks.some(({ path }) => path === task.parent))
         throw new Error(`Not a task of ${project}: ${task.parent}`);
-      return createTask(authoring, ref, { ...task, createdAt: new Date() });
+      return createTask(authoring, ref, { ...task, createdAt: new Date(), dateFormat: dateFormatOf(index) });
     },
     REFUSALS,
   );

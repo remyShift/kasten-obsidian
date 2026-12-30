@@ -17,6 +17,7 @@ The plugin wrote one thing in the vault, today's daily (0005). It now shows the 
 | "Create a template for this project" | The template's note, and the link to it in the project's note |
 | "Create" the general template | Its note, at the root of the projects folder |
 | A status chosen in the tracking (0023) | The `status` of its note, and a dated line in its `history`; no other byte |
+| The date of a status set in the tracking (0023) | The property its project note names for it; no other byte |
 | "Create the timetable" (0023) | Its note, with an empty table, in the folder chosen |
 | A slot of the timetable added, changed, dragged, removed or put back (0023) | The rows of the table it touches; no other byte |
 | "File it", in the dialog of a new card or under a draft of the archivist (0019) | A note with that title and that text, from the capture template when there is one, in the captures folder or where Obsidian puts new notes (0006) |

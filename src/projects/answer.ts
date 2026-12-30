@@ -2,6 +2,7 @@ import { findProject, type FoundProject } from '@/authoring/find-project';
 import type { ProjectAuthoring } from '@/authoring/projects';
 import type { VaultAccess } from '@/authoring/vault-access';
 import type { Outcome } from '@/features/projects/projects-host';
+import { vaultDatesOf } from '@/vault-index/date-format';
 import type { FilledIndex, LiveIndex } from '../live-index/live-index';
 
 export interface ProjectsVault {
@@ -35,6 +36,9 @@ export function refusalFor<Refusal extends string>(error: unknown, words: Words<
   console.error(error);
   return 'failed';
 }
+
+export const dateFormatOf = ({ settings, dateFormat }: Pick<FilledIndex, 'settings' | 'dateFormat'>): string =>
+  vaultDatesOf(settings, dateFormat).format;
 
 export function projectNamed(index: FilledIndex, name: string): FoundProject {
   const project = findProject(index, name);

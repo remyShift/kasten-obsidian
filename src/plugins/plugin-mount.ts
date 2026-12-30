@@ -2,6 +2,7 @@ import type { Answer, Kasten, Request } from '@kasten-plugins/tracking';
 import type { NoteEditingAccess } from '@/authoring/vault-access';
 import { answerPlugin, type PluginRequest, type PluginScope } from '@/plugins/plugin-answers';
 import { answerFromHost, type PluginHost } from '@/plugins/plugin-host';
+import { dateFormatOf } from '../projects/answer';
 import type { FilledIndex, LiveIndex } from '../live-index/live-index';
 import { FolderWatch } from './folder-watch';
 
@@ -67,7 +68,8 @@ export class PluginMount {
     const { index } = liveIndex.getSnapshot();
     if (!index) return NOT_READ_YET;
     const { db, settings } = index;
-    const answer = await answerPlugin({ db, settings, vault, versionOf: bodyItself }, this.#scope, request);
+    const answering = { db, settings, dateFormat: dateFormatOf(index), vault, versionOf: bodyItself };
+    const answer = await answerPlugin(answering, this.#scope, request);
     // The next request is answered from the index, which has to hold what was written.
     if (WRITES.has(request.type)) await liveIndex.catchUp();
     return answer;

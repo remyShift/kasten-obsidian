@@ -10,7 +10,7 @@ import {
 } from '@/authoring/properties';
 import { NoteEncodingError, NoteNotFoundError, type VaultAccess } from '@/authoring/vault-access';
 import type { NoteSave, SaveConflict, SaveOutcome } from '@/features/projects/projects-host';
-import { answered, type ProjectsVault } from './answer';
+import { answered, dateFormatOf, type ProjectsVault } from './answer';
 
 const REFUSALS = [
   [NoteNotFoundError, 'gone'],
@@ -26,8 +26,9 @@ export async function saveNoteIn(projects: ProjectsVault, { path, set, expect, b
   const refusal: { now?: SaveConflict } = {};
   const outcome = await answered(
     projects,
-    async ({ vault }) => {
-      const now = await conflictOf(vault, path, { set, expect, body: body && bodyChange(body, versionOf) });
+    async ({ vault }, index) => {
+      const text = body && bodyChange(body, versionOf);
+      const now = await conflictOf(vault, path, { set, expect, body: text, dateFormat: dateFormatOf(index) });
       if (now) refusal.now = now;
     },
     REFUSALS,

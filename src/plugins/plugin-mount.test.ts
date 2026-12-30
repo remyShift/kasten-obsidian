@@ -25,8 +25,8 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-async function mounted(apiVersion = 2) {
-  const live = await liveVault(NOTES);
+async function mounted(apiVersion = 2, configFiles: Record<string, string> = {}) {
+  const live = await liveVault(NOTES, { configFiles });
   ({ files, liveIndex } = live);
   const plugin = { folder: 'Offers', apiVersion, locale: 'en', settings: { tabLabel: 'Offers' } };
   mount = new PluginMount({ ...live.projects, openNote, openLink }, plugin);
@@ -67,6 +67,13 @@ describe('what a plugin of Kasten asks', () => {
     );
     const { body } = await ask('listNotes');
     expect(body).toMatchObject({ notes: [{ path: OFFER, properties: { status: 'Applied' } }, {}] });
+  });
+
+  it("dates that line in the vault's format, which it is told", async () => {
+    await mounted(2, { 'templates.json': JSON.stringify({ dateFormat: 'DD-MM-YYYY' }) });
+    await setStatus(OFFER, 'Applied', 'Found');
+    expect(files.contents[OFFER]).toMatch(/\n {2}- \d\d-\d\d-\d{4} Applied\n/);
+    expect((await ask('listNotes')).body).toMatchObject({ dateFormat: 'DD-MM-YYYY' });
   });
 
   it('is refused a change of what changed meanwhile, with what is there now', async () => {

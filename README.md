@@ -118,11 +118,13 @@ The days come from the dates of the files, as on the loan card of the home page:
 
 Job offers, clients, leads: anything that arrives, moves through statuses and needs a follow-up, one note each. Turn it on in the settings and choose its folder, and **Tracking** has a tab. Each note of the folder with a `status` property is there, in three views:
 
-- **By arrival day:** under the day of the first line of its `history`, or of its last change. It filters by status and by any other property.
+- **By arrival day:** under the day of the first line of its `history`, or of its last change.
 - **History:** every change of status, day by day.
 - **Follow-ups:** what has stayed too long in a status, once the project note says how long.
 
-In the first two, a click unfolds a day. Another unfolds the properties of a note. Its status changes on the spot, and is dated in its `history`. The project note, which has the name of the folder, says the rest, each line optional:
+Every view narrows by a click on a status, by a search, and by the values of a property which sorts the notes in a few groups.
+
+In the first two views, a click unfolds a day. Another unfolds the properties of a note. Its status changes on the spot, and is dated in its `history`. A status can also have a day of its own, an interview's for instance: with `dates`, a note in that status has a field for it, saved in the property you name. The project note, which has the name of the folder, says the rest, each line optional:
 
 ```markdown
 ---
@@ -132,6 +134,8 @@ columns:
   - Interview
 followUp:
   - "Applied: 7"
+dates:
+  - "Interview: interview"
 colors:
   - "Interview: green"
 ---
@@ -210,7 +214,7 @@ To install it by hand instead, put `main.js`, `manifest.json` and `styles.css` f
 - **Task templates** and **General template:** whether a project's template completes the general one or is left aside, and which note is the general one.
 - **Board columns:** those of every project whose note names none of its own. A task in the last one is done.
 - **Start** and **End on the timeline:** the two date properties a bar runs between, `start` and `due` unless you name others.
-- **Date format:** how your notes write a date in their properties, such as `DD-MM-YYYY`. Left empty, it is deduced from your notes, and shown in grey. `YYYY-MM-DD` is always read too. In the panel of a task, a date you change keeps the format it had, and a new one takes this format.
+- **Date format:** how your notes write a date in their properties, such as `DD-MM-YYYY`. Left empty, it is deduced from your notes, and shown in grey. `YYYY-MM-DD` is always read too. In the panel of a task, a date you change keeps the format it had, and a new one takes this format. So does the date of a new line in a task's `history`, unless the last one there is in `YYYY-MM-DD` or the format has letters or a space.
 
 ![The settings of the tracking and of the timetable: a switch, a folder and the name of a tab for each](docs/images/settings-plugins.png)
 
