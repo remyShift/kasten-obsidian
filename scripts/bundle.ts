@@ -1,5 +1,5 @@
 import { realpathSync } from 'node:fs';
-import { isBuiltin } from 'node:module';
+import { createRequire, isBuiltin } from 'node:module';
 import { dirname } from 'node:path';
 import { build, type Metafile, type Plugin } from 'esbuild';
 import { licenceNotices } from './licences.ts';
@@ -26,6 +26,9 @@ const YAML_READER = `
   export { default as Type } from './lib/type.js';
 `;
 
+/** The namespace of the modules `reactByName` writes. */
+export const REACT_BY_NAME = 'react-by-name';
+
 export interface Bundle {
   code: string;
   metafile: Metafile;
@@ -40,6 +43,9 @@ export async function bundlePlugin(paneCss: string): Promise<Bundle> {
     metafile: true,
     bundle: true,
     minify: true,
+    charset: 'utf8',
+    // `licenceNotices` already writes them, once each, at the top.
+    legalComments: 'none',
     format: 'cjs',
     platform: 'node',
     target: BROWSER_TARGET,
@@ -47,7 +53,15 @@ export async function bundlePlugin(paneCss: string): Promise<Bundle> {
     jsx: 'automatic',
     define: { 'process.env.NODE_ENV': '"production"' },
     external: ['obsidian', ...EDITOR_OF_OBSIDIAN],
-    plugins: [nodeModules(), kastenSources(), oneReact(), yamlReader(), markdownAlone(), paneStylesheet(paneCss)],
+    plugins: [
+      nodeModules(),
+      kastenSources(),
+      reactByName(),
+      oneReact(),
+      yamlReader(),
+      markdownAlone(),
+      paneStylesheet(paneCss),
+    ],
   });
   const [output] = Object.values(metafile.outputs);
   return { code: `${licenceNotices(output?.inputs ?? {})}\n${outputFiles[0]?.text ?? ''}`, metafile };
@@ -100,6 +114,32 @@ function oneReact(): Plugin {
       onResolve({ filter: /^react(-dom)?(\/|$)/ }, ({ path, kind, pluginData }) =>
         pluginData === RESOLVING ? undefined : resolve(path, { kind, resolveDir: ROOT, pluginData: RESOLVING }),
       );
+    },
+  };
+}
+
+/**
+ * React is published as CommonJS, so every call to it goes through its module, `(0, react.useState)(...)`, more than a
+ * thousand times. Its functions are taken out once, by name, and called alone. The module behind them is React's own
+ * (docs/adr/0003).
+ */
+function reactByName(): Plugin {
+  const requireReact = createRequire(`${ROOT}/package.json`);
+  return {
+    name: 'react-by-name',
+    setup({ onResolve, onLoad }) {
+      onResolve({ filter: /^react(\/jsx-runtime)?$/ }, ({ path, kind }) =>
+        kind === 'import-statement' ? { path, namespace: REACT_BY_NAME, sideEffects: false } : undefined,
+      );
+      onLoad({ filter: /.*/, namespace: REACT_BY_NAME }, ({ path }) => {
+        const names = Object.keys(requireReact(path) as object).filter((name) => /^[a-z]\w*$/i.test(name));
+        return {
+          contents: `const react = require('${path}');
+            export default react;
+            export const { ${names.join(', ')} } = react;`,
+          resolveDir: ROOT,
+        };
+      });
     },
   };
 }

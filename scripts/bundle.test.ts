@@ -1,17 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { bundlePlugin, type Bundle } from './bundle.ts';
+import { bundlePlugin, REACT_BY_NAME, type Bundle } from './bundle.ts';
 import { ROOT } from './paths.ts';
+import { compileStylesheets } from './stylesheets.ts';
 
 const MAX_SIZE_KB = 790;
+const BYTES_PER_KB = 1024;
+const OWN_RULE = '.pane { color: red }';
 
 const EDITOR = /^@(codemirror|lezer)\//;
 
 let bundle: Bundle;
 let inputs: string[];
 beforeAll(async () => {
-  bundle = await bundlePlugin('.pane { color: red }');
+  const { pane } = await compileStylesheets();
+  bundle = await bundlePlugin(`${pane}\n${OWN_RULE}`);
   inputs = Object.keys(bundle.metafile.inputs);
 });
 
@@ -95,11 +99,12 @@ describe('the bundle', () => {
   });
 
   it('carries the pane stylesheet as text', () => {
-    expect(bundle.code).toContain('.pane { color: red }');
+    expect(bundle.code).toContain(OWN_RULE);
   });
 
   it('loads no page of the web into the pane, but the model the user named (docs/adr/0019)', () => {
-    const calls = bundled().filter((path) => /\bfetch\(/.test(readFileSync(path, 'utf8')));
+    const files = bundled().filter((path) => !path.startsWith(`${REACT_BY_NAME}:`));
+    const calls = files.filter((path) => /\bfetch\(/.test(readFileSync(path, 'utf8')));
     expect(calls.map((path) => path.split('/src/').at(-1))).toEqual(['archivist/local-answerer.ts']);
   });
 
@@ -117,7 +122,16 @@ describe('the bundle', () => {
     for (const plugin of plugins) expect(styled).toContain(`@kasten-plugins/${plugin}/src'`);
   });
 
-  it('stays small', () => {
-    expect(bundle.code.length / 1024).toBeLessThan(MAX_SIZE_KB);
+  it("calls React's functions by their name alone, not through the module each time", () => {
+    expect(bundle.code).not.toMatch(/\(0,\s*[\w$]+\.(?:jsxs?|use[A-Z]\w*)\)/);
+  });
+
+  it('writes accents as they are, not as escapes twice as long', () => {
+    expect(bundle.code).toContain('é');
+    expect(bundle.code).not.toMatch(/\\xE9/i);
+  });
+
+  it('stays small, with the stylesheet it is built with', () => {
+    expect(Buffer.byteLength(bundle.code) / BYTES_PER_KB).toBeLessThan(MAX_SIZE_KB);
   });
 });
