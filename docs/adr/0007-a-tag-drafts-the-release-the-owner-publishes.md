@@ -25,4 +25,4 @@ The sources give that review no warning, and CI keeps it so. `pnpm lint` also ru
 
 - Between the merge of a new version and the publication of its release, `main` names a version nobody can download: the tag follows the merge closely.
 - `versions.json` is not needed yet. The release that raises `minAppVersion` adds it, so an older Obsidian still finds the last version it can run.
-- The directory's review builds the plugin itself, with `pnpm build`. The build writes in `dist/` and holds no path of the machine, so two builds of a commit are the same.
+- The directory's review builds the plugin itself, with `pnpm build`. The build writes in `dist/`, and holds no path of the machine and nothing that depends on `NODE_ENV`, so two builds of a commit are the same. The review warns when its own differs from the release, as it did for 0.13.0. Its environment is not documented, and `NODE_ENV` is the one difference we could reproduce: the names of React were read in the build it selects (0003). CI builds twice, once with `NODE_ENV=production`, and fails if the files differ.
